@@ -11,6 +11,7 @@ interface StockContextType {
   recordSale: (productId: string, quantity: number, soldBy: string) => boolean;
   setProducts: React.Dispatch<React.SetStateAction<Product[]>>;
   addProduct: (product: Omit<Product, "id" | "image" | "data-ai-hint">) => void;
+  deleteProduct: (productId: string) => void;
 }
 
 export const StockContext = createContext<StockContextType | undefined>(
@@ -63,8 +64,12 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     setProducts((prev) => [newProduct, ...prev]);
   };
 
+  const deleteProduct = (productId: string) => {
+    setProducts((prev) => prev.filter((p) => p.id !== productId));
+  };
+
   return (
-    <StockContext.Provider value={{ products, sales, updateStock, recordSale, setProducts, addProduct }}>
+    <StockContext.Provider value={{ products, sales, updateStock, recordSale, setProducts, addProduct, deleteProduct }}>
       {children}
     </StockContext.Provider>
   );

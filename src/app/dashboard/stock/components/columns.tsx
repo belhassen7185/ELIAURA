@@ -2,10 +2,31 @@
 
 import { ColumnDef } from '@tanstack/react-table';
 import { Product } from '@/types';
-import { ArrowUpDown } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { ArrowUpDown, MoreHorizontal, Trash2 } from 'lucide-react';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import React from 'react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { useStock } from '@/hooks/use-stock';
+import { useToast } from '@/hooks/use-toast';
 
 const EditableCell = ({
   getValue,
@@ -35,11 +56,69 @@ const EditableCell = ({
       onChange={(e) => setValue(e.target.value)}
       onBlur={onBlur}
       className="w-24 border-none shadow-none focus-visible:ring-1 focus-visible:ring-ring"
-      type={id === 'price' ? 'number' : 'text'}
+      type={id === 'price' || id === 'stock' ? 'number' : 'text'}
     />
   );
 };
 
+const ActionsCell = ({ row }: { row: { original: Product } }) => {
+    const product = row.original;
+    const { deleteProduct } = useStock();
+    const { toast } = useToast();
+
+    const handleDelete = () => {
+      deleteProduct(product.id);
+      toast({
+        title: "Produit supprimé",
+        description: `Le produit "${product.name}" a été supprimé avec succès.`,
+      });
+    };
+
+    return (
+        <AlertDialog>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="h-8 w-8 p-0">
+                <span className="sr-only">Ouvrir le menu</span>
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+              <DropdownMenuItem
+                onClick={() => navigator.clipboard.writeText(product.id)}
+              >
+                Copier l'ID du produit
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <AlertDialogTrigger asChild>
+                <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10">
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Supprimer
+                </DropdownMenuItem>
+              </AlertDialogTrigger>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Êtes-vous sûr(e) ?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Cette action est irréversible. Le produit "{product.name}" sera définitivement supprimé.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Annuler</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={handleDelete}
+                className={buttonVariants({ variant: "destructive" })}
+              >
+                Supprimer
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+    );
+}
 
 export const columns = (setProducts: React.Dispatch<React.SetStateAction<Product[]>>): ColumnDef<Product>[] => [
   {
@@ -93,5 +172,9 @@ export const columns = (setProducts: React.Dispatch<React.SetStateAction<Product
   {
     accessorKey: 'location',
     header: 'Emplacement',
+  },
+  {
+    id: 'actions',
+    cell: ({ row }) => <div className="flex justify-end"><ActionsCell row={row} /></div>
   },
 ];
