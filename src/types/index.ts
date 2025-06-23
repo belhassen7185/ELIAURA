@@ -1,0 +1,27 @@
+export type UserRole = "admin" | "depot" | "delivery" | "pos";
+
+export interface User {
+  name: string;
+  role: UserRole;
+  avatar: string;
+}
+
+export interface Product {
+  id: string;
+  name: string;
+  sku: string;
+  category: string;
+  stock: number;
+  price: number;
+  image: string;
+  location: 'Depot A' | 'Depot B' | 'On Delivery'
+}
+
+export interface Sale {
+  id: string;
+  productName: string;
+  quantity: number;
+  totalPrice: number;
+  date: string;
+  soldBy: string;
+}
