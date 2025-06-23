@@ -18,14 +18,14 @@ export default function PosPage() {
       const product = products.find(p => p.id === productId);
       if (success && product) {
         toast({
-          title: 'Sale Recorded',
-          description: `${quantity} x ${product.name} sold.`,
+          title: 'Vente enregistrée',
+          description: `${quantity} x ${product.name} vendus.`,
         });
       } else {
         toast({
           variant: 'destructive',
-          title: 'Sale Failed',
-          description: 'Not enough stock available.',
+          title: 'Échec de la vente',
+          description: 'Stock insuffisant.',
         });
       }
     }
@@ -38,14 +38,14 @@ export default function PosPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-3xl font-bold tracking-tight">Point of Sale</h2>
+        <h2 className="text-3xl font-bold tracking-tight">Point de vente</h2>
         <p className="text-muted-foreground">
-          Select products to record a sale.
+          Sélectionnez des produits pour enregistrer une vente.
         </p>
       </div>
       <div className="sticky top-16 bg-background/95 backdrop-blur-sm z-10 py-4 -mt-4">
         <Input 
-          placeholder="Search for products..."
+          placeholder="Rechercher des produits..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className="max-w-sm"

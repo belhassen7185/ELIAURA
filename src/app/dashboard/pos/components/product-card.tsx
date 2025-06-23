@@ -40,7 +40,7 @@ export function ProductCard({ product, onSale }: ProductCardProps) {
       </CardHeader>
       <CardContent className="p-4 flex-grow">
         <CardTitle className="text-base font-medium leading-tight mb-1">{product.name}</CardTitle>
-        <p className="text-sm text-muted-foreground">In Stock: {product.stock}</p>
+        <p className="text-sm text-muted-foreground">En stock: {product.stock}</p>
         <p className="text-lg font-semibold mt-1">${product.price.toFixed(2)}</p>
       </CardContent>
       <CardFooter className="p-4 pt-0 flex-col items-stretch gap-2">
@@ -60,7 +60,7 @@ export function ProductCard({ product, onSale }: ProductCardProps) {
         </div>
         <Button onClick={handleSell} disabled={product.stock < quantity}>
           <ShoppingCart className="mr-2 h-4 w-4" />
-          Sell
+          Vendre
         </Button>
       </CardFooter>
     </Card>

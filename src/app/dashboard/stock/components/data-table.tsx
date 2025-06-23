@@ -76,7 +76,7 @@ export function DataTable<TData extends Product, TValue>({
     <div>
       <div className="flex items-center py-4">
         <Input
-          placeholder="Filter by product name..."
+          placeholder="Filtrer par nom de produit..."
           value={(table.getColumn('name')?.getFilterValue() as string) ?? ''}
           onChange={(event) =>
             table.getColumn('name')?.setFilterValue(event.target.value)
@@ -127,7 +127,7 @@ export function DataTable<TData extends Product, TValue>({
                   colSpan={columns.length}
                   className="h-24 text-center"
                 >
-                  No results.
+                  Aucun résultat.
                 </TableCell>
               </TableRow>
             )}

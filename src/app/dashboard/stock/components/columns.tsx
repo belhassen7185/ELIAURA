@@ -44,7 +44,7 @@ const EditableCell = ({
 export const columns = (setProducts: React.Dispatch<React.SetStateAction<Product[]>>): ColumnDef<Product>[] => [
   {
     accessorKey: 'name',
-    header: 'Product Name',
+    header: 'Nom du produit',
   },
   {
     accessorKey: 'sku',
@@ -58,7 +58,7 @@ export const columns = (setProducts: React.Dispatch<React.SetStateAction<Product
           variant="ghost"
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
         >
-          Category
+          Catégorie
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
@@ -84,7 +84,7 @@ export const columns = (setProducts: React.Dispatch<React.SetStateAction<Product
   },
   {
     accessorKey: 'price',
-    header: () => <div className="text-right">Price</div>,
+    header: () => <div className="text-right">Prix</div>,
     cell: EditableCell,
     meta: {
       type: 'number',
@@ -92,6 +92,6 @@ export const columns = (setProducts: React.Dispatch<React.SetStateAction<Product
   },
   {
     accessorKey: 'location',
-    header: 'Location',
+    header: 'Emplacement',
   },
 ];

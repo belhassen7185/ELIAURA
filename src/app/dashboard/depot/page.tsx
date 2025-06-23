@@ -16,8 +16,8 @@ export default function DepotPage() {
       const amount = 10;
       updateStock(productId, product.stock + amount);
       toast({
-        title: "Stock Received",
-        description: `Added ${amount} units to ${product.name}.`,
+        title: "Stock reçu",
+        description: `${amount} unités ajoutées à ${product.name}.`,
       });
     }
   };
@@ -25,22 +25,22 @@ export default function DepotPage() {
   return (
     <div className="space-y-6">
        <div>
-        <h2 className="text-3xl font-bold tracking-tight">Depot Operations</h2>
-        <p className="text-muted-foreground">Manage incoming and outgoing stock.</p>
+        <h2 className="text-3xl font-bold tracking-tight">Opérations du dépôt</h2>
+        <p className="text-muted-foreground">Gérer les stocks entrants et sortants.</p>
       </div>
       <Card>
         <CardHeader>
-          <CardTitle>Depot Inventory</CardTitle>
+          <CardTitle>Inventaire du dépôt</CardTitle>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Product</TableHead>
+                <TableHead>Produit</TableHead>
                 <TableHead>SKU</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Current Stock</TableHead>
-                <TableHead>Location</TableHead>
+                <TableHead>Catégorie</TableHead>
+                <TableHead>Stock actuel</TableHead>
+                <TableHead>Emplacement</TableHead>
                 <TableHead>Action</TableHead>
               </TableRow>
             </TableHeader>
@@ -56,7 +56,7 @@ export default function DepotPage() {
                   <TableCell>{product.location}</TableCell>
                   <TableCell>
                     <Button size="sm" onClick={() => handleReceiveStock(product.id)}>
-                      Receive Stock
+                      Recevoir du stock
                     </Button>
                   </TableCell>
                 </TableRow>

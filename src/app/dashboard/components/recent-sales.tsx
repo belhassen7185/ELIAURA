@@ -22,7 +22,7 @@ export function RecentSales() {
           <div className="ml-4 space-y-1">
             <p className="text-sm font-medium leading-none">{sale.productName}</p>
             <p className="text-sm text-muted-foreground">
-              Sold by {sale.soldBy}
+              Vendu par {sale.soldBy}
             </p>
           </div>
           <div className="ml-auto font-medium">

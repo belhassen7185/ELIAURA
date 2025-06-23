@@ -27,12 +27,12 @@ import {
 } from "lucide-react";
 
 const navItems = [
-  { href: "/dashboard", icon: LayoutGrid, label: "Dashboard", roles: ["admin", "depot", "delivery", "pos"] },
+  { href: "/dashboard", icon: LayoutGrid, label: "Tableau de bord", roles: ["admin", "depot", "delivery", "pos"] },
   { href: "/dashboard/stock", icon: Package, label: "Stock", roles: ["admin", "depot"] },
-  { href: "/dashboard/sales", icon: BarChart3, label: "Sales", roles: ["admin"] },
-  { href: "/dashboard/depot", icon: Warehouse, label: "Depot", roles: ["admin", "depot"] },
-  { href: "/dashboard/delivery", icon: Truck, label: "Delivery", roles: ["admin", "delivery"] },
-  { href: "/dashboard/pos", icon: ShoppingCart, label: "Point of Sale", roles: ["admin", "pos"] },
+  { href: "/dashboard/sales", icon: BarChart3, label: "Ventes", roles: ["admin"] },
+  { href: "/dashboard/depot", icon: Warehouse, label: "Dépôt", roles: ["admin", "depot"] },
+  { href: "/dashboard/delivery", icon: Truck, label: "Livraison", roles: ["admin", "delivery"] },
+  { href: "/dashboard/pos", icon: ShoppingCart, label: "Point de vente", roles: ["admin", "pos"] },
 ];
 
 export default function DashboardLayout({
@@ -53,7 +53,7 @@ export default function DashboardLayout({
   if (!user) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
-        Loading...
+        Chargement...
       </div>
     );
   }

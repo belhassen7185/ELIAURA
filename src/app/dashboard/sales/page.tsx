@@ -17,8 +17,8 @@ export default function SalesPage() {
   const handleExport = () => {
     exportToCsv(sales, 'stocksync_sales_export.csv');
     toast({
-      title: "Export Successful",
-      description: "Your sales data has been exported as a CSV file.",
+      title: "Exportation réussie",
+      description: "Vos données de vente ont été exportées en fichier CSV.",
     });
   };
 
@@ -37,19 +37,19 @@ export default function SalesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">Sales Analytics</h2>
-          <p className="text-muted-foreground">Visualize your sales performance.</p>
+          <h2 className="text-3xl font-bold tracking-tight">Analyse des ventes</h2>
+          <p className="text-muted-foreground">Visualisez la performance de vos ventes.</p>
         </div>
         <Button onClick={handleExport}>
           <FileDown className="mr-2 h-4 w-4" />
-          Export Data
+          Exporter les données
         </Button>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Sales Over Time</CardTitle>
-          <CardDescription>A line chart showing total revenue per day.</CardDescription>
+          <CardTitle>Ventes au fil du temps</CardTitle>
+          <CardDescription>Un graphique linéaire montrant le revenu total par jour.</CardDescription>
         </CardHeader>
         <CardContent>
           <ResponsiveContainer width="100%" height={300}>
@@ -57,7 +57,7 @@ export default function SalesPage() {
               <XAxis dataKey="date" stroke="#888888" fontSize={12} />
               <YAxis stroke="#888888" fontSize={12} tickFormatter={(value) => `$${value}`} />
               <Tooltip 
-                formatter={(value: number) => [`$${value.toFixed(2)}`, 'Revenue']}
+                formatter={(value: number) => [`$${value.toFixed(2)}`, 'Revenu']}
                 cursor={{ fill: 'hsl(var(--muted))' }}
                 contentStyle={{ 
                   background: 'hsl(var(--background))',
@@ -74,15 +74,15 @@ export default function SalesPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>All Transactions</CardTitle>
+          <CardTitle>Toutes les transactions</CardTitle>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Product</TableHead>
-                <TableHead>Quantity</TableHead>
-                <TableHead>Total Price</TableHead>
+                <TableHead>Produit</TableHead>
+                <TableHead>Quantité</TableHead>
+                <TableHead>Prix total</TableHead>
                 <TableHead>Date</TableHead>
               </TableRow>
             </TableHeader>

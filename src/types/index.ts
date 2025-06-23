@@ -14,7 +14,7 @@ export interface Product {
   stock: number;
   price: number;
   image: string;
-  location: 'Depot A' | 'Depot B' | 'On Delivery'
+  location: 'Dépôt A' | 'Dépôt B' | 'En livraison'
 }
 
 export interface Sale {

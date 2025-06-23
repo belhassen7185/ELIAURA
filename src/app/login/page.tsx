@@ -36,9 +36,9 @@ export default function LoginPage() {
         </div>
         <Card className="w-full">
           <CardHeader>
-            <CardTitle>Welcome to StockSync</CardTitle>
+            <CardTitle>Bienvenue sur StockSync</CardTitle>
             <CardDescription>
-              Please select your role to continue
+              Veuillez sélectionner votre rôle pour continuer
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4">
@@ -47,28 +47,28 @@ export default function LoginPage() {
               onClick={() => handleLogin("admin")}
               variant="outline"
             >
-              <UserCheck className="mr-4 h-5 w-5" /> Login as Admin
+              <UserCheck className="mr-4 h-5 w-5" /> Connexion en tant qu'administrateur
             </Button>
             <Button
               className="w-full justify-start text-base py-6"
               onClick={() => handleLogin("depot")}
               variant="outline"
             >
-              <Building className="mr-4 h-5 w-5" /> Login as Depot Staff
+              <Building className="mr-4 h-5 w-5" /> Connexion en tant que personnel de dépôt
             </Button>
             <Button
               className="w-full justify-start text-base py-6"
               onClick={() => handleLogin("delivery")}
               variant="outline"
             >
-              <Truck className="mr-4 h-5 w-5" /> Login as Delivery Staff
+              <Truck className="mr-4 h-5 w-5" /> Connexion en tant que livreur
             </Button>
             <Button
               className="w-full justify-start text-base py-6"
               onClick={() => handleLogin("pos")}
               variant="outline"
             >
-              <ShoppingCart className="mr-4 h-5 w-5" /> Login as Point of Sale
+              <ShoppingCart className="mr-4 h-5 w-5" /> Connexion en tant que point de vente
             </Button>
           </CardContent>
         </Card>

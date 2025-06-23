@@ -15,8 +15,8 @@ export default function StockPage() {
   const handleExport = () => {
     exportToCsv(products, 'stocksync_stock_export.csv');
     toast({
-      title: 'Export Successful',
-      description: 'Your stock data has been exported as a CSV file.',
+      title: 'Exportation réussie',
+      description: 'Vos données de stock ont été exportées en fichier CSV.',
     });
   };
 
@@ -24,15 +24,15 @@ export default function StockPage() {
     <div className="h-full flex-1 flex-col space-y-8 p-2 md:p-8 md:flex">
       <div className="flex items-center justify-between space-y-2">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Stock Management</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Gestion des stocks</h2>
           <p className="text-muted-foreground">
-            View and manage your product inventory. Click on stock or price values to edit.
+            Consultez et gérez votre inventaire de produits. Cliquez sur les valeurs de stock ou de prix pour les modifier.
           </p>
         </div>
         <div className="flex items-center space-x-2">
           <Button onClick={handleExport}>
             <FileDown className="mr-2 h-4 w-4" />
-            Export Data
+            Exporter les données
           </Button>
         </div>
       </div>
