@@ -14,7 +14,8 @@ export interface Product {
   stock: number;
   price: number;
   image: string;
-  location: 'Dépôt A' | 'Dépôt B' | 'En livraison'
+  location: 'Dépôt A' | 'Dépôt B' | 'En livraison';
+  "data-ai-hint"?: string;
 }
 
 export interface Sale {
