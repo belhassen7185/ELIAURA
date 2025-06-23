@@ -59,10 +59,21 @@ export function DataTable<TData extends Product, TValue>({
         setTableData((old) =>
           old.map((row, index) => {
             if (index === rowIndex) {
-              const parsedValue = columnId === 'price' ? parseFloat(value) : parseInt(value, 10);
+              let finalValue = value;
+              if (columnId === 'price') {
+                const parsed = parseFloat(value);
+                if (!isNaN(parsed)) {
+                  finalValue = parsed;
+                }
+              } else if (columnId === 'stock') {
+                const parsed = parseInt(value, 10);
+                if (!isNaN(parsed)) {
+                  finalValue = parsed;
+                }
+              }
               return {
                 ...old[rowIndex]!,
-                [columnId]: isNaN(parsedValue) ? value : parsedValue,
+                [columnId]: finalValue,
               };
             }
             return row;

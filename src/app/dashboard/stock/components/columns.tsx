@@ -55,7 +55,7 @@ const EditableCell = ({
       value={value as string}
       onChange={(e) => setValue(e.target.value)}
       onBlur={onBlur}
-      className="w-24 border-none shadow-none focus-visible:ring-1 focus-visible:ring-ring"
+      className="w-full border-none shadow-none focus-visible:ring-1 focus-visible:ring-ring"
       type={id === 'price' || id === 'stock' ? 'number' : 'text'}
     />
   );
@@ -124,10 +124,7 @@ export const columns = (setProducts: React.Dispatch<React.SetStateAction<Product
   {
     accessorKey: 'name',
     header: 'Nom du produit',
-  },
-  {
-    accessorKey: 'sku',
-    header: 'SKU',
+    cell: EditableCell,
   },
   {
     accessorKey: 'category',
@@ -142,6 +139,7 @@ export const columns = (setProducts: React.Dispatch<React.SetStateAction<Product
         </Button>
       );
     },
+    cell: EditableCell,
   },
   {
     accessorKey: 'stock',

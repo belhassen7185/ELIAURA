@@ -36,7 +36,6 @@ import { PlusCircle } from 'lucide-react';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Le nom doit contenir au moins 2 caractères.' }),
-  sku: z.string().min(2, { message: 'Le SKU doit contenir au moins 2 caractères.' }),
   category: z.string().min(1, { message: 'Veuillez sélectionner une catégorie.' }),
   stock: z.coerce.number().int().min(0, { message: 'Le stock ne peut pas être négatif.' }),
   price: z.coerce.number().min(0, { message: 'Le prix ne peut pas être négatif.' }),
@@ -54,7 +53,6 @@ export function AddProductDialog() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
-      sku: '',
       category: '',
       stock: 0,
       price: 0.00,
@@ -97,19 +95,6 @@ export function AddProductDialog() {
                   <FormLabel>Nom du produit</FormLabel>
                   <FormControl>
                     <Input placeholder="Ex: Bananes Bio" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="sku"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>SKU</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Ex: FRT-BAN-01" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

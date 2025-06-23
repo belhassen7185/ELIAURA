@@ -28,7 +28,6 @@ export default function DeliveryPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Produit</TableHead>
-                <TableHead>SKU</TableHead>
                 <TableHead>Quantité</TableHead>
                 <TableHead>Destination</TableHead>
               </TableRow>
@@ -38,7 +37,6 @@ export default function DeliveryPage() {
                 deliveryItems.map((product) => (
                   <TableRow key={product.id}>
                     <TableCell className="font-medium">{product.name}</TableCell>
-                    <TableCell>{product.sku}</TableCell>
                     <TableCell>{product.stock}</TableCell>
                     <TableCell>
                       <Badge variant="secondary">Magasin local</Badge>
@@ -47,7 +45,7 @@ export default function DeliveryPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={4} className="text-center h-24">
+                  <TableCell colSpan={3} className="text-center h-24">
                     Aucun article en cours de livraison.
                   </TableCell>
                 </TableRow>

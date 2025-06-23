@@ -37,7 +37,6 @@ export default function DepotPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Produit</TableHead>
-                <TableHead>SKU</TableHead>
                 <TableHead>Catégorie</TableHead>
                 <TableHead>Stock actuel</TableHead>
                 <TableHead>Emplacement</TableHead>
@@ -48,7 +47,6 @@ export default function DepotPage() {
               {products.map((product) => (
                 <TableRow key={product.id}>
                   <TableCell className="font-medium">{product.name}</TableCell>
-                  <TableCell>{product.sku}</TableCell>
                   <TableCell>
                     <Badge variant="outline">{product.category}</Badge>
                   </TableCell>
