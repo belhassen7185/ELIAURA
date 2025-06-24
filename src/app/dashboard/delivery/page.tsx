@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 
 export default function DeliveryPage() {
   const { products } = useStock();
-  const deliveryItems = products.filter(p => p.location === 'En livraison');
+  const deliveryItems: typeof products = [];
 
   return (
     <div className="space-y-6">

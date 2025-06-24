@@ -13,7 +13,6 @@ export interface Product {
   stock: number;
   price: number;
   image: string;
-  location: 'Dépôt A' | 'Dépôt B' | 'En livraison';
   dateAdded: string;
   "data-ai-hint"?: string;
 }

@@ -60,7 +60,6 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       stock: Number(productData.stock),
       price: Number(productData.price),
       dateAdded: productData.dateAdded.toISOString(),
-      location: 'Dépôt A',
       image: `https://placehold.co/100x100.png`,
       "data-ai-hint": productData.name.toLowerCase().split(' ').slice(0,2).join(' '),
     };

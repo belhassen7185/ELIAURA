@@ -182,10 +182,6 @@ export const columns = (setProducts: React.Dispatch<React.SetStateAction<Product
     }
   },
   {
-    accessorKey: 'location',
-    header: 'Emplacement',
-  },
-  {
     id: 'actions',
     cell: ({ row }) => <div className="flex justify-end"><ActionsCell row={row} /></div>
   },

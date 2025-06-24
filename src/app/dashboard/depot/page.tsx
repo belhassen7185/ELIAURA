@@ -37,7 +37,6 @@ export default function DepotPage() {
               <TableRow>
                 <TableHead>Produit</TableHead>
                 <TableHead>Stock actuel</TableHead>
-                <TableHead>Emplacement</TableHead>
                 <TableHead>Action</TableHead>
               </TableRow>
             </TableHeader>
@@ -46,7 +45,6 @@ export default function DepotPage() {
                 <TableRow key={product.id}>
                   <TableCell className="font-medium">{product.name}</TableCell>
                   <TableCell>{product.stock}</TableCell>
-                  <TableCell>{product.location}</TableCell>
                   <TableCell>
                     <Button size="sm" onClick={() => handleReceiveStock(product.id)}>
                       Recevoir du stock
