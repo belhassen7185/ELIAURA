@@ -126,6 +126,11 @@ export const columns = (setProducts: React.Dispatch<React.SetStateAction<Product
     header: 'Nom du produit',
     cell: EditableCell,
   },
+   {
+    accessorKey: 'type',
+    header: 'Type',
+    cell: EditableCell,
+  },
   {
     accessorKey: 'stock',
     header: ({ column }) => (

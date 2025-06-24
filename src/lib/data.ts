@@ -8,14 +8,14 @@ export const users: Record<UserRole, User> = {
 };
 
 export const initialProducts: Product[] = [
-  { id: "prod_1", name: "Organic Bananas", stock: 150, price: 1.25, image: "https://placehold.co/100x100.png", location: "Dépôt A", dateAdded: new Date("2023-10-01T00:00:00Z").toISOString(), "data-ai-hint": "organic bananas" },
-  { id: "prod_2", name: "Whole Milk (1 Gallon)", stock: 80, price: 3.50, image: "https://placehold.co/100x100.png", location: "Dépôt B", dateAdded: new Date("2023-09-15T00:00:00Z").toISOString(), "data-ai-hint": "whole milk" },
-  { id: "prod_3", name: "Sourdough Bread", stock: 50, price: 4.99, image: "https://placehold.co/100x100.png", location: "Dépôt A", dateAdded: new Date("2023-10-10T00:00:00Z").toISOString(), "data-ai-hint": "sourdough bread" },
-  { id: "prod_4", name: "Free-Range Eggs (Dozen)", stock: 120, price: 4.20, image: "https://placehold.co/100x100.png", location: "Dépôt B", dateAdded: new Date("2023-09-20T00:00:00Z").toISOString(), "data-ai-hint": "free-range eggs" },
-  { id: "prod_5", name: "Avocado Hass", stock: 200, price: 0.99, image: "https://placehold.co/100x100.png", location: "Dépôt A", dateAdded: new Date("2023-10-05T00:00:00Z").toISOString(), "data-ai-hint": "avocado hass" },
-  { id: "prod_6", name: "Chicken Breast (1 lb)", stock: 60, price: 5.75, image: "https://placehold.co/100x100.png", location: "En livraison", dateAdded: new Date("2023-10-12T00:00:00Z").toISOString(), "data-ai-hint": "chicken breast" },
-  { id: "prod_7", name: "Spinach (Bag)", stock: 90, price: 2.50, image: "https://placehold.co/100x100.png", location: "Dépôt A", dateAdded: new Date("2023-10-02T00:00:00Z").toISOString(), "data-ai-hint": "spinach bag" },
-  { id: "prod_8", name: "Ground Beef (1 lb)", stock: 45, price: 6.50, image: "https://placehold.co/100x100.png", location: "En livraison", dateAdded: new Date("2023-10-11T00:00:00Z").toISOString(), "data-ai-hint": "ground beef" },
+  { id: "prod_1", name: "Organic Bananas", type: "Fruit", stock: 150, price: 1.25, image: "https://placehold.co/100x100.png", location: "Dépôt A", dateAdded: new Date("2023-10-01T00:00:00Z").toISOString(), "data-ai-hint": "organic bananas" },
+  { id: "prod_2", name: "Whole Milk (1 Gallon)", type: "Produits laitiers", stock: 80, price: 3.50, image: "https://placehold.co/100x100.png", location: "Dépôt B", dateAdded: new Date("2023-09-15T00:00:00Z").toISOString(), "data-ai-hint": "whole milk" },
+  { id: "prod_3", name: "Sourdough Bread", type: "Boulangerie", stock: 50, price: 4.99, image: "https://placehold.co/100x100.png", location: "Dépôt A", dateAdded: new Date("2023-10-10T00:00:00Z").toISOString(), "data-ai-hint": "sourdough bread" },
+  { id: "prod_4", name: "Free-Range Eggs (Dozen)", type: "Produits laitiers", stock: 120, price: 4.20, image: "https://placehold.co/100x100.png", location: "Dépôt B", dateAdded: new Date("2023-09-20T00:00:00Z").toISOString(), "data-ai-hint": "free-range eggs" },
+  { id: "prod_5", name: "Avocado Hass", type: "Fruit", stock: 200, price: 0.99, image: "https://placehold.co/100x100.png", location: "Dépôt A", dateAdded: new Date("2023-10-05T00:00:00Z").toISOString(), "data-ai-hint": "avocado hass" },
+  { id: "prod_6", name: "Chicken Breast (1 lb)", type: "Viande", stock: 60, price: 5.75, image: "https://placehold.co/100x100.png", location: "En livraison", dateAdded: new Date("2023-10-12T00:00:00Z").toISOString(), "data-ai-hint": "chicken breast" },
+  { id: "prod_7", name: "Spinach (Bag)", type: "Légume", stock: 90, price: 2.50, image: "https://placehold.co/100x100.png", location: "Dépôt A", dateAdded: new Date("2023-10-02T00:00:00Z").toISOString(), "data-ai-hint": "spinach bag" },
+  { id: "prod_8", name: "Ground Beef (1 lb)", type: "Viande", stock: 45, price: 6.50, image: "https://placehold.co/100x100.png", location: "En livraison", dateAdded: new Date("2023-10-11T00:00:00Z").toISOString(), "data-ai-hint": "ground beef" },
 ];
 
 export const initialSales: Sale[] = [

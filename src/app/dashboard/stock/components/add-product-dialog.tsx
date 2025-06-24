@@ -34,6 +34,7 @@ import { fr } from 'date-fns/locale';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Le nom doit contenir au moins 2 caractères.' }),
+  type: z.string().min(2, { message: 'Le type doit contenir au moins 2 caractères.' }),
   stock: z.coerce.number().int().min(0, { message: 'La quantité ne peut pas être négative.' }),
   price: z.coerce.number().min(0, { message: 'Le prix ne peut pas être négatif.' }),
   dateAdded: z.date({
@@ -52,6 +53,7 @@ export function AddProductDialog() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
+      type: '',
       stock: 0,
       price: 0.00,
       dateAdded: new Date(),
@@ -93,6 +95,19 @@ export function AddProductDialog() {
                   <FormLabel>Nom du produit</FormLabel>
                   <FormControl>
                     <Input placeholder="Ex: Bananes Bio" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="type"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Type de produit</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Ex: Fruit" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
