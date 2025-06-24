@@ -10,7 +10,7 @@ interface StockContextType {
   updateStock: (productId: string, newStock: number) => void;
   recordSale: (productId: string, quantity: number, soldBy: string) => boolean;
   setProducts: React.Dispatch<React.SetStateAction<Product[]>>;
-  addProduct: (product: { name: string; category: string; stock: number; price: number; dateAdded: Date; }) => void;
+  addProduct: (product: { name: string; stock: number; price: number; dateAdded: Date; }) => void;
   deleteProduct: (productId: string) => void;
 }
 
@@ -52,17 +52,16 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     return true; // Sale successful
   };
   
-  const addProduct = (productData: { name: string; category: string; stock: number; price: number; dateAdded: Date; }) => {
+  const addProduct = (productData: { name: string; stock: number; price: number; dateAdded: Date; }) => {
     const newProduct: Product = {
       id: `prod_${Date.now()}`,
       name: productData.name,
-      category: productData.category,
       stock: Number(productData.stock),
       price: Number(productData.price),
       dateAdded: productData.dateAdded.toISOString(),
       location: 'Dépôt A',
       image: `https://placehold.co/100x100.png`,
-      "data-ai-hint": productData.category.toLowerCase().split(' ')[0],
+      "data-ai-hint": productData.name.toLowerCase().split(' ').slice(0,2).join(' '),
     };
     setProducts((prev) => [newProduct, ...prev]);
   };

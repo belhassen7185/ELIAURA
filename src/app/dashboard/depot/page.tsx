@@ -3,7 +3,6 @@
 import { useStock } from '@/hooks/use-stock';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/hooks/use-toast';
 
@@ -37,7 +36,6 @@ export default function DepotPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Produit</TableHead>
-                <TableHead>Catégorie</TableHead>
                 <TableHead>Stock actuel</TableHead>
                 <TableHead>Emplacement</TableHead>
                 <TableHead>Action</TableHead>
@@ -47,9 +45,6 @@ export default function DepotPage() {
               {products.map((product) => (
                 <TableRow key={product.id}>
                   <TableCell className="font-medium">{product.name}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline">{product.category}</Badge>
-                  </TableCell>
                   <TableCell>{product.stock}</TableCell>
                   <TableCell>{product.location}</TableCell>
                   <TableCell>

@@ -127,21 +127,6 @@ export const columns = (setProducts: React.Dispatch<React.SetStateAction<Product
     cell: EditableCell,
   },
   {
-    accessorKey: 'category',
-    header: ({ column }) => {
-      return (
-        <Button
-          variant="ghost"
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-        >
-          Catégorie
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
-    cell: EditableCell,
-  },
-  {
     accessorKey: 'stock',
     header: ({ column }) => (
        <div className="text-right">
