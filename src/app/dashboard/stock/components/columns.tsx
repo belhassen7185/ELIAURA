@@ -162,10 +162,34 @@ export const columns = (setProducts: React.Dispatch<React.SetStateAction<Product
   {
     accessorKey: 'price',
     header: () => <div className="text-right">Prix</div>,
-    cell: EditableCell,
-    meta: {
-      type: 'number',
+    cell: ({ row }) => {
+      const price = parseFloat(row.getValue('price'));
+      const formatted = new Intl.NumberFormat('fr-FR', {
+        style: 'currency',
+        currency: 'EUR',
+      }).format(price);
+ 
+      return <div className="text-right font-medium">{formatted}</div>;
     },
+  },
+  {
+    accessorKey: 'dateAdded',
+    header: ({ column }) => {
+      return (
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+        >
+          Date d'ajout
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    },
+    cell: ({ row }) => {
+        const date = new Date(row.getValue('dateAdded'))
+        const formatted = new Intl.DateTimeFormat('fr-FR').format(date)
+        return <div className="font-medium">{formatted}</div>
+    }
   },
   {
     accessorKey: 'location',

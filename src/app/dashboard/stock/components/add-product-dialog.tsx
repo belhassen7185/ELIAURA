@@ -32,14 +32,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { PlusCircle } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
+import { CalendarIcon, PlusCircle } from 'lucide-react';
+import { format } from 'date-fns';
+import { fr } from 'date-fns/locale';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Le nom doit contenir au moins 2 caractères.' }),
-  category: z.string().min(1, { message: 'Veuillez sélectionner une catégorie.' }),
-  stock: z.coerce.number().int().min(0, { message: 'Le stock ne peut pas être négatif.' }),
+  category: z.string().min(1, { message: 'Veuillez sélectionner un type.' }),
+  stock: z.coerce.number().int().min(0, { message: 'La quantité ne peut pas être négative.' }),
   price: z.coerce.number().min(0, { message: 'Le prix ne peut pas être négatif.' }),
-  location: z.enum(['Dépôt A', 'Dépôt B']),
+  dateAdded: z.date({
+    required_error: "Une date d'ajout est requise.",
+  }),
 });
 
 type ProductFormData = z.infer<typeof formSchema>;
@@ -56,7 +63,7 @@ export function AddProductDialog() {
       category: '',
       stock: 0,
       price: 0.00,
-      location: 'Dépôt A',
+      dateAdded: new Date(),
     },
   });
 
@@ -105,11 +112,11 @@ export function AddProductDialog() {
               name="category"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Catégorie</FormLabel>
+                  <FormLabel>Type</FormLabel>
                    <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Sélectionnez une catégorie" />
+                        <SelectValue placeholder="Sélectionnez un type" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -131,7 +138,7 @@ export function AddProductDialog() {
                 name="stock"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Stock</FormLabel>
+                    <FormLabel>Quantité</FormLabel>
                     <FormControl>
                       <Input type="number" {...field} />
                     </FormControl>
@@ -155,21 +162,41 @@ export function AddProductDialog() {
             </div>
              <FormField
               control={form.control}
-              name="location"
+              name="dateAdded"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Emplacement</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Sélectionnez un emplacement" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="Dépôt A">Dépôt A</SelectItem>
-                      <SelectItem value="Dépôt B">Dépôt B</SelectItem>
-                    </SelectContent>
-                  </Select>
+                <FormItem className="flex flex-col">
+                  <FormLabel>Date d'ajout</FormLabel>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <Button
+                          variant={"outline"}
+                          className={cn(
+                            "w-full pl-3 text-left font-normal",
+                            !field.value && "text-muted-foreground"
+                          )}
+                        >
+                          {field.value ? (
+                            format(field.value, "PPP", { locale: fr })
+                          ) : (
+                            <span>Choisissez une date</span>
+                          )}
+                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        </Button>
+                      </FormControl>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={field.value}
+                        onSelect={field.onChange}
+                        disabled={(date) =>
+                          date > new Date() || date < new Date("1900-01-01")
+                        }
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
                   <FormMessage />
                 </FormItem>
               )}
