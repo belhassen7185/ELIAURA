@@ -1,7 +1,8 @@
+
 "use client";
 
 import { createContext, useState, ReactNode } from "react";
-import { Product, Sale } from "@/types";
+import { Product, Sale, ProductStockDetails } from "@/types";
 import { initialProducts, initialSales } from "@/lib/data";
 
 interface StockContextType {
@@ -12,6 +13,7 @@ interface StockContextType {
   setProducts: React.Dispatch<React.SetStateAction<Product[]>>;
   addProduct: (product: { name: string; type: string; stock: number; price: number; dateAdded: Date; }) => void;
   deleteProduct: (productId: string) => void;
+  getProductStockDetails: (productId: string) => ProductStockDetails;
 }
 
 export const StockContext = createContext<StockContextType | undefined>(
@@ -24,11 +26,31 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
 
   const updateStock = (productId: string, newStock: number) => {
     setProducts((prevProducts) =>
-      prevProducts.map((p) =>
-        p.id === productId ? { ...p, stock: newStock } : p
-      )
+      prevProducts.map((p) => {
+        if (p.id === productId) {
+          const stockDiff = newStock - p.stock;
+          return { 
+            ...p, 
+            stock: newStock,
+            depotStock: p.depotStock + stockDiff
+          };
+        }
+        return p;
+      })
     );
   };
+
+  const getProductStockDetails = (productId: string): ProductStockDetails => {
+    const product = products.find(p => p.id === productId);
+    if (product) {
+      return {
+        depotStock: product.depotStock,
+        posStock: product.posStock,
+        deliveryStock: product.deliveryStock,
+      };
+    }
+    return { depotStock: 0, posStock: 0, deliveryStock: 0 };
+  }
 
   const recordSale = (productId: string, quantity: number, soldBy: string) => {
     const product = products.find((p) => p.id === productId);
@@ -37,7 +59,11 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     }
 
     // Update stock
-    updateStock(productId, product.stock - quantity);
+    setProducts((prevProducts) =>
+      prevProducts.map((p) =>
+        p.id === productId ? { ...p, stock: p.stock - quantity, depotStock: p.depotStock - quantity } : p
+      )
+    );
 
     // Record sale
     const newSale: Sale = {
@@ -62,6 +88,9 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       dateAdded: productData.dateAdded.toISOString(),
       image: `https://placehold.co/100x100.png`,
       "data-ai-hint": productData.name.toLowerCase().split(' ').slice(0,2).join(' '),
+      depotStock: Number(productData.stock),
+      posStock: 0,
+      deliveryStock: 0,
     };
     setProducts((prev) => [newProduct, ...prev]);
   };
@@ -71,7 +100,7 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <StockContext.Provider value={{ products, sales, updateStock, recordSale, setProducts, addProduct, deleteProduct }}>
+    <StockContext.Provider value={{ products, sales, updateStock, recordSale, setProducts, addProduct, deleteProduct, getProductStockDetails }}>
       {children}
     </StockContext.Provider>
   );

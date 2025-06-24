@@ -1,13 +1,83 @@
+
 "use client";
 
+import { useState } from "react";
 import { useStock } from "@/hooks/use-stock";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Overview } from "./components/overview";
 import { RecentSales } from "./components/recent-sales";
-import { Package, DollarSign, ShoppingCart } from "lucide-react";
+import { Package, DollarSign, ShoppingCart, Warehouse, Truck, CheckCircle, Gift, Info } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { Product } from "@/types";
+
+function ProductStats({ product }: { product: Product }) {
+  const { getProductStockDetails } = useStock();
+  const details = getProductStockDetails(product.id);
+
+  return (
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Quantité en dépôt</CardTitle>
+                <Warehouse className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">{details.depotStock}</div>
+            </CardContent>
+        </Card>
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Quantité en point de vente</CardTitle>
+                <ShoppingCart className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">{details.posStock}</div>
+            </CardContent>
+        </Card>
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Quantité en livraison</CardTitle>
+                <Truck className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">{details.deliveryStock}</div>
+            </CardContent>
+        </Card>
+         <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Quantité effectuée</CardTitle>
+                <CheckCircle className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">0</div>
+            </CardContent>
+        </Card>
+         <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Quantité échantillon</CardTitle>
+                <Gift className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">0</div>
+            </CardContent>
+        </Card>
+         <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Quantité gratuite</CardTitle>
+                <Info className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">0</div>
+            </CardContent>
+        </Card>
+    </div>
+  )
+}
+
 
 export default function DashboardPage() {
   const { products, sales } = useStock();
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
 
   const totalStock = products.reduce((sum, product) => sum + product.stock, 0);
   const totalRevenue = sales.reduce(
@@ -15,6 +85,8 @@ export default function DashboardPage() {
     0
   );
   const totalSales = sales.reduce((sum, sale) => sum + sale.quantity, 0);
+
+  const selectedProduct = products.find(p => p.id === selectedProductId);
 
   return (
     <div className="space-y-6">
@@ -58,6 +130,26 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+      
+      <Card>
+        <CardHeader>
+            <CardTitle>Statistiques par produit</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+             <Select onValueChange={setSelectedProductId}>
+                <SelectTrigger className="w-[280px]">
+                    <SelectValue placeholder="Sélectionner un produit" />
+                </SelectTrigger>
+                <SelectContent>
+                    {products.map(product => (
+                        <SelectItem key={product.id} value={product.id}>{product.name}</SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+            {selectedProduct && <ProductStats product={selectedProduct} />}
+        </CardContent>
+      </Card>
+
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
         <Card className="col-span-4">
           <CardHeader>

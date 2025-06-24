@@ -6,7 +6,13 @@ export interface User {
   avatar: string;
 }
 
-export interface Product {
+export interface ProductStockDetails {
+  depotStock: number;
+  posStock: number;
+  deliveryStock: number;
+}
+
+export interface Product extends ProductStockDetails {
   id: string;
   name: string;
   type: string;
