@@ -145,21 +145,34 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     const product = products.find((p) => p.id === transfer.productId);
     if (!product) return false;
     
-    setProducts((prev) =>
-      prev.map((p) => {
-        if (p.id === transfer.productId) {
-          const newP = { ...p, stock: p.stock - quantity };
-          if (transfer.destinationType === 'Point de Vente') {
-            newP.posStock -= quantity;
-          } else {
-            newP.deliveryStock -= quantity;
+    // Only treat deliveries by a company as a final sale
+    if (transfer.destinationType === 'Société de Livraison') {
+      setProducts((prev) =>
+        prev.map((p) => {
+          if (p.id === transfer.productId) {
+            // It's a sale, so total stock and delivery stock decrease
+            return { 
+              ...p,
+              stock: p.stock - quantity,
+              deliveryStock: p.deliveryStock - quantity
+            };
           }
-          return newP;
-        }
-        return p;
-      })
-    );
+          return p;
+        })
+      );
+      
+      const newSale: Sale = {
+        id: `sale_${Date.now()}`,
+        productName: transfer.productName,
+        quantity: quantity,
+        totalPrice: product.price * quantity,
+        date: new Date().toISOString(),
+        soldBy: transfer.destinationName,
+      };
+      setSales((prevSales) => [newSale, ...prevSales]);
+    }
     
+    // For all transfers, update the transfer list
     setTransfers(prev => {
       const remainingQuantity = transfer.quantity - quantity;
       const newTransfers = [...prev];
@@ -173,7 +186,7 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       };
       
       if (remainingQuantity > 0) {
-        newTransfers[transferIndex].quantity = remainingQuantity;
+        newTransfers[transferIndex] = {...newTransfers[transferIndex], quantity: remainingQuantity};
       } else {
         newTransfers.splice(transferIndex, 1);
       }
@@ -182,16 +195,6 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
 
       return newTransfers.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
     });
-
-    const newSale: Sale = {
-      id: `sale_${Date.now()}`,
-      productName: transfer.productName,
-      quantity: quantity,
-      totalPrice: product.price * quantity,
-      date: new Date().toISOString(),
-      soldBy: transfer.destinationName,
-    };
-    setSales((prevSales) => [newSale, ...prevSales]);
     return true;
   };
   
@@ -236,7 +239,7 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       };
 
       if (remainingQuantity > 0) {
-        newTransfers[transferIndex].quantity = remainingQuantity;
+        newTransfers[transferIndex] = {...newTransfers[transferIndex], quantity: remainingQuantity};
       } else {
         newTransfers.splice(transferIndex, 1);
       }
