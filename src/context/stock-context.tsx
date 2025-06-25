@@ -47,14 +47,20 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
 
   const getProductStockDetails = (productId: string): ProductStockDetails => {
     const product = products.find(p => p.id === productId);
+
+    const defectiveStock = transfers
+      .filter(t => t.productId === productId && t.status === 'Endommagé')
+      .reduce((sum, t) => sum + t.quantity, 0);
+
     if (product) {
       return {
         depotStock: product.depotStock,
         posStock: product.posStock,
         deliveryStock: product.deliveryStock,
+        defectiveStock,
       };
     }
-    return { depotStock: 0, posStock: 0, deliveryStock: 0 };
+    return { depotStock: 0, posStock: 0, deliveryStock: 0, defectiveStock };
   }
 
   const recordSale = (productId: string, quantity: number, soldBy: string) => {
@@ -170,6 +176,17 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
         soldBy: transfer.destinationName,
       };
       setSales((prevSales) => [newSale, ...prevSales]);
+    } else {
+        // If it's a transfer to a POS, the stock is already in posStock, so just update delivery stock
+        setProducts(prev => prev.map(p => {
+            if (p.id === transfer.productId) {
+                return {
+                    ...p,
+                    deliveryStock: p.deliveryStock - quantity,
+                };
+            }
+            return p;
+        }));
     }
     
     // For all transfers, update the transfer list

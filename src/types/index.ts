@@ -10,6 +10,7 @@ export interface ProductStockDetails {
   depotStock: number;
   posStock: number;
   deliveryStock: number;
+  defectiveStock: number;
 }
 
 export interface Product extends ProductStockDetails {
