@@ -34,7 +34,7 @@ const navItems = [
   { href: "/dashboard/sales", icon: BarChart3, label: "Ventes", roles: ["admin"] },
   { href: "/dashboard/depot", icon: Warehouse, label: "Dépôt", roles: ["admin", "depot"] },
   { href: "/dashboard/delivery", icon: Truck, label: "Livraison", roles: ["admin", "delivery"] },
-  { href: "/dashboard/pos", icon: ShoppingCart, label: "Point de vente", roles: ["admin", "pos"] },
+  { href: "/dashboard/pos", icon: ShoppingCart, label: "Espace de vente", roles: ["admin", "pos"] },
   { href: "/dashboard/caisse", icon: Banknote, label: "Caisse", roles: ["admin", "pos"] },
   { href: "/dashboard/settings", icon: Settings, label: "Paramètres", roles: ["admin"] },
 ];

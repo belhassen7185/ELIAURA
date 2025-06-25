@@ -68,7 +68,7 @@ export default function LoginPage() {
               onClick={() => handleLogin("pos")}
               variant="outline"
             >
-              <ShoppingCart className="mr-4 h-5 w-5" /> Connexion en tant que point de vente
+              <ShoppingCart className="mr-4 h-5 w-5" /> Connexion en tant qu'employé d'espace de vente
             </Button>
           </CardContent>
         </Card>

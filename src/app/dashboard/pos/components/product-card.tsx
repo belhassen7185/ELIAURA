@@ -124,7 +124,7 @@ export function ProductCard({ product, onTransfer }: ProductCardProps) {
                 >
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="Point de Vente" id="dest-pos" />
-                    <Label htmlFor="dest-pos">Point de Vente</Label>
+                    <Label htmlFor="dest-pos">Espace de vente</Label>
                   </div>
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="Société de Livraison" id="dest-delivery" />
@@ -140,7 +140,7 @@ export function ProductCard({ product, onTransfer }: ProductCardProps) {
                   id="dest-name"
                   value={destinationName}
                   onChange={(e) => setDestinationName(e.target.value)}
-                  placeholder={destinationType === 'Point de Vente' ? 'Nom du point de vente' : 'Nom du transporteur'}
+                  placeholder={destinationType === 'Point de Vente' ? "Nom de l'espace de vente" : 'Nom du transporteur'}
                   className="col-span-3"
                 />
               </div>

@@ -4,7 +4,7 @@ export const users: Record<UserRole, User> = {
   admin: { name: "Administrateur", role: "admin", avatar: "/avatars/01.png" },
   depot: { name: "Personnel de dépôt", role: "depot", avatar: "/avatars/02.png" },
   delivery: { name: "Livreur", role: "delivery", avatar: "/avatars/03.png" },
-  pos: { name: "Employé de point de vente", role: "pos", avatar: "/avatars/04.png" },
+  pos: { name: "Employé d'espace de vente", role: "pos", avatar: "/avatars/04.png" },
 };
 
 export const initialProducts: Product[] = [
@@ -19,11 +19,11 @@ export const initialProducts: Product[] = [
 ];
 
 export const initialSales: Sale[] = [
-  { id: "sale_1", productName: "Organic Bananas", quantity: 5, totalPrice: 6.25, date: "2023-10-26T10:00:00Z", soldBy: "Employé de point de vente" },
-  { id: "sale_2", productName: "Sourdough Bread", quantity: 2, totalPrice: 9.98, date: "2023-10-26T10:05:00Z", soldBy: "Employé de point de vente" },
-  { id: "sale_3", productName: "Whole Milk (1 Gallon)", quantity: 1, totalPrice: 3.50, date: "2023-10-26T10:15:00Z", soldBy: "Employé de point de vente" },
-  { id: "sale_4", productName: "Free-Range Eggs (Dozen)", quantity: 3, totalPrice: 12.60, date: "2023-10-25T14:30:00Z", soldBy: "Employé de point de vente" },
-  { id: "sale_5", productName: "Avocado Hass", quantity: 10, totalPrice: 9.90, date: "2023-10-25T15:00:00Z", soldBy: "Employé de point de vente" },
+  { id: "sale_1", productName: "Organic Bananas", quantity: 5, totalPrice: 6.25, date: "2023-10-26T10:00:00Z", soldBy: "Employé d'espace de vente" },
+  { id: "sale_2", productName: "Sourdough Bread", quantity: 2, totalPrice: 9.98, date: "2023-10-26T10:05:00Z", soldBy: "Employé d'espace de vente" },
+  { id: "sale_3", productName: "Whole Milk (1 Gallon)", quantity: 1, totalPrice: 3.50, date: "2023-10-26T10:15:00Z", soldBy: "Employé d'espace de vente" },
+  { id: "sale_4", productName: "Free-Range Eggs (Dozen)", quantity: 3, totalPrice: 12.60, date: "2023-10-25T14:30:00Z", soldBy: "Employé d'espace de vente" },
+  { id: "sale_5", productName: "Avocado Hass", quantity: 10, totalPrice: 9.90, date: "2023-10-25T15:00:00Z", soldBy: "Employé d'espace de vente" },
 ];
 
 export const initialTransfers: Transfer[] = [
