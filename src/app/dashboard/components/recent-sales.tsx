@@ -26,7 +26,7 @@ export function RecentSales() {
             </p>
           </div>
           <div className="ml-auto font-medium">
-            +${sale.totalPrice.toFixed(2)}
+            +{sale.totalPrice.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DT
           </div>
         </div>
       ))}

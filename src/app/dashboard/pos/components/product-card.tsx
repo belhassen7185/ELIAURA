@@ -41,7 +41,7 @@ export function ProductCard({ product, onSale }: ProductCardProps) {
       <CardContent className="p-4 flex-grow">
         <CardTitle className="text-base font-medium leading-tight mb-1">{product.name}</CardTitle>
         <p className="text-sm text-muted-foreground">En stock: {product.stock}</p>
-        <p className="text-lg font-semibold mt-1">${product.price.toFixed(2)}</p>
+        <p className="text-lg font-semibold mt-1">{product.price.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DT</p>
       </CardContent>
       <CardFooter className="p-4 pt-0 flex-col items-stretch gap-2">
         <div className="flex items-center justify-center space-x-2">

@@ -154,10 +154,7 @@ export const columns = (setProducts: React.Dispatch<React.SetStateAction<Product
     header: () => <div className="text-right">Prix</div>,
     cell: ({ row }) => {
       const price = parseFloat(row.getValue('price'));
-      const formatted = new Intl.NumberFormat('fr-FR', {
-        style: 'currency',
-        currency: 'EUR',
-      }).format(price);
+      const formatted = `${price.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DT`;
  
       return <div className="text-right font-medium">{formatted}</div>;
     },
