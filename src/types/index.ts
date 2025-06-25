@@ -31,3 +31,17 @@ export interface Sale {
   date: string;
   soldBy: string;
 }
+
+export type DestinationType = 'Point de Vente' | 'Société de Livraison';
+export type TransferStatus = 'En attente' | 'Livré' | 'Retourné' | 'Endommagé';
+
+export interface Transfer {
+  id: string;
+  productId: string;
+  productName: string;
+  quantity: number;
+  destinationType: DestinationType;
+  destinationName: string;
+  date: string;
+  status: TransferStatus;
+}

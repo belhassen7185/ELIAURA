@@ -2,20 +2,22 @@
 "use client";
 
 import { createContext, useState, ReactNode } from "react";
-import { Product, Sale, ProductStockDetails } from "@/types";
-import { initialProducts, initialSales } from "@/lib/data";
+import { Product, Sale, ProductStockDetails, Transfer, DestinationType } from "@/types";
+import { initialProducts, initialSales, initialTransfers } from "@/lib/data";
 
 interface StockContextType {
   products: Product[];
   sales: Sale[];
+  transfers: Transfer[];
   updateStock: (productId: string, newStock: number) => void;
   recordSale: (productId: string, quantity: number, soldBy: string) => boolean;
   setProducts: React.Dispatch<React.SetStateAction<Product[]>>;
   addProduct: (product: { name: string; type: string; stock: number; price: number; dateAdded: Date; }) => void;
   deleteProduct: (productId: string) => void;
   getProductStockDetails: (productId: string) => ProductStockDetails;
-  returnStockToDepot: (productId: string, quantity: number) => void;
-  recordDeliveryAsSale: (productId: string, quantity: number) => boolean;
+  createTransfer: (data: { productId: string, quantity: number, destinationType: DestinationType, destinationName: string }) => boolean;
+  completeTransfer: (transferId: string) => boolean;
+  returnTransfer: (transferId: string, reason: 'Retourné' | 'Endommagé') => void;
 }
 
 export const StockContext = createContext<StockContextType | undefined>(
@@ -25,6 +27,7 @@ export const StockContext = createContext<StockContextType | undefined>(
 export const StockProvider = ({ children }: { children: ReactNode }) => {
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [sales, setSales] = useState<Sale[]>(initialSales);
+  const [transfers, setTransfers] = useState<Transfer[]>(initialTransfers);
 
   const updateStock = (productId: string, newStock: number) => {
     setProducts((prevProducts) =>
@@ -60,14 +63,12 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       return false; // Sale failed
     }
 
-    // Update stock
     setProducts((prevProducts) =>
       prevProducts.map((p) =>
         p.id === productId ? { ...p, stock: p.stock - quantity, depotStock: p.depotStock - quantity } : p
       )
     );
 
-    // Record sale
     const newSale: Sale = {
       id: `sale_${Date.now()}`,
       productName: product.name,
@@ -101,56 +102,124 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     setProducts((prev) => prev.filter((p) => p.id !== productId));
   };
 
-  const returnStockToDepot = (productId: string, quantity: number) => {
-    setProducts((prevProducts) =>
-      prevProducts.map((p) => {
-        if (p.id === productId) {
-          // This stock was in delivery, now it's back to depot. Total stock doesn't change.
-          return {
-            ...p,
-            depotStock: p.depotStock + quantity,
-            deliveryStock: p.deliveryStock - quantity,
-          };
+  const createTransfer = (data: { productId: string, quantity: number, destinationType: DestinationType, destinationName: string }) => {
+    const product = products.find((p) => p.id === data.productId);
+    if (!product || product.depotStock < data.quantity) {
+      return false; // Not enough stock in depot
+    }
+    
+    setProducts((prev) =>
+      prev.map((p) =>
+        p.id === data.productId
+          ? {
+              ...p,
+              depotStock: p.depotStock - data.quantity,
+              deliveryStock: p.deliveryStock + (data.destinationType === 'Société de Livraison' ? data.quantity : 0),
+              posStock: p.posStock + (data.destinationType === 'Point de Vente' ? data.quantity : 0),
+            }
+          : p
+      )
+    );
+
+    const newTransfer: Transfer = {
+      id: `transfer_${Date.now()}`,
+      productId: data.productId,
+      productName: product.name,
+      quantity: data.quantity,
+      destinationType: data.destinationType,
+      destinationName: data.destinationName,
+      date: new Date().toISOString(),
+      status: 'En attente',
+    };
+    setTransfers((prev) => [newTransfer, ...prev].sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
+    return true;
+  };
+
+  const completeTransfer = (transferId: string) => {
+    const transfer = transfers.find((t) => t.id === transferId);
+    if (!transfer || transfer.status !== 'En attente') return false;
+
+    const product = products.find((p) => p.id === transfer.productId);
+    if (!product) return false;
+
+    const stockAtLocation = transfer.destinationType === 'Point de Vente' ? product.posStock : product.deliveryStock;
+    if (stockAtLocation < transfer.quantity) {
+      return false;
+    }
+    
+    setProducts((prev) =>
+      prev.map((p) => {
+        if (p.id === transfer.productId) {
+          const newP = { ...p, stock: p.stock - transfer.quantity };
+          if (transfer.destinationType === 'Point de Vente') {
+            newP.posStock -= transfer.quantity;
+          } else {
+            newP.deliveryStock -= transfer.quantity;
+          }
+          return newP;
+        }
+        return p;
+      })
+    );
+    
+    setTransfers(prev => prev.map(t => t.id === transferId ? {...t, status: 'Livré'} : t));
+
+    const newSale: Sale = {
+      id: `sale_${Date.now()}`,
+      productName: transfer.productName,
+      quantity: transfer.quantity,
+      totalPrice: product.price * transfer.quantity,
+      date: new Date().toISOString(),
+      soldBy: transfer.destinationName,
+    };
+    setSales((prevSales) => [newSale, ...prevSales]);
+    return true;
+  };
+  
+  const returnTransfer = (transferId: string, reason: 'Retourné' | 'Endommagé') => {
+    const transfer = transfers.find((t) => t.id === transferId);
+    if (!transfer || transfer.status !== 'En attente') return;
+    
+    const newStatus = reason === 'Retourné' ? 'Retourné' : 'Endommagé';
+    setTransfers(prev => prev.map(t => t.id === transferId ? {...t, status: newStatus} : t));
+
+    setProducts((prev) =>
+      prev.map((p) => {
+        if (p.id === transfer.productId) {
+           const newP = { ...p };
+           if (transfer.destinationType === 'Point de Vente') {
+            newP.posStock -= transfer.quantity;
+          } else {
+            newP.deliveryStock -= transfer.quantity;
+          }
+
+          if (reason === 'Retourné') {
+             newP.depotStock += transfer.quantity;
+          } else {
+            newP.stock -= transfer.quantity;
+          }
+          return newP;
         }
         return p;
       })
     );
   };
 
-  const recordDeliveryAsSale = (productId: string, quantity: number) => {
-    const product = products.find((p) => p.id === productId);
-    if (!product || product.stock < quantity) {
-      return false; // Sale failed. Not enough total stock.
-    }
-    
-    // In a real app, you might want more robust checks, but this works for the current flow.
-    
-    setProducts((prevProducts) =>
-      prevProducts.map((p) =>
-        p.id === productId
-          ? {
-              ...p,
-              stock: p.stock - quantity,
-              deliveryStock: p.deliveryStock - quantity,
-            }
-          : p
-      )
-    );
-
-    const newSale: Sale = {
-      id: `sale_${Date.now()}`,
-      productName: product.name,
-      quantity,
-      totalPrice: product.price * quantity,
-      date: new Date().toISOString(),
-      soldBy: "Livreur",
-    };
-    setSales((prevSales) => [newSale, ...prevSales]);
-    return true;
-  };
-
   return (
-    <StockContext.Provider value={{ products, sales, updateStock, recordSale, setProducts, addProduct, deleteProduct, getProductStockDetails, returnStockToDepot, recordDeliveryAsSale }}>
+    <StockContext.Provider value={{ 
+      products, 
+      sales, 
+      transfers,
+      updateStock, 
+      recordSale,
+      setProducts, 
+      addProduct, 
+      deleteProduct, 
+      getProductStockDetails,
+      createTransfer,
+      completeTransfer,
+      returnTransfer
+    }}>
       {children}
     </StockContext.Provider>
   );

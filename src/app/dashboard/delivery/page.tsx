@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Truck, Undo2, CheckCircle, Building2 } from 'lucide-react';
+import { Truck, Undo2, CheckCircle, Building2, PackageCheck, PackageX } from 'lucide-react';
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { 
@@ -20,49 +20,25 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { useStock } from '@/hooks/use-stock';
 import { useToast } from '@/hooks/use-toast';
-
-type DeliveryItem = {
-  id: string;
-  name: string;
-  quantity: number;
-  destination: string;
-};
-
-type ReturnedItem = {
-  id: string;
-  name: string;
-  quantity: number;
-  reason: string;
-};
+import type { Transfer } from '@/types';
 
 export default function DeliveryPage() {
-  const { returnStockToDepot, recordDeliveryAsSale } = useStock();
+  const { transfers, completeTransfer, returnTransfer } = useStock();
   const { toast } = useToast();
 
-  const [deliveryItems, setDeliveryItems] = useState<DeliveryItem[]>([
-    { id: 'prod_1', name: 'Organic Bananas', quantity: 30, destination: 'POS-001' },
-    { id: 'prod_7', name: 'Spinach (Bag)', quantity: 25, destination: 'POS-002' },
-  ]);
+  const itemsToDeliver = transfers.filter(t => t.status === 'En attente');
+  const returnedItems = transfers.filter(t => t.status === 'Retourné' || t.status === 'Endommagé');
+  const completedItems = transfers.filter(t => t.status === 'Livré');
 
-  const [returnedItems, setReturnedItems] = useState<ReturnedItem[]>([
-    { id: 'prod_3', name: 'Sourdough Bread', quantity: 2, reason: 'Endommagé' },
-  ]);
-
-  const [completedItems, setCompletedItems] = useState([
-    { id: 'prod_2', name: 'Whole Milk (1 Gallon)', quantity: 15 },
-    { id: 'prod_4', name: 'Free-Range Eggs (Dozen)', quantity: 24 },
-    { id: 'prod_5', name: 'Avocado Hass', quantity: 50 },
-  ]);
-  
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
-  const [itemToReturn, setItemToReturn] = useState<DeliveryItem | null>(null);
+  const [itemToReturn, setItemToReturn] = useState<Transfer | null>(null);
   const [returnReason, setReturnReason] = useState<'Retourné' | 'Endommagé'>('Retourné');
   
   const companyName = 'StockSync Distribution';
 
   const handleSelectAll = (checked: boolean | 'indeterminate') => {
     if (checked === true) {
-      setSelectedItems(deliveryItems.map(item => item.id));
+      setSelectedItems(itemsToDeliver.map(item => item.id));
     } else {
       setSelectedItems([]);
     }
@@ -75,63 +51,49 @@ export default function DeliveryPage() {
   };
 
   const handleMarkAsDelivered = () => {
-    const itemsToMove = deliveryItems.filter(item => selectedItems.includes(item.id));
-    
-    for (const item of itemsToMove) {
-      recordDeliveryAsSale(item.id, item.quantity);
+    let deliveredCount = 0;
+    for (const transferId of selectedItems) {
+      const success = completeTransfer(transferId);
+      if(success) deliveredCount++;
     }
 
-    if (itemsToMove.length > 0) {
+    if (deliveredCount > 0) {
       toast({
         title: "Livraisons enregistrées",
-        description: `${itemsToMove.length} article(s) marqué(s) comme livrés et vendus.`,
+        description: `${deliveredCount} transfert(s) marqué(s) comme livrés.`,
+      });
+    } else if (selectedItems.length > 0) {
+      toast({
+        variant: "destructive",
+        title: "Échec",
+        description: `Impossible de marquer le(s) transfert(s) comme livrés. Vérifiez le stock.`,
       });
     }
-
-    const remainingItems = deliveryItems.filter(item => !selectedItems.includes(item.id));
-
-    setCompletedItems(prev => [
-      ...prev, 
-      ...itemsToMove.map(({ id, name, quantity }) => ({ id, name, quantity }))
-    ]);
-    setDeliveryItems(remainingItems);
+    
     setSelectedItems([]);
   };
 
-  const handleReturnClick = (item: DeliveryItem) => {
+  const handleReturnClick = (item: Transfer) => {
     setItemToReturn(item);
   };
 
   const handleConfirmReturn = () => {
     if (!itemToReturn) return;
 
-    if (returnReason === 'Retourné') {
-      returnStockToDepot(itemToReturn.id, itemToReturn.quantity);
-       toast({
-        title: "Retour enregistré",
-        description: `${itemToReturn.quantity} x ${itemToReturn.name} retourné au dépôt.`,
-      });
-    }
-
-    setReturnedItems(prev => [
-      ...prev,
-      { 
-        id: itemToReturn.id,
-        name: itemToReturn.name,
-        quantity: itemToReturn.quantity,
-        reason: returnReason 
-      }
-    ]);
-
-    setDeliveryItems(prev => prev.filter(item => item.id !== itemToReturn.id));
-    setSelectedItems(prev => prev.filter(id => id !== itemToReturn.id));
+    returnTransfer(itemToReturn.id, returnReason);
     
+    toast({
+      title: "Retour enregistré",
+      description: `${itemToReturn.quantity} x ${itemToReturn.productName} marqué comme ${returnReason.toLowerCase()}.`,
+    });
+
+    setSelectedItems(prev => prev.filter(id => id !== itemToReturn.id));
     setItemToReturn(null);
     setReturnReason('Retourné');
   };
 
   const numSelected = selectedItems.length;
-  const numDeliveryItems = deliveryItems.length;
+  const numDeliveryItems = itemsToDeliver.length;
   const allSelected = numSelected === numDeliveryItems && numDeliveryItems > 0;
   const isIndeterminate = numSelected > 0 && !allSelected;
 
@@ -149,7 +111,7 @@ export default function DeliveryPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-xl">
             <Truck />
-            Produits en livraison
+            Articles à livrer
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
@@ -165,13 +127,14 @@ export default function DeliveryPage() {
                 </TableHead>
                 <TableHead>Produit</TableHead>
                 <TableHead>Quantité</TableHead>
-                <TableHead>Destination</TableHead>
-                <TableHead>Action</TableHead>
+                <TableHead>Type Dest.</TableHead>
+                <TableHead>Nom Dest.</TableHead>
+                <TableHead className="text-right">Action</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {deliveryItems.length > 0 ? (
-                deliveryItems.map((item) => (
+              {itemsToDeliver.length > 0 ? (
+                itemsToDeliver.map((item) => (
                   <TableRow key={item.id} data-state={selectedItems.includes(item.id) && "selected"}>
                     <TableCell className="pl-4">
                        <Checkbox
@@ -180,10 +143,11 @@ export default function DeliveryPage() {
                         aria-label="Sélectionner la ligne"
                       />
                     </TableCell>
-                    <TableCell className="font-medium">{item.name}</TableCell>
+                    <TableCell className="font-medium">{item.productName}</TableCell>
                     <TableCell>{item.quantity}</TableCell>
-                    <TableCell>{item.destination}</TableCell>
-                    <TableCell>
+                    <TableCell>{item.destinationType}</TableCell>
+                    <TableCell>{item.destinationName}</TableCell>
+                    <TableCell className="text-right">
                         <Button variant="outline" size="sm" onClick={() => handleReturnClick(item)}>
                             Retour
                         </Button>
@@ -192,7 +156,7 @@ export default function DeliveryPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center h-24">
+                  <TableCell colSpan={6} className="text-center h-24">
                     Aucun article en cours de livraison.
                   </TableCell>
                 </TableRow>
@@ -211,7 +175,7 @@ export default function DeliveryPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-xl">
             <Undo2 />
-            Retours
+            Retours & Articles Endommagés
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -220,21 +184,28 @@ export default function DeliveryPage() {
               <TableRow>
                 <TableHead>Produit</TableHead>
                 <TableHead>Quantité</TableHead>
-                <TableHead>Motif</TableHead>
+                <TableHead>Destination</TableHead>
+                <TableHead>Statut</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {returnedItems.length > 0 ? (
                 returnedItems.map((item) => (
                   <TableRow key={item.id}>
-                    <TableCell className="font-medium">{item.name}</TableCell>
+                    <TableCell className="font-medium">{item.productName}</TableCell>
                     <TableCell>{item.quantity}</TableCell>
-                    <TableCell>{item.reason}</TableCell>
+                    <TableCell>{item.destinationName}</TableCell>
+                    <TableCell>
+                      <span className={`flex items-center gap-2 ${item.status === 'Endommagé' ? 'text-destructive' : ''}`}>
+                         {item.status === 'Retourné' ? <PackageCheck className="h-4 w-4" /> : <PackageX className="h-4 w-4" />}
+                         {item.status}
+                      </span>
+                    </TableCell>
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={3} className="text-center h-24">
+                  <TableCell colSpan={4} className="text-center h-24">
                     Aucun retour enregistré.
                   </TableCell>
                 </TableRow>
@@ -248,7 +219,7 @@ export default function DeliveryPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-xl">
             <CheckCircle />
-            Produits livrés (Effectués)
+            Transferts Effectués
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -257,19 +228,21 @@ export default function DeliveryPage() {
               <TableRow>
                 <TableHead>Produit</TableHead>
                 <TableHead>Quantité</TableHead>
+                <TableHead>Destination</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {completedItems.length > 0 ? (
                 completedItems.map((item) => (
                   <TableRow key={item.id}>
-                    <TableCell className="font-medium">{item.name}</TableCell>
+                    <TableCell className="font-medium">{item.productName}</TableCell>
                     <TableCell>{item.quantity}</TableCell>
+                    <TableCell>{item.destinationName}</TableCell>
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={2} className="text-center h-24">
+                  <TableCell colSpan={3} className="text-center h-24">
                     Aucune livraison effectuée.
                   </TableCell>
                 </TableRow>
@@ -282,20 +255,20 @@ export default function DeliveryPage() {
       <AlertDialog open={!!itemToReturn} onOpenChange={(open) => !open && setItemToReturn(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Retourner le produit : {itemToReturn?.name}</AlertDialogTitle>
+            <AlertDialogTitle>Retourner: {itemToReturn?.productName}</AlertDialogTitle>
             <AlertDialogDescription>
               Veuillez sélectionner le motif du retour pour la quantité de {itemToReturn?.quantity}.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="py-4">
-            <RadioGroup defaultValue="Retourné" onValueChange={(value: 'Retourné' | 'Endommagé') => setReturnReason(value)}>
+            <RadioGroup defaultValue="Retourné" value={returnReason} onValueChange={(value: 'Retourné' | 'Endommagé') => setReturnReason(value)}>
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="Retourné" id="r1" />
-                <Label htmlFor="r1">Retourné (remettre en stock)</Label>
+                <Label htmlFor="r1">Retourné (remettre en stock dépôt)</Label>
               </div>
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="Endommagé" id="r2" />
-                <Label htmlFor="r2">Endommagé (ne pas remettre en stock)</Label>
+                <Label htmlFor="r2">Endommagé (retirer du stock)</Label>
               </div>
             </RadioGroup>
           </div>
