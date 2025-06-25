@@ -1,27 +1,62 @@
 'use client';
 
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { useState } from 'react';
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Truck, Undo2, CheckCircle, Building2 } from 'lucide-react';
+import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
 
 export default function DeliveryPage() {
-  // Données factices pour la démonstration
-  const deliveryItems = [
+  const [deliveryItems, setDeliveryItems] = useState([
     { id: 'prod_1', name: 'Organic Bananas', quantity: 30, destination: 'POS-001' },
     { id: 'prod_7', name: 'Spinach (Bag)', quantity: 25, destination: 'POS-002' },
-  ];
+  ]);
 
-  const returnedItems = [
+  const [returnedItems, setReturnedItems] = useState([
     { id: 'prod_3', name: 'Sourdough Bread', quantity: 2, reason: 'Endommagé' },
-  ];
+  ]);
 
-  const completedItems = [
+  const [completedItems, setCompletedItems] = useState([
     { id: 'prod_2', name: 'Whole Milk (1 Gallon)', quantity: 15 },
     { id: 'prod_4', name: 'Free-Range Eggs (Dozen)', quantity: 24 },
     { id: 'prod_5', name: 'Avocado Hass', quantity: 50 },
-  ];
+  ]);
+  
+  const [selectedItems, setSelectedItems] = useState<string[]>([]);
   
   const companyName = 'StockSync Distribution';
+
+  const handleSelectAll = (checked: boolean | 'indeterminate') => {
+    if (checked === true) {
+      setSelectedItems(deliveryItems.map(item => item.id));
+    } else {
+      setSelectedItems([]);
+    }
+  };
+
+  const handleSelectItem = (id: string, checked: boolean) => {
+    setSelectedItems(prev => 
+      checked ? [...prev, id] : prev.filter(itemId => itemId !== id)
+    );
+  };
+
+  const handleMarkAsDelivered = () => {
+    const itemsToMove = deliveryItems.filter(item => selectedItems.includes(item.id));
+    const remainingItems = deliveryItems.filter(item => !selectedItems.includes(item.id));
+
+    setCompletedItems(prev => [
+      ...prev, 
+      ...itemsToMove.map(({ id, name, quantity }) => ({ id, name, quantity }))
+    ]);
+    setDeliveryItems(remainingItems);
+    setSelectedItems([]);
+  };
+
+  const numSelected = selectedItems.length;
+  const numDeliveryItems = deliveryItems.length;
+  const allSelected = numSelected === numDeliveryItems && numDeliveryItems > 0;
+  const isIndeterminate = numSelected > 0 && !allSelected;
 
   return (
     <div className="space-y-8">
@@ -40,10 +75,17 @@ export default function DeliveryPage() {
             Produits en livraison
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           <Table>
             <TableHeader>
               <TableRow>
+                 <TableHead className="w-[40px] pl-4">
+                  <Checkbox 
+                    checked={allSelected ? true : isIndeterminate ? 'indeterminate' : false}
+                    onCheckedChange={handleSelectAll}
+                    aria-label="Tout sélectionner"
+                  />
+                </TableHead>
                 <TableHead>Produit</TableHead>
                 <TableHead>Quantité</TableHead>
                 <TableHead>Destination</TableHead>
@@ -52,7 +94,14 @@ export default function DeliveryPage() {
             <TableBody>
               {deliveryItems.length > 0 ? (
                 deliveryItems.map((item) => (
-                  <TableRow key={item.id}>
+                  <TableRow key={item.id} data-state={selectedItems.includes(item.id) && "selected"}>
+                    <TableCell className="pl-4">
+                       <Checkbox
+                        checked={selectedItems.includes(item.id)}
+                        onCheckedChange={(checked) => handleSelectItem(item.id, !!checked)}
+                        aria-label="Sélectionner la ligne"
+                      />
+                    </TableCell>
                     <TableCell className="font-medium">{item.name}</TableCell>
                     <TableCell>{item.quantity}</TableCell>
                     <TableCell>{item.destination}</TableCell>
@@ -60,7 +109,7 @@ export default function DeliveryPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={3} className="text-center h-24">
+                  <TableCell colSpan={4} className="text-center h-24">
                     Aucun article en cours de livraison.
                   </TableCell>
                 </TableRow>
@@ -68,6 +117,11 @@ export default function DeliveryPage() {
             </TableBody>
           </Table>
         </CardContent>
+        {numSelected > 0 && (
+          <CardFooter className="border-t px-6 py-3">
+             <Button onClick={handleMarkAsDelivered}>Marquer comme livré ({numSelected})</Button>
+          </CardFooter>
+        )}
       </Card>
       
       <Card>
