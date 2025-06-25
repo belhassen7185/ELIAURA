@@ -6,6 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { FileDown, PlusCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
 
 const invoices = [
   {
@@ -50,10 +51,12 @@ export default function FacturationPage() {
           </p>
         </div>
         <div className="flex items-center space-x-2">
-            <Button>
-                <PlusCircle className="mr-2 h-4 w-4"/>
-                Créer une facture
-            </Button>
+            <Link href="/dashboard/facturation/creer">
+                <Button>
+                    <PlusCircle className="mr-2 h-4 w-4"/>
+                    Créer une facture
+                </Button>
+            </Link>
             <Button variant="outline">
                 <FileDown className="mr-2 h-4 w-4" />
                 Exporter

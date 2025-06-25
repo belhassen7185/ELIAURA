@@ -1,0 +1,247 @@
+
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { useStock } from '@/hooks/use-stock';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Textarea } from '@/components/ui/textarea';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar as CalendarIcon, PlusCircle, Trash2, ArrowLeft } from 'lucide-react';
+import { format } from 'date-fns';
+import { fr } from 'date-fns/locale';
+import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
+import type { Product } from '@/types';
+
+type InvoiceItem = {
+  id: string;
+  productId: string;
+  productName: string;
+  quantity: number;
+  unitPrice: number;
+  total: number;
+};
+
+export default function CreerFacturePage() {
+  const { products } = useStock();
+  const { toast } = useToast();
+  
+  const [clientName, setClientName] = useState('');
+  const [clientAddress, setClientAddress] = useState('');
+  const [invoiceDate, setInvoiceDate] = useState<Date | undefined>(new Date());
+  const [dueDate, setDueDate] = useState<Date | undefined>(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000));
+  const [items, setItems] = useState<InvoiceItem[]>([]);
+
+  const handleAddItem = () => {
+    const newItem: InvoiceItem = {
+      id: `item_${Date.now()}`,
+      productId: '',
+      productName: '',
+      quantity: 1,
+      unitPrice: 0,
+      total: 0,
+    };
+    setItems([...items, newItem]);
+  };
+
+  const handleItemChange = (itemId: string, field: keyof InvoiceItem, value: any) => {
+    setItems(items.map(item => {
+      if (item.id === itemId) {
+        const updatedItem = { ...item, [field]: value };
+        
+        if (field === 'productId') {
+            const product = products.find(p => p.id === value);
+            if(product) {
+                updatedItem.productName = product.name;
+                updatedItem.unitPrice = product.price;
+            }
+        }
+
+        if (field === 'quantity' || field === 'productId') {
+            updatedItem.total = updatedItem.quantity * updatedItem.unitPrice;
+        }
+
+        return updatedItem;
+      }
+      return item;
+    }));
+  };
+
+  const handleRemoveItem = (itemId: string) => {
+    setItems(items.filter(item => item.id !== itemId));
+  };
+  
+  const subtotal = items.reduce((sum, item) => sum + item.total, 0);
+  const vat = subtotal * 0.19; // Assuming 19% VAT
+  const total = subtotal + vat;
+
+  const handleSaveInvoice = () => {
+    // In a real app, you would save this to a database
+    toast({
+        title: "Facture sauvegardée",
+        description: `La facture pour ${clientName} a été créée.`,
+    });
+    // Maybe redirect or clear form
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-4">
+        <Link href="/dashboard/facturation">
+            <Button variant="outline" size="icon">
+                <ArrowLeft className="h-4 w-4" />
+            </Button>
+        </Link>
+        <div>
+            <h2 className="text-3xl font-bold tracking-tight">Créer une nouvelle facture</h2>
+            <p className="text-muted-foreground">Remplissez les détails ci-dessous.</p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 space-y-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Détails du client</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="grid sm:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="client-name">Nom du client</Label>
+                            <Input id="client-name" value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Nom de l'entreprise ou du particulier" />
+                        </div>
+                         <div className="space-y-2">
+                            <Label htmlFor="invoice-number">Numéro de facture</Label>
+                            <Input id="invoice-number" defaultValue={`INV-${String(Date.now()).slice(-6)}`} readOnly />
+                        </div>
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="client-address">Adresse du client</Label>
+                        <Textarea id="client-address" value={clientAddress} onChange={(e) => setClientAddress(e.target.value)} placeholder="Adresse complète" />
+                    </div>
+                    <div className="grid sm:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <Label>Date de facturation</Label>
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button variant={"outline"} className={cn("w-full justify-start text-left font-normal", !invoiceDate && "text-muted-foreground")}>
+                                        <CalendarIcon className="mr-2 h-4 w-4" />
+                                        {invoiceDate ? format(invoiceDate, "PPP", { locale: fr }) : <span>Choisissez une date</span>}
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0">
+                                    <Calendar mode="single" selected={invoiceDate} onSelect={setInvoiceDate} initialFocus />
+                                </PopoverContent>
+                            </Popover>
+                        </div>
+                         <div className="space-y-2">
+                            <Label>Date d'échéance</Label>
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button variant={"outline"} className={cn("w-full justify-start text-left font-normal", !dueDate && "text-muted-foreground")}>
+                                        <CalendarIcon className="mr-2 h-4 w-4" />
+                                        {dueDate ? format(dueDate, "PPP", { locale: fr }) : <span>Choisissez une date</span>}
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0">
+                                    <Calendar mode="single" selected={dueDate} onSelect={setDueDate} initialFocus />
+                                </PopoverContent>
+                            </Popover>
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
+            
+            <Card>
+                <CardHeader>
+                    <CardTitle>Articles de la facture</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead className="w-[40%]">Produit</TableHead>
+                                <TableHead>Quantité</TableHead>
+                                <TableHead>Prix Unitaire</TableHead>
+                                <TableHead className="text-right">Total</TableHead>
+                                <TableHead></TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {items.map((item) => (
+                                <TableRow key={item.id}>
+                                    <TableCell>
+                                        <Select value={item.productId} onValueChange={(value) => handleItemChange(item.id, 'productId', value)}>
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Sélectionner un produit" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {products.map((p: Product) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                                            </SelectContent>
+                                        </Select>
+                                    </TableCell>
+                                    <TableCell>
+                                        <Input type="number" min="1" value={item.quantity} onChange={(e) => handleItemChange(item.id, 'quantity', parseInt(e.target.value) || 1)} className="w-20" />
+                                    </TableCell>
+                                    <TableCell>
+                                        {item.unitPrice.toFixed(2)} DT
+                                    </TableCell>
+                                    <TableCell className="text-right">
+                                        {item.total.toFixed(2)} DT
+                                    </TableCell>
+                                    <TableCell>
+                                        <Button variant="ghost" size="icon" onClick={() => handleRemoveItem(item.id)}>
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                    <Button variant="outline" className="mt-4" onClick={handleAddItem}>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Ajouter un article
+                    </Button>
+                </CardContent>
+            </Card>
+        </div>
+        <div className="lg:col-span-1">
+             <Card className="sticky top-20">
+                <CardHeader>
+                    <CardTitle>Résumé</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="flex justify-between">
+                        <span>Sous-total</span>
+                        <span>{subtotal.toFixed(2)} DT</span>
+                    </div>
+                    <div className="flex justify-between">
+                        <span>TVA (19%)</span>
+                        <span>{vat.toFixed(2)} DT</span>
+                    </div>
+                    <div className="flex justify-between font-bold text-lg border-t pt-4">
+                        <span>Total</span>
+                        <span>{total.toFixed(2)} DT</span>
+                    </div>
+                </CardContent>
+                <CardFooter className="flex-col gap-2">
+                    <Button className="w-full" onClick={handleSaveInvoice} disabled={!clientName || items.length === 0}>
+                        Enregistrer la facture
+                    </Button>
+                    <Link href="/dashboard/facturation" className="w-full">
+                        <Button variant="outline" className="w-full">Annuler</Button>
+                    </Link>
+                </CardFooter>
+            </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
