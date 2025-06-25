@@ -19,6 +19,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
+import { exportToCsv } from '@/lib/utils';
 
 export default function FacturationPage() {
   const { invoices, updateInvoiceStatus } = useStock();
@@ -29,6 +30,22 @@ export default function FacturationPage() {
     toast({
       title: 'Statut de la facture mis à jour',
       description: `La facture a été marquée comme "${status}".`,
+    });
+  };
+
+  const handleExport = () => {
+    if (invoices.length === 0) {
+      toast({
+        variant: 'destructive',
+        title: 'Aucune donnée à exporter',
+        description: "Il n'y a aucune facture à exporter.",
+      });
+      return;
+    }
+    exportToCsv(invoices, 'stocksync_invoices_export.csv');
+    toast({
+      title: "Exportation réussie",
+      description: "Vos données de facturation ont été exportées en fichier CSV.",
     });
   };
 
@@ -48,9 +65,9 @@ export default function FacturationPage() {
                     Créer une facture
                 </Button>
             </Link>
-            <Button variant="outline">
+            <Button variant="outline" onClick={handleExport}>
                 <FileDown className="mr-2 h-4 w-4" />
-                Exporter
+                Exporter (CSV)
             </Button>
         </div>
       </div>
