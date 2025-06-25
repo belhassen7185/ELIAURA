@@ -120,8 +120,7 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
           ? {
               ...p,
               depotStock: p.depotStock - data.quantity,
-              deliveryStock: p.deliveryStock + (data.destinationType === 'Société de Livraison' ? data.quantity : 0),
-              posStock: p.posStock + (data.destinationType === 'Point de Vente' ? data.quantity : 0),
+              deliveryStock: p.deliveryStock + data.quantity,
             }
           : p
       )
@@ -151,12 +150,11 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     const product = products.find((p) => p.id === transfer.productId);
     if (!product) return false;
     
-    // Only treat deliveries by a company as a final sale
     if (transfer.destinationType === 'Société de Livraison') {
+      // It's a final sale, so update stock and record sale
       setProducts((prev) =>
         prev.map((p) => {
           if (p.id === transfer.productId) {
-            // It's a sale, so total stock and delivery stock decrease
             return { 
               ...p,
               stock: p.stock - quantity,
@@ -176,13 +174,14 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
         soldBy: transfer.destinationName,
       };
       setSales((prevSales) => [newSale, ...prevSales]);
-    } else {
-        // If it's a transfer to a POS, the stock is already in posStock, so just update delivery stock
+    } else if (transfer.destinationType === 'Point de Vente') {
+        // It's an internal stock movement, no sale is recorded
         setProducts(prev => prev.map(p => {
             if (p.id === transfer.productId) {
                 return {
                     ...p,
                     deliveryStock: p.deliveryStock - quantity,
+                    posStock: p.posStock + quantity,
                 };
             }
             return p;
@@ -226,11 +225,7 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       prev.map((p) => {
         if (p.id === transfer.productId) {
            const newP = { ...p };
-           if (transfer.destinationType === 'Point de Vente') {
-            newP.posStock -= quantity;
-          } else {
-            newP.deliveryStock -= quantity;
-          }
+           newP.deliveryStock -= quantity; // Always remove from delivery stock
 
           if (reason === 'Retourné') {
              newP.depotStock += quantity;

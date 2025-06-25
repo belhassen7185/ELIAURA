@@ -2,9 +2,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Truck, Undo2, CheckCircle, Building2, PackageCheck, PackageX } from 'lucide-react';
+import { Truck, Undo2, CheckCircle, Building2, PackageCheck, PackageX, Send } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { 
   AlertDialog, 
@@ -64,13 +64,13 @@ export default function DeliveryPage() {
     
     if (success) {
       toast({
-        title: "Livraison enregistrée",
+        title: itemToProcess.destinationType === 'Point de Vente' ? "Envoi enregistré" : "Livraison enregistrée",
         description: `${actionQuantity} x ${itemToProcess.productName} marqué(s) comme livrés.`,
       });
     } else {
        toast({
         variant: "destructive",
-        title: "Échec de la livraison",
+        title: "Échec de l'opération",
         description: `Impossible de marquer le transfert comme livré. Vérifiez le stock ou la quantité.`,
       });
     }
@@ -135,7 +135,8 @@ export default function DeliveryPage() {
                             Retour
                         </Button>
                         <Button size="sm" onClick={() => handleOpenDeliverDialog(item)}>
-                            Livrer
+                            {item.destinationType === 'Point de Vente' ? <Send className="mr-2 h-4 w-4" /> : <Truck className="mr-2 h-4 w-4" />}
+                            {item.destinationType === 'Point de Vente' ? 'Envoyer' : 'Livrer'}
                         </Button>
                     </TableCell>
                   </TableRow>
@@ -236,9 +237,9 @@ export default function DeliveryPage() {
       <AlertDialog open={isDeliverDialogOpen} onOpenChange={(open) => !open && setIsDeliverDialogOpen(false)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Livrer: {itemToProcess?.productName}</AlertDialogTitle>
+            <AlertDialogTitle>{itemToProcess?.destinationType === 'Point de Vente' ? 'Envoyer vers le point de vente' : 'Livrer au client'}: {itemToProcess?.productName}</AlertDialogTitle>
             <AlertDialogDescription>
-                Entrez la quantité livrée. Max: {itemToProcess?.quantity}.
+                Entrez la quantité {itemToProcess?.destinationType === 'Point de Vente' ? 'envoyée' : 'livrée'}. Max: {itemToProcess?.quantity}.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="py-4">
@@ -259,7 +260,7 @@ export default function DeliveryPage() {
           </div>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setIsDeliverDialogOpen(false)}>Annuler</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirmDelivery}>Confirmer la livraison</AlertDialogAction>
+            <AlertDialogAction onClick={handleConfirmDelivery}>Confirmer {itemToProcess?.destinationType === 'Point de Vente' ? "l'envoi" : 'la livraison'}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
