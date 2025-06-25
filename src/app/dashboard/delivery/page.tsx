@@ -53,6 +53,26 @@ export default function DeliveryPage() {
     setSelectedItems([]);
   };
 
+  const handleReturnItem = (itemId: string) => {
+    const itemToReturn = deliveryItems.find(item => item.id === itemId);
+    if (!itemToReturn) return;
+
+    // Pour l'instant, nous utiliserons une raison générique.
+    // Un dialogue pourrait être implémenté ici pour demander une raison et une quantité.
+    const reason = "Retourné par le livreur"; 
+
+    setReturnedItems(prev => [
+      ...prev,
+      { ...itemToReturn, reason: reason }
+    ]);
+
+    setDeliveryItems(prev => prev.filter(item => item.id !== itemId));
+    
+    // Retirer également de la sélection pour éviter les erreurs
+    setSelectedItems(prev => prev.filter(id => id !== itemId));
+  };
+
+
   const numSelected = selectedItems.length;
   const numDeliveryItems = deliveryItems.length;
   const allSelected = numSelected === numDeliveryItems && numDeliveryItems > 0;
@@ -89,6 +109,7 @@ export default function DeliveryPage() {
                 <TableHead>Produit</TableHead>
                 <TableHead>Quantité</TableHead>
                 <TableHead>Destination</TableHead>
+                <TableHead>Action</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -105,11 +126,16 @@ export default function DeliveryPage() {
                     <TableCell className="font-medium">{item.name}</TableCell>
                     <TableCell>{item.quantity}</TableCell>
                     <TableCell>{item.destination}</TableCell>
+                    <TableCell>
+                        <Button variant="outline" size="sm" onClick={() => handleReturnItem(item.id)}>
+                            Retour
+                        </Button>
+                    </TableCell>
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={4} className="text-center h-24">
+                  <TableCell colSpan={5} className="text-center h-24">
                     Aucun article en cours de livraison.
                   </TableCell>
                 </TableRow>
