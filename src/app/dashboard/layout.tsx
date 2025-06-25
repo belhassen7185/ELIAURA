@@ -25,6 +25,7 @@ import {
   ShoppingCart,
   Warehouse,
   Settings,
+  Banknote,
 } from "lucide-react";
 
 const navItems = [
@@ -34,6 +35,7 @@ const navItems = [
   { href: "/dashboard/depot", icon: Warehouse, label: "Dépôt", roles: ["admin", "depot"] },
   { href: "/dashboard/delivery", icon: Truck, label: "Livraison", roles: ["admin", "delivery"] },
   { href: "/dashboard/pos", icon: ShoppingCart, label: "Point de vente", roles: ["admin", "pos"] },
+  { href: "/dashboard/caisse", icon: Banknote, label: "Caisse", roles: ["admin", "pos"] },
   { href: "/dashboard/settings", icon: Settings, label: "Paramètres", roles: ["admin"] },
 ];
 
