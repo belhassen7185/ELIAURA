@@ -16,8 +16,8 @@ interface StockContextType {
   deleteProduct: (productId: string) => void;
   getProductStockDetails: (productId: string) => ProductStockDetails;
   createTransfer: (data: { productId: string, quantity: number, destinationType: DestinationType, destinationName: string }) => boolean;
-  completeTransfer: (transferId: string) => boolean;
-  returnTransfer: (transferId: string, reason: 'Retourné' | 'Endommagé') => void;
+  completeTransfer: (transferId: string, quantity: number) => boolean;
+  returnTransfer: (transferId: string, quantity: number, reason: 'Retourné' | 'Endommagé') => void;
 }
 
 export const StockContext = createContext<StockContextType | undefined>(
@@ -135,26 +135,24 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     return true;
   };
 
-  const completeTransfer = (transferId: string) => {
-    const transfer = transfers.find((t) => t.id === transferId);
-    if (!transfer || transfer.status !== 'En attente') return false;
+  const completeTransfer = (transferId: string, quantity: number) => {
+    const transferIndex = transfers.findIndex((t) => t.id === transferId);
+    if (transferIndex === -1) return false;
+
+    const transfer = transfers[transferIndex];
+    if (!transfer || transfer.status !== 'En attente' || quantity <= 0 || quantity > transfer.quantity) return false;
 
     const product = products.find((p) => p.id === transfer.productId);
     if (!product) return false;
-
-    const stockAtLocation = transfer.destinationType === 'Point de Vente' ? product.posStock : product.deliveryStock;
-    if (stockAtLocation < transfer.quantity) {
-      return false;
-    }
     
     setProducts((prev) =>
       prev.map((p) => {
         if (p.id === transfer.productId) {
-          const newP = { ...p, stock: p.stock - transfer.quantity };
+          const newP = { ...p, stock: p.stock - quantity };
           if (transfer.destinationType === 'Point de Vente') {
-            newP.posStock -= transfer.quantity;
+            newP.posStock -= quantity;
           } else {
-            newP.deliveryStock -= transfer.quantity;
+            newP.deliveryStock -= quantity;
           }
           return newP;
         }
@@ -162,13 +160,34 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       })
     );
     
-    setTransfers(prev => prev.map(t => t.id === transferId ? {...t, status: 'Livré'} : t));
+    setTransfers(prev => {
+      const remainingQuantity = transfer.quantity - quantity;
+      const newTransfers = [...prev];
+
+      const completedTransfer: Transfer = {
+        ...transfer,
+        id: `transfer_comp_${Date.now()}`,
+        quantity,
+        status: 'Livré',
+        date: new Date().toISOString(),
+      };
+      
+      if (remainingQuantity > 0) {
+        newTransfers[transferIndex].quantity = remainingQuantity;
+      } else {
+        newTransfers.splice(transferIndex, 1);
+      }
+      
+      newTransfers.push(completedTransfer);
+
+      return newTransfers.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    });
 
     const newSale: Sale = {
       id: `sale_${Date.now()}`,
       productName: transfer.productName,
-      quantity: transfer.quantity,
-      totalPrice: product.price * transfer.quantity,
+      quantity: quantity,
+      totalPrice: product.price * quantity,
       date: new Date().toISOString(),
       soldBy: transfer.destinationName,
     };
@@ -176,33 +195,56 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     return true;
   };
   
-  const returnTransfer = (transferId: string, reason: 'Retourné' | 'Endommagé') => {
-    const transfer = transfers.find((t) => t.id === transferId);
-    if (!transfer || transfer.status !== 'En attente') return;
-    
-    const newStatus = reason === 'Retourné' ? 'Retourné' : 'Endommagé';
-    setTransfers(prev => prev.map(t => t.id === transferId ? {...t, status: newStatus} : t));
+  const returnTransfer = (transferId: string, quantity: number, reason: 'Retourné' | 'Endommagé') => {
+    const transferIndex = transfers.findIndex((t) => t.id === transferId);
+    if (transferIndex === -1) return;
 
+    const transfer = transfers[transferIndex];
+    if (!transfer || transfer.status !== 'En attente' || quantity <= 0 || quantity > transfer.quantity) return;
+    
     setProducts((prev) =>
       prev.map((p) => {
         if (p.id === transfer.productId) {
            const newP = { ...p };
            if (transfer.destinationType === 'Point de Vente') {
-            newP.posStock -= transfer.quantity;
+            newP.posStock -= quantity;
           } else {
-            newP.deliveryStock -= transfer.quantity;
+            newP.deliveryStock -= quantity;
           }
 
           if (reason === 'Retourné') {
-             newP.depotStock += transfer.quantity;
-          } else {
-            newP.stock -= transfer.quantity;
+             newP.depotStock += quantity;
+          } else { // Endommagé
+            newP.stock -= quantity;
           }
           return newP;
         }
         return p;
       })
     );
+
+    setTransfers(prev => {
+      const remainingQuantity = transfer.quantity - quantity;
+      const newTransfers = [...prev];
+      
+      const returnedTransfer: Transfer = {
+        ...transfer,
+        id: `transfer_ret_${Date.now()}`,
+        quantity,
+        status: reason,
+        date: new Date().toISOString(),
+      };
+
+      if (remainingQuantity > 0) {
+        newTransfers[transferIndex].quantity = remainingQuantity;
+      } else {
+        newTransfers.splice(transferIndex, 1);
+      }
+      
+      newTransfers.push(returnedTransfer);
+
+      return newTransfers.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    });
   };
 
   return (

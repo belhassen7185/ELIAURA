@@ -1,10 +1,10 @@
+
 'use client';
 
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Truck, Undo2, CheckCircle, Building2, PackageCheck, PackageX } from 'lucide-react';
-import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { 
   AlertDialog, 
@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
 import { useStock } from '@/hooks/use-stock';
 import { useToast } from '@/hooks/use-toast';
 import type { Transfer } from '@/types';
@@ -30,72 +31,68 @@ export default function DeliveryPage() {
   const returnedItems = transfers.filter(t => t.status === 'Retourné' || t.status === 'Endommagé');
   const completedItems = transfers.filter(t => t.status === 'Livré');
 
-  const [selectedItems, setSelectedItems] = useState<string[]>([]);
-  const [itemToReturn, setItemToReturn] = useState<Transfer | null>(null);
+  const [itemToProcess, setItemToProcess] = useState<Transfer | null>(null);
+  const [actionQuantity, setActionQuantity] = useState<number | ''>(1);
+  const [isDeliverDialogOpen, setIsDeliverDialogOpen] = useState(false);
+  const [isReturnDialogOpen, setIsReturnDialogOpen] = useState(false);
   const [returnReason, setReturnReason] = useState<'Retourné' | 'Endommagé'>('Retourné');
   
   const companyName = 'StockSync Distribution';
 
-  const handleSelectAll = (checked: boolean | 'indeterminate') => {
-    if (checked === true) {
-      setSelectedItems(itemsToDeliver.map(item => item.id));
-    } else {
-      setSelectedItems([]);
-    }
+  const resetDialog = () => {
+    setItemToProcess(null);
+    setActionQuantity(1);
+  };
+  
+  const handleOpenDeliverDialog = (item: Transfer) => {
+    setItemToProcess(item);
+    setActionQuantity(item.quantity);
+    setIsDeliverDialogOpen(true);
   };
 
-  const handleSelectItem = (id: string, checked: boolean) => {
-    setSelectedItems(prev => 
-      checked ? [...prev, id] : prev.filter(itemId => itemId !== id)
-    );
+  const handleOpenReturnDialog = (item: Transfer) => {
+    setItemToProcess(item);
+    setActionQuantity(item.quantity);
+    setReturnReason('Retourné');
+    setIsReturnDialogOpen(true);
   };
-
-  const handleMarkAsDelivered = () => {
-    let deliveredCount = 0;
-    for (const transferId of selectedItems) {
-      const success = completeTransfer(transferId);
-      if(success) deliveredCount++;
-    }
-
-    if (deliveredCount > 0) {
+  
+  const handleConfirmDelivery = () => {
+    if (!itemToProcess || typeof actionQuantity !== 'number' || actionQuantity <= 0) return;
+    
+    const success = completeTransfer(itemToProcess.id, actionQuantity);
+    
+    if (success) {
       toast({
-        title: "Livraisons enregistrées",
-        description: `${deliveredCount} transfert(s) marqué(s) comme livrés.`,
+        title: "Livraison enregistrée",
+        description: `${actionQuantity} x ${itemToProcess.productName} marqué(s) comme livrés.`,
       });
-    } else if (selectedItems.length > 0) {
-      toast({
+    } else {
+       toast({
         variant: "destructive",
-        title: "Échec",
-        description: `Impossible de marquer le(s) transfert(s) comme livrés. Vérifiez le stock.`,
+        title: "Échec de la livraison",
+        description: `Impossible de marquer le transfert comme livré. Vérifiez le stock ou la quantité.`,
       });
     }
     
-    setSelectedItems([]);
-  };
-
-  const handleReturnClick = (item: Transfer) => {
-    setItemToReturn(item);
+    setIsDeliverDialogOpen(false);
+    resetDialog();
   };
 
   const handleConfirmReturn = () => {
-    if (!itemToReturn) return;
+    if (!itemToProcess || typeof actionQuantity !== 'number' || actionQuantity <= 0) return;
 
-    returnTransfer(itemToReturn.id, returnReason);
+    returnTransfer(itemToProcess.id, actionQuantity, returnReason);
     
     toast({
       title: "Retour enregistré",
-      description: `${itemToReturn.quantity} x ${itemToReturn.productName} marqué comme ${returnReason.toLowerCase()}.`,
+      description: `${actionQuantity} x ${itemToProcess.productName} marqué comme ${returnReason.toLowerCase()}.`,
     });
 
-    setSelectedItems(prev => prev.filter(id => id !== itemToReturn.id));
-    setItemToReturn(null);
-    setReturnReason('Retourné');
+    setIsReturnDialogOpen(false);
+    resetDialog();
   };
 
-  const numSelected = selectedItems.length;
-  const numDeliveryItems = itemsToDeliver.length;
-  const allSelected = numSelected === numDeliveryItems && numDeliveryItems > 0;
-  const isIndeterminate = numSelected > 0 && !allSelected;
 
   return (
     <div className="space-y-8">
@@ -118,45 +115,34 @@ export default function DeliveryPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                 <TableHead className="w-[40px] pl-4">
-                  <Checkbox 
-                    checked={allSelected ? true : isIndeterminate ? 'indeterminate' : false}
-                    onCheckedChange={handleSelectAll}
-                    aria-label="Tout sélectionner"
-                  />
-                </TableHead>
                 <TableHead>Produit</TableHead>
                 <TableHead>Quantité</TableHead>
                 <TableHead>Type Dest.</TableHead>
                 <TableHead>Nom Dest.</TableHead>
-                <TableHead className="text-right">Action</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {itemsToDeliver.length > 0 ? (
                 itemsToDeliver.map((item) => (
-                  <TableRow key={item.id} data-state={selectedItems.includes(item.id) && "selected"}>
-                    <TableCell className="pl-4">
-                       <Checkbox
-                        checked={selectedItems.includes(item.id)}
-                        onCheckedChange={(checked) => handleSelectItem(item.id, !!checked)}
-                        aria-label="Sélectionner la ligne"
-                      />
-                    </TableCell>
+                  <TableRow key={item.id}>
                     <TableCell className="font-medium">{item.productName}</TableCell>
                     <TableCell>{item.quantity}</TableCell>
                     <TableCell>{item.destinationType}</TableCell>
                     <TableCell>{item.destinationName}</TableCell>
-                    <TableCell className="text-right">
-                        <Button variant="outline" size="sm" onClick={() => handleReturnClick(item)}>
+                    <TableCell className="text-right space-x-2">
+                        <Button variant="outline" size="sm" onClick={() => handleOpenReturnDialog(item)}>
                             Retour
+                        </Button>
+                        <Button size="sm" onClick={() => handleOpenDeliverDialog(item)}>
+                            Livrer
                         </Button>
                     </TableCell>
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center h-24">
+                  <TableCell colSpan={5} className="text-center h-24">
                     Aucun article en cours de livraison.
                   </TableCell>
                 </TableRow>
@@ -164,11 +150,6 @@ export default function DeliveryPage() {
             </TableBody>
           </Table>
         </CardContent>
-        {numSelected > 0 && (
-          <CardFooter className="border-t px-6 py-3">
-             <Button onClick={handleMarkAsDelivered}>Marquer comme livré ({numSelected})</Button>
-          </CardFooter>
-        )}
       </Card>
       
       <Card>
@@ -252,16 +233,63 @@ export default function DeliveryPage() {
         </CardContent>
       </Card>
 
-      <AlertDialog open={!!itemToReturn} onOpenChange={(open) => !open && setItemToReturn(null)}>
+      <AlertDialog open={isDeliverDialogOpen} onOpenChange={(open) => !open && setIsDeliverDialogOpen(false)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Retourner: {itemToReturn?.productName}</AlertDialogTitle>
+            <AlertDialogTitle>Livrer: {itemToProcess?.productName}</AlertDialogTitle>
             <AlertDialogDescription>
-              Veuillez sélectionner le motif du retour pour la quantité de {itemToReturn?.quantity}.
+                Entrez la quantité livrée. Max: {itemToProcess?.quantity}.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="py-4">
-            <RadioGroup defaultValue="Retourné" value={returnReason} onValueChange={(value: 'Retourné' | 'Endommagé') => setReturnReason(value)}>
+            <Label htmlFor="deliver-quantity">Quantité</Label>
+            <Input 
+                id="deliver-quantity"
+                type="number"
+                value={actionQuantity}
+                onChange={(e) => {
+                    const val = e.target.value === '' ? '' : parseInt(e.target.value);
+                    if (val === '' || (val > 0 && val <= (itemToProcess?.quantity || 0))) {
+                        setActionQuantity(val);
+                    }
+                }}
+                max={itemToProcess?.quantity}
+                placeholder="Entrez la quantité"
+            />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setIsDeliverDialogOpen(false)}>Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmDelivery}>Confirmer la livraison</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={isReturnDialogOpen} onOpenChange={(open) => !open && setIsReturnDialogOpen(false)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Retourner: {itemToProcess?.productName}</AlertDialogTitle>
+            <AlertDialogDescription>
+              Sélectionnez le motif et la quantité du retour. Max: {itemToProcess?.quantity}.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="py-4 space-y-4">
+            <div>
+              <Label htmlFor="return-quantity">Quantité</Label>
+              <Input 
+                  id="return-quantity"
+                  type="number"
+                  value={actionQuantity}
+                  onChange={(e) => {
+                      const val = e.target.value === '' ? '' : parseInt(e.target.value);
+                      if (val === '' || (val > 0 && val <= (itemToProcess?.quantity || 0))) {
+                          setActionQuantity(val);
+                      }
+                  }}
+                  max={itemToProcess?.quantity}
+                  placeholder="Entrez la quantité"
+              />
+            </div>
+            <RadioGroup value={returnReason} onValueChange={(value: 'Retourné' | 'Endommagé') => setReturnReason(value)}>
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="Retourné" id="r1" />
                 <Label htmlFor="r1">Retourné (remettre en stock dépôt)</Label>
@@ -273,7 +301,7 @@ export default function DeliveryPage() {
             </RadioGroup>
           </div>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setItemToReturn(null)}>Annuler</AlertDialogCancel>
+            <AlertDialogCancel onClick={() => setIsReturnDialogOpen(false)}>Annuler</AlertDialogCancel>
             <AlertDialogAction onClick={handleConfirmReturn}>Confirmer le retour</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
