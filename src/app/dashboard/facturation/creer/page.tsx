@@ -3,6 +3,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useStock } from '@/hooks/use-stock';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -18,19 +19,11 @@ import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import type { Product } from '@/types';
-
-type InvoiceItem = {
-  id: string;
-  productId: string;
-  productName: string;
-  quantity: number;
-  unitPrice: number;
-  total: number;
-};
+import type { Product, InvoiceItem } from '@/types';
 
 export default function CreerFacturePage() {
-  const { products } = useStock();
+  const { products, addInvoice } = useStock();
+  const router = useRouter();
   const { toast } = useToast();
   
   const [clientName, setClientName] = useState('');
@@ -38,6 +31,7 @@ export default function CreerFacturePage() {
   const [invoiceDate, setInvoiceDate] = useState<Date | undefined>(new Date());
   const [dueDate, setDueDate] = useState<Date | undefined>(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000));
   const [items, setItems] = useState<InvoiceItem[]>([]);
+  const [invoiceNumber] = useState(`INV-${String(Date.now()).slice(-6)}`);
 
   const handleAddItem = () => {
     const newItem: InvoiceItem = {
@@ -64,8 +58,10 @@ export default function CreerFacturePage() {
             }
         }
 
-        if (field === 'quantity' || field === 'productId') {
-            updatedItem.total = updatedItem.quantity * updatedItem.unitPrice;
+        if (field === 'quantity' || field === 'productId' || field === 'unitPrice') {
+            const quantity = Number(updatedItem.quantity) || 0;
+            const unitPrice = Number(updatedItem.unitPrice) || 0;
+            updatedItem.total = quantity * unitPrice;
         }
 
         return updatedItem;
@@ -83,12 +79,32 @@ export default function CreerFacturePage() {
   const total = subtotal + vat;
 
   const handleSaveInvoice = () => {
-    // In a real app, you would save this to a database
+     if (!clientName || items.length === 0 || !invoiceDate || !dueDate) {
+      toast({
+        variant: 'destructive',
+        title: 'Champs manquants',
+        description: 'Veuillez renseigner le nom du client et ajouter au moins un article.',
+      });
+      return;
+    }
+
+    addInvoice({
+      clientName,
+      clientAddress,
+      invoiceDate: invoiceDate.toISOString(),
+      dueDate: dueDate.toISOString(),
+      items,
+      subtotal,
+      vat,
+      total,
+    });
+    
     toast({
         title: "Facture sauvegardée",
         description: `La facture pour ${clientName} a été créée.`,
     });
-    // Maybe redirect or clear form
+
+    router.push('/dashboard/facturation');
   }
 
   return (
@@ -119,7 +135,7 @@ export default function CreerFacturePage() {
                         </div>
                          <div className="space-y-2">
                             <Label htmlFor="invoice-number">Numéro de facture</Label>
-                            <Input id="invoice-number" defaultValue={`INV-${String(Date.now()).slice(-6)}`} readOnly />
+                            <Input id="invoice-number" value={invoiceNumber} readOnly />
                         </div>
                     </div>
                      <div className="space-y-2">
@@ -232,7 +248,7 @@ export default function CreerFacturePage() {
                     </div>
                 </CardContent>
                 <CardFooter className="flex-col gap-2">
-                    <Button className="w-full" onClick={handleSaveInvoice} disabled={!clientName || items.length === 0}>
+                    <Button className="w-full" onClick={handleSaveInvoice} disabled={!clientName || items.length === 0 || !invoiceDate || !dueDate}>
                         Enregistrer la facture
                     </Button>
                     <Link href="/dashboard/facturation" className="w-full">

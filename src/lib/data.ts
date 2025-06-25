@@ -1,4 +1,4 @@
-import { Product, Sale, User, UserRole, Transfer } from "@/types";
+import { Product, Sale, User, UserRole, Transfer, Invoice } from "@/types";
 
 export const users: Record<UserRole, User> = {
   admin: { name: "Administrateur", role: "admin", avatar: "/avatars/01.png" },
@@ -32,4 +32,59 @@ export const initialTransfers: Transfer[] = [
   { id: 'transfer_3', productId: 'prod_3', productName: 'Sourdough Bread', quantity: 2, destinationType: 'Point de Vente', destinationName: 'Magasin Central', date: new Date(Date.now() - 4*86400000).toISOString(), status: 'Retourné' },
   { id: 'transfer_4', productId: 'prod_2', productName: 'Whole Milk (1 Gallon)', quantity: 15, destinationType: 'Point de Vente', destinationName: 'Épicerie du Coin', date: new Date(Date.now() - 5*86400000).toISOString(), status: 'Livré' },
   { id: 'transfer_5', productId: 'prod_4', productName: 'Free-Range Eggs (Dozen)', quantity: 24, destinationType: 'Société de Livraison', destinationName: 'Chronopost', date: new Date(Date.now() - 6*86400000).toISOString(), status: 'Livré' },
+];
+
+export const initialInvoices: Invoice[] = [
+  {
+    id: "inv_1",
+    invoiceNumber: "INV-001",
+    clientName: "RapidExpress",
+    clientAddress: "123 Rue de la Logistique, Tunis",
+    invoiceDate: new Date("2023-11-15").toISOString(),
+    dueDate: new Date("2023-12-15").toISOString(),
+    items: [],
+    subtotal: 210.08,
+    vat: 39.92,
+    total: 250.00,
+    status: "Payée",
+  },
+  {
+    id: "inv_2",
+    invoiceNumber: "INV-002",
+    clientName: "Chronopost",
+    clientAddress: "456 Avenue du Transport, Sousse",
+    invoiceDate: new Date("2023-11-20").toISOString(),
+    dueDate: new Date("2023-12-20").toISOString(),
+    items: [],
+    subtotal: 126.05,
+    vat: 23.95,
+    total: 150.00,
+    status: "En attente",
+  },
+  {
+    id: "inv_3",
+    invoiceNumber: "INV-003",
+    clientName: "Client Particulier A",
+    clientAddress: "789 Boulevard du Commerce, Sfax",
+    invoiceDate: new Date("2023-11-22").toISOString(),
+    dueDate: new Date("2023-12-01").toISOString(),
+    items: [],
+    subtotal: 294.12,
+    vat: 55.88,
+    total: 350.00,
+    status: "En retard",
+  },
+    {
+    id: "inv_4",
+    invoiceNumber: "INV-004",
+    clientName: "Client Particulier B",
+    clientAddress: "101 Rue de la Consommation, Tunis",
+    invoiceDate: new Date("2023-11-25").toISOString(),
+    dueDate: new Date("2023-12-25").toISOString(),
+    items: [],
+    subtotal: 378.15,
+    vat: 71.85,
+    total: 450.00,
+    status: "Payée",
+  },
 ];

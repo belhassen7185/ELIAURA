@@ -1,46 +1,19 @@
 
 'use client';
 
+import { useStock } from '@/hooks/use-stock';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { FileDown, PlusCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
-
-const invoices = [
-  {
-    id: "INV-001",
-    client: "RapidExpress",
-    date: "2023-11-15",
-    status: "Payée",
-    amount: "250.00 DT",
-  },
-  {
-    id: "INV-002",
-    client: "Chronopost",
-    date: "2023-11-20",
-    status: "En attente",
-    amount: "150.00 DT",
-  },
-  {
-    id: "INV-003",
-    client: "Client Particulier A",
-    date: "2023-11-22",
-    status: "En retard",
-    amount: "350.00 DT",
-  },
-    {
-    id: "INV-004",
-    client: "Client Particulier B",
-    date: "2023-11-25",
-    status: "Payée",
-    amount: "450.00 DT",
-  },
-];
-
+import { format } from 'date-fns';
+import { fr } from 'date-fns/locale';
 
 export default function FacturationPage() {
+  const { invoices } = useStock();
+
   return (
     <div className="space-y-6">
        <div className="flex items-center justify-between">
@@ -83,19 +56,27 @@ export default function FacturationPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {invoices.map((invoice) => (
-                <TableRow key={invoice.id}>
-                  <TableCell className="font-medium">{invoice.id}</TableCell>
-                  <TableCell>{invoice.client}</TableCell>
-                  <TableCell>{invoice.amount}</TableCell>
-                  <TableCell>{invoice.date}</TableCell>
-                  <TableCell>
-                     <Badge variant={invoice.status === 'Payée' ? 'default' : invoice.status === 'En retard' ? 'destructive' : 'secondary'}>
-                        {invoice.status}
-                    </Badge>
+              {invoices.length > 0 ? (
+                invoices.map((invoice) => (
+                  <TableRow key={invoice.id}>
+                    <TableCell className="font-medium">{invoice.invoiceNumber}</TableCell>
+                    <TableCell>{invoice.clientName}</TableCell>
+                    <TableCell>{invoice.total.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DT</TableCell>
+                    <TableCell>{format(new Date(invoice.invoiceDate), "d MMMM yyyy", { locale: fr })}</TableCell>
+                    <TableCell>
+                      <Badge variant={invoice.status === 'Payée' ? 'default' : invoice.status === 'En retard' ? 'destructive' : 'secondary'}>
+                          {invoice.status}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center h-24">
+                    Aucune facture à afficher.
                   </TableCell>
                 </TableRow>
-              ))}
+              )}
             </TableBody>
           </Table>
         </CardContent>

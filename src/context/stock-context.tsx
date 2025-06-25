@@ -2,13 +2,15 @@
 "use client";
 
 import { createContext, useState, ReactNode } from "react";
-import { Product, Sale, ProductStockDetails, Transfer, DestinationType } from "@/types";
-import { initialProducts, initialSales, initialTransfers } from "@/lib/data";
+import { Product, Sale, ProductStockDetails, Transfer, DestinationType, Invoice } from "@/types";
+import { initialProducts, initialSales, initialTransfers, initialInvoices } from "@/lib/data";
 
 interface StockContextType {
   products: Product[];
   sales: Sale[];
   transfers: Transfer[];
+  invoices: Invoice[];
+  addInvoice: (invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => void;
   updateStock: (productId: string, newStock: number) => void;
   recordSale: (productId: string, quantity: number, soldBy: string) => boolean;
   setProducts: React.Dispatch<React.SetStateAction<Product[]>>;
@@ -28,6 +30,17 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [sales, setSales] = useState<Sale[]>(initialSales);
   const [transfers, setTransfers] = useState<Transfer[]>(initialTransfers);
+  const [invoices, setInvoices] = useState<Invoice[]>(initialInvoices);
+
+  const addInvoice = (invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => {
+    const newInvoice: Invoice = {
+      ...invoiceData,
+      id: `inv_${Date.now()}`,
+      invoiceNumber: `INV-${String(Date.now()).slice(-6)}`,
+      status: 'En attente',
+    };
+    setInvoices(prev => [newInvoice, ...prev]);
+  };
 
   const updateStock = (productId: string, newStock: number) => {
     setProducts((prevProducts) =>
@@ -267,6 +280,8 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       products, 
       sales, 
       transfers,
+      invoices,
+      addInvoice,
       updateStock, 
       recordSale,
       setProducts, 

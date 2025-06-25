@@ -46,3 +46,28 @@ export interface Transfer {
   date: string;
   status: TransferStatus;
 }
+
+export type InvoiceStatus = 'En attente' | 'Payée' | 'En retard';
+
+export interface InvoiceItem {
+  id: string;
+  productId: string;
+  productName: string;
+  quantity: number;
+  unitPrice: number;
+  total: number;
+}
+
+export interface Invoice {
+  id: string;
+  invoiceNumber: string;
+  clientName: string;
+  clientAddress: string;
+  invoiceDate: string; // ISO string
+  dueDate: string; // ISO string
+  items: InvoiceItem[];
+  subtotal: number;
+  vat: number;
+  total: number;
+  status: InvoiceStatus;
+}
