@@ -5,14 +5,32 @@ import { useStock } from '@/hooks/use-stock';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { FileDown, PlusCircle } from "lucide-react";
+import { FileDown, PlusCircle, MoreHorizontal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { useToast } from '@/hooks/use-toast';
 
 export default function FacturationPage() {
-  const { invoices } = useStock();
+  const { invoices, updateInvoiceStatus } = useStock();
+  const { toast } = useToast();
+
+  const handleStatusChange = (invoiceId: string, status: 'Payée' | 'En attente' | 'En retard') => {
+    updateInvoiceStatus(invoiceId, status);
+    toast({
+      title: 'Statut de la facture mis à jour',
+      description: `La facture a été marquée comme "${status}".`,
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -53,6 +71,7 @@ export default function FacturationPage() {
                 <TableHead>Montant</TableHead>
                 <TableHead>Date</TableHead>
                 <TableHead>Statut</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -68,11 +87,38 @@ export default function FacturationPage() {
                           {invoice.status}
                       </Badge>
                     </TableCell>
+                    <TableCell className="text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" className="h-8 w-8 p-0">
+                            <span className="sr-only">Ouvrir le menu</span>
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                          <DropdownMenuItem onClick={() => navigator.clipboard.writeText(invoice.id)}>
+                            Copier l'ID de la facture
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuLabel>Changer le statut</DropdownMenuLabel>
+                          <DropdownMenuItem disabled={invoice.status === 'Payée'} onClick={() => handleStatusChange(invoice.id, 'Payée')}>
+                            Marquer comme Payée
+                          </DropdownMenuItem>
+                          <DropdownMenuItem disabled={invoice.status === 'En attente'} onClick={() => handleStatusChange(invoice.id, 'En attente')}>
+                            Marquer comme En attente
+                          </DropdownMenuItem>
+                          <DropdownMenuItem disabled={invoice.status === 'En retard'} onClick={() => handleStatusChange(invoice.id, 'En retard')}>
+                            Marquer comme En retard
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center h-24">
+                  <TableCell colSpan={6} className="text-center h-24">
                     Aucune facture à afficher.
                   </TableCell>
                 </TableRow>

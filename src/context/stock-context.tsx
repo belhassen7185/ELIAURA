@@ -2,7 +2,7 @@
 "use client";
 
 import { createContext, useState, ReactNode } from "react";
-import { Product, Sale, ProductStockDetails, Transfer, DestinationType, Invoice } from "@/types";
+import { Product, Sale, ProductStockDetails, Transfer, DestinationType, Invoice, Transaction, InvoiceStatus } from "@/types";
 import { initialProducts, initialSales, initialTransfers, initialInvoices } from "@/lib/data";
 
 interface StockContextType {
@@ -10,7 +10,10 @@ interface StockContextType {
   sales: Sale[];
   transfers: Transfer[];
   invoices: Invoice[];
+  transactions: Transaction[];
   addInvoice: (invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => void;
+  updateInvoiceStatus: (invoiceId: string, status: InvoiceStatus) => void;
+  addTransaction: (description: string, amount: number, type: 'deposit' | 'expense') => void;
   updateStock: (productId: string, newStock: number) => void;
   recordSale: (productId: string, quantity: number, soldBy: string) => boolean;
   setProducts: React.Dispatch<React.SetStateAction<Product[]>>;
@@ -31,6 +34,39 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
   const [sales, setSales] = useState<Sale[]>(initialSales);
   const [transfers, setTransfers] = useState<Transfer[]>(initialTransfers);
   const [invoices, setInvoices] = useState<Invoice[]>(initialInvoices);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+
+  const addTransaction = (description: string, amount: number, type: 'deposit' | 'expense') => {
+    const newTransaction: Transaction = {
+      id: `txn_${Date.now()}`,
+      description,
+      amount,
+      date: new Date().toISOString(),
+      type,
+    };
+    setTransactions(prev => [newTransaction, ...prev].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
+  };
+  
+  const updateInvoiceStatus = (invoiceId: string, status: InvoiceStatus) => {
+    let invoiceToUpdate: Invoice | undefined;
+    const currentInvoice = invoices.find(inv => inv.id === invoiceId);
+
+    setInvoices(prev => prev.map(inv => {
+        if (inv.id === invoiceId) {
+            const updatedInvoice = { ...inv, status };
+            invoiceToUpdate = updatedInvoice;
+            return updatedInvoice;
+        }
+        return inv;
+    }));
+
+    if (status === 'Payée' && invoiceToUpdate) {
+        // Prevent adding revenue if it was already paid.
+        if (currentInvoice?.status !== 'Payée') {
+             addTransaction(`Paiement Facture #${invoiceToUpdate.invoiceNumber}`, invoiceToUpdate.total, 'deposit');
+        }
+    }
+  };
 
   const addInvoice = (invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => {
     const newInvoice: Invoice = {
@@ -73,7 +109,7 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
         defectiveStock,
       };
     }
-    return { depotStock: 0, posStock: 0, deliveryStock: 0, defectiveStock };
+    return { depotStock: 0, posStock: 0, deliveryStock: 0, defectiveStock: 0 };
   }
 
   const recordSale = (productId: string, quantity: number, soldBy: string) => {
@@ -281,7 +317,10 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       sales, 
       transfers,
       invoices,
+      transactions,
       addInvoice,
+      updateInvoiceStatus,
+      addTransaction,
       updateStock, 
       recordSale,
       setProducts, 

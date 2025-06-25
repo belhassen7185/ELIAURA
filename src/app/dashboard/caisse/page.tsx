@@ -22,19 +22,10 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
-type Transaction = {
-  id: string;
-  description: string;
-  amount: number;
-  date: string;
-  type: 'deposit' | 'expense';
-};
-
 export default function CaissePage() {
-  const { sales } = useStock();
+  const { sales, transactions, addTransaction: addTransactionContext } = useStock();
   const { toast } = useToast();
 
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [newTransactionDescription, setNewTransactionDescription] = useState('');
   const [newTransactionAmount, setNewTransactionAmount] = useState<number | ''>('');
   const [isExpenseDialogOpen, setIsExpenseDialogOpen] = useState(false);
@@ -66,14 +57,7 @@ export default function CaissePage() {
   
   const handleAddTransaction = (type: 'deposit' | 'expense') => {
     if (newTransactionDescription && typeof newTransactionAmount === 'number' && newTransactionAmount > 0) {
-      const newTransaction: Transaction = {
-        id: `txn_${Date.now()}`,
-        description: newTransactionDescription,
-        amount: newTransactionAmount,
-        date: new Date().toISOString(),
-        type,
-      };
-      setTransactions(prev => [newTransaction, ...prev].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
+      addTransactionContext(newTransactionDescription, newTransactionAmount, type);
       toast({
         title: type === 'expense' ? "Dépense ajoutée" : "Fonds ajoutés",
         description: `${newTransactionDescription} - ${newTransactionAmount.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DT`,
@@ -124,7 +108,7 @@ export default function CaissePage() {
             <div className="text-2xl font-bold">
               {totalDeposits.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DT
             </div>
-            <p className="text-xs text-muted-foreground">Ex: fonds de caisse</p>
+            <p className="text-xs text-muted-foreground">Ex: fonds de caisse, factures</p>
           </CardContent>
         </Card>
         <Card>

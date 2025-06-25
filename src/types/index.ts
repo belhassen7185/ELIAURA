@@ -1,3 +1,4 @@
+
 export type UserRole = "admin" | "depot" | "delivery" | "pos";
 
 export interface User {
@@ -70,4 +71,12 @@ export interface Invoice {
   vat: number;
   total: number;
   status: InvoiceStatus;
+}
+
+export interface Transaction {
+  id: string;
+  description: string;
+  amount: number;
+  date: string;
+  type: 'deposit' | 'expense';
 }
