@@ -14,6 +14,7 @@ interface StockContextType {
   addProduct: (product: { name: string; type: string; stock: number; price: number; dateAdded: Date; }) => void;
   deleteProduct: (productId: string) => void;
   getProductStockDetails: (productId: string) => ProductStockDetails;
+  returnStockToDepot: (productId: string, quantity: number) => void;
 }
 
 export const StockContext = createContext<StockContextType | undefined>(
@@ -99,8 +100,23 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     setProducts((prev) => prev.filter((p) => p.id !== productId));
   };
 
+  const returnStockToDepot = (productId: string, quantity: number) => {
+    setProducts((prevProducts) =>
+      prevProducts.map((p) => {
+        if (p.id === productId) {
+          return {
+            ...p,
+            stock: p.stock + quantity,
+            depotStock: p.depotStock + quantity,
+          };
+        }
+        return p;
+      })
+    );
+  };
+
   return (
-    <StockContext.Provider value={{ products, sales, updateStock, recordSale, setProducts, addProduct, deleteProduct, getProductStockDetails }}>
+    <StockContext.Provider value={{ products, sales, updateStock, recordSale, setProducts, addProduct, deleteProduct, getProductStockDetails, returnStockToDepot }}>
       {children}
     </StockContext.Provider>
   );

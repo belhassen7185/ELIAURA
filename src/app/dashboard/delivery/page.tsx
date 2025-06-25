@@ -6,14 +6,43 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Truck, Undo2, CheckCircle, Building2 } from 'lucide-react';
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
+import { 
+  AlertDialog, 
+  AlertDialogAction, 
+  AlertDialogCancel, 
+  AlertDialogContent, 
+  AlertDialogDescription, 
+  AlertDialogFooter, 
+  AlertDialogHeader, 
+  AlertDialogTitle 
+} from '@/components/ui/alert-dialog';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
+import { useStock } from '@/hooks/use-stock';
+
+type DeliveryItem = {
+  id: string;
+  name: string;
+  quantity: number;
+  destination: string;
+};
+
+type ReturnedItem = {
+  id: string;
+  name: string;
+  quantity: number;
+  reason: string;
+};
 
 export default function DeliveryPage() {
-  const [deliveryItems, setDeliveryItems] = useState([
+  const { returnStockToDepot } = useStock();
+
+  const [deliveryItems, setDeliveryItems] = useState<DeliveryItem[]>([
     { id: 'prod_1', name: 'Organic Bananas', quantity: 30, destination: 'POS-001' },
     { id: 'prod_7', name: 'Spinach (Bag)', quantity: 25, destination: 'POS-002' },
   ]);
 
-  const [returnedItems, setReturnedItems] = useState([
+  const [returnedItems, setReturnedItems] = useState<ReturnedItem[]>([
     { id: 'prod_3', name: 'Sourdough Bread', quantity: 2, reason: 'Endommagé' },
   ]);
 
@@ -24,6 +53,8 @@ export default function DeliveryPage() {
   ]);
   
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
+  const [itemToReturn, setItemToReturn] = useState<DeliveryItem | null>(null);
+  const [returnReason, setReturnReason] = useState<'Retourné' | 'Endommagé'>('Retourné');
   
   const companyName = 'StockSync Distribution';
 
@@ -53,25 +84,33 @@ export default function DeliveryPage() {
     setSelectedItems([]);
   };
 
-  const handleReturnItem = (itemId: string) => {
-    const itemToReturn = deliveryItems.find(item => item.id === itemId);
+  const handleReturnClick = (item: DeliveryItem) => {
+    setItemToReturn(item);
+  };
+
+  const handleConfirmReturn = () => {
     if (!itemToReturn) return;
 
-    // Pour l'instant, nous utiliserons une raison générique.
-    // Un dialogue pourrait être implémenté ici pour demander une raison et une quantité.
-    const reason = "Retourné par le livreur"; 
+    if (returnReason === 'Retourné') {
+      returnStockToDepot(itemToReturn.id, itemToReturn.quantity);
+    }
 
     setReturnedItems(prev => [
       ...prev,
-      { ...itemToReturn, reason: reason }
+      { 
+        id: itemToReturn.id,
+        name: itemToReturn.name,
+        quantity: itemToReturn.quantity,
+        reason: returnReason 
+      }
     ]);
 
-    setDeliveryItems(prev => prev.filter(item => item.id !== itemId));
+    setDeliveryItems(prev => prev.filter(item => item.id !== itemToReturn.id));
+    setSelectedItems(prev => prev.filter(id => id !== itemToReturn.id));
     
-    // Retirer également de la sélection pour éviter les erreurs
-    setSelectedItems(prev => prev.filter(id => id !== itemId));
+    setItemToReturn(null);
+    setReturnReason('Retourné');
   };
-
 
   const numSelected = selectedItems.length;
   const numDeliveryItems = deliveryItems.length;
@@ -127,7 +166,7 @@ export default function DeliveryPage() {
                     <TableCell>{item.quantity}</TableCell>
                     <TableCell>{item.destination}</TableCell>
                     <TableCell>
-                        <Button variant="outline" size="sm" onClick={() => handleReturnItem(item.id)}>
+                        <Button variant="outline" size="sm" onClick={() => handleReturnClick(item)}>
                             Retour
                         </Button>
                     </TableCell>
@@ -221,6 +260,33 @@ export default function DeliveryPage() {
           </Table>
         </CardContent>
       </Card>
+
+      <AlertDialog open={!!itemToReturn} onOpenChange={(open) => !open && setItemToReturn(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Retourner le produit : {itemToReturn?.name}</AlertDialogTitle>
+            <AlertDialogDescription>
+              Veuillez sélectionner le motif du retour pour la quantité de {itemToReturn?.quantity}.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="py-4">
+            <RadioGroup defaultValue="Retourné" onValueChange={(value: 'Retourné' | 'Endommagé') => setReturnReason(value)}>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="Retourné" id="r1" />
+                <Label htmlFor="r1">Retourné (remettre en stock)</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="Endommagé" id="r2" />
+                <Label htmlFor="r2">Endommagé (ne pas remettre en stock)</Label>
+              </div>
+            </RadioGroup>
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setItemToReturn(null)}>Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmReturn}>Confirmer le retour</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
     </div>
   );
