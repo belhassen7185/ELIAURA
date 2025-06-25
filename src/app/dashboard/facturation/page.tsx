@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
 import { exportToCsv } from '@/lib/utils';
+import type { Invoice } from '@/types';
 
 export default function FacturationPage() {
   const { invoices, updateInvoiceStatus } = useStock();
@@ -33,7 +34,7 @@ export default function FacturationPage() {
     });
   };
 
-  const handleExport = () => {
+  const handleExportAll = () => {
     if (invoices.length === 0) {
       toast({
         variant: 'destructive',
@@ -48,6 +49,14 @@ export default function FacturationPage() {
       description: "Vos données de facturation ont été exportées en fichier CSV.",
     });
   };
+
+  const handleExportSingle = (invoice: Invoice) => {
+    exportToCsv([invoice], `facture_${invoice.invoiceNumber}.csv`);
+    toast({
+      title: "Exportation réussie",
+      description: `La facture ${invoice.invoiceNumber} a été exportée.`,
+    });
+  }
 
   return (
     <div className="space-y-6">
@@ -65,9 +74,9 @@ export default function FacturationPage() {
                     Créer une facture
                 </Button>
             </Link>
-            <Button variant="outline" onClick={handleExport}>
+            <Button variant="outline" onClick={handleExportAll}>
                 <FileDown className="mr-2 h-4 w-4" />
-                Exporter (CSV)
+                Exporter tout (CSV)
             </Button>
         </div>
       </div>
@@ -114,6 +123,10 @@ export default function FacturationPage() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                           <DropdownMenuItem onClick={() => handleExportSingle(invoice)}>
+                            <FileDown className="mr-2 h-4 w-4" />
+                            Télécharger (CSV)
+                          </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => navigator.clipboard.writeText(invoice.id)}>
                             Copier l'ID de la facture
                           </DropdownMenuItem>
