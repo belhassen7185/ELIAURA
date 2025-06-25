@@ -1,12 +1,7 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Building,
-  UserCheck,
-  Truck,
-  ShoppingCart,
-} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -14,18 +9,33 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
-import { UserRole } from "@/types";
 import { Logo } from "@/components/logo";
+import { useToast } from "@/hooks/use-toast";
 
 export default function LoginPage() {
   const { login } = useAuth();
   const router = useRouter();
+  const { toast } = useToast();
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
 
-  const handleLogin = (role: UserRole) => {
-    login(role);
-    router.push("/dashboard");
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (login(username, password)) {
+      router.push("/dashboard");
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Échec de la connexion",
+        description: "Login ou mot de passe incorrect.",
+      });
+      setPassword("");
+    }
   };
 
   return (
@@ -34,44 +44,45 @@ export default function LoginPage() {
         <div className="flex justify-center">
           <Logo />
         </div>
-        <Card className="w-full">
-          <CardHeader>
-            <CardTitle>Bienvenue sur StockSync</CardTitle>
-            <CardDescription>
-              Veuillez sélectionner votre rôle pour continuer
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-4">
-            <Button
-              className="w-full justify-start text-base py-6"
-              onClick={() => handleLogin("admin")}
-              variant="outline"
-            >
-              <UserCheck className="mr-4 h-5 w-5" /> Connexion en tant qu'administrateur
-            </Button>
-            <Button
-              className="w-full justify-start text-base py-6"
-              onClick={() => handleLogin("depot")}
-              variant="outline"
-            >
-              <Building className="mr-4 h-5 w-5" /> Connexion en tant que personnel de dépôt
-            </Button>
-            <Button
-              className="w-full justify-start text-base py-6"
-              onClick={() => handleLogin("delivery")}
-              variant="outline"
-            >
-              <Truck className="mr-4 h-5 w-5" /> Connexion en tant que livreur
-            </Button>
-            <Button
-              className="w-full justify-start text-base py-6"
-              onClick={() => handleLogin("pos")}
-              variant="outline"
-            >
-              <ShoppingCart className="mr-4 h-5 w-5" /> Connexion en tant qu'employé d'espace de vente
-            </Button>
-          </CardContent>
-        </Card>
+        <form onSubmit={handleLogin}>
+          <Card className="w-full">
+            <CardHeader>
+              <CardTitle>Connexion Administrateur</CardTitle>
+              <CardDescription>
+                Veuillez entrer vos identifiants pour continuer.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="username">Login</Label>
+                <Input
+                  id="username"
+                  type="text"
+                  placeholder="admin"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="password">Mot de passe</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+            </CardContent>
+            <CardFooter>
+              <Button className="w-full" type="submit">
+                Se connecter
+              </Button>
+            </CardFooter>
+          </Card>
+        </form>
       </div>
     </div>
   );

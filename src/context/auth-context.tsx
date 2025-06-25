@@ -1,12 +1,12 @@
 "use client";
 
 import { createContext, useState, ReactNode, useEffect } from "react";
-import { User, UserRole } from "@/types";
+import { User } from "@/types";
 import { users } from "@/lib/data";
 
 interface AuthContextType {
   user: User | null;
-  login: (role: UserRole) => void;
+  login: (username: string, password: string) => boolean;
   logout: () => void;
 }
 
@@ -27,12 +27,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
-  const login = (role: UserRole) => {
-    const userToLogin = users[role];
-    if (userToLogin) {
-      localStorage.setItem("stocksync_user", JSON.stringify(userToLogin));
-      setUser(userToLogin);
+  const login = (username: string, password: string): boolean => {
+    if (username === 'admin' && password === 'admin123') {
+      const userToLogin = users["admin"];
+      if (userToLogin) {
+        localStorage.setItem("stocksync_user", JSON.stringify(userToLogin));
+        setUser(userToLogin);
+        return true;
+      }
     }
+    return false;
   };
 
   const logout = () => {
