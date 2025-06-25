@@ -15,6 +15,7 @@ interface StockContextType {
   deleteProduct: (productId: string) => void;
   getProductStockDetails: (productId: string) => ProductStockDetails;
   returnStockToDepot: (productId: string, quantity: number) => void;
+  recordDeliveryAsSale: (productId: string, quantity: number) => boolean;
 }
 
 export const StockContext = createContext<StockContextType | undefined>(
@@ -104,10 +105,11 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     setProducts((prevProducts) =>
       prevProducts.map((p) => {
         if (p.id === productId) {
+          // This stock was in delivery, now it's back to depot. Total stock doesn't change.
           return {
             ...p,
-            stock: p.stock + quantity,
             depotStock: p.depotStock + quantity,
+            deliveryStock: p.deliveryStock - quantity,
           };
         }
         return p;
@@ -115,8 +117,40 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     );
   };
 
+  const recordDeliveryAsSale = (productId: string, quantity: number) => {
+    const product = products.find((p) => p.id === productId);
+    if (!product || product.stock < quantity) {
+      return false; // Sale failed. Not enough total stock.
+    }
+    
+    // In a real app, you might want more robust checks, but this works for the current flow.
+    
+    setProducts((prevProducts) =>
+      prevProducts.map((p) =>
+        p.id === productId
+          ? {
+              ...p,
+              stock: p.stock - quantity,
+              deliveryStock: p.deliveryStock - quantity,
+            }
+          : p
+      )
+    );
+
+    const newSale: Sale = {
+      id: `sale_${Date.now()}`,
+      productName: product.name,
+      quantity,
+      totalPrice: product.price * quantity,
+      date: new Date().toISOString(),
+      soldBy: "Livreur",
+    };
+    setSales((prevSales) => [newSale, ...prevSales]);
+    return true;
+  };
+
   return (
-    <StockContext.Provider value={{ products, sales, updateStock, recordSale, setProducts, addProduct, deleteProduct, getProductStockDetails, returnStockToDepot }}>
+    <StockContext.Provider value={{ products, sales, updateStock, recordSale, setProducts, addProduct, deleteProduct, getProductStockDetails, returnStockToDepot, recordDeliveryAsSale }}>
       {children}
     </StockContext.Provider>
   );

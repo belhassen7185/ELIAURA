@@ -19,6 +19,7 @@ import {
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { useStock } from '@/hooks/use-stock';
+import { useToast } from '@/hooks/use-toast';
 
 type DeliveryItem = {
   id: string;
@@ -35,7 +36,8 @@ type ReturnedItem = {
 };
 
 export default function DeliveryPage() {
-  const { returnStockToDepot } = useStock();
+  const { returnStockToDepot, recordDeliveryAsSale } = useStock();
+  const { toast } = useToast();
 
   const [deliveryItems, setDeliveryItems] = useState<DeliveryItem[]>([
     { id: 'prod_1', name: 'Organic Bananas', quantity: 30, destination: 'POS-001' },
@@ -74,6 +76,18 @@ export default function DeliveryPage() {
 
   const handleMarkAsDelivered = () => {
     const itemsToMove = deliveryItems.filter(item => selectedItems.includes(item.id));
+    
+    for (const item of itemsToMove) {
+      recordDeliveryAsSale(item.id, item.quantity);
+    }
+
+    if (itemsToMove.length > 0) {
+      toast({
+        title: "Livraisons enregistrées",
+        description: `${itemsToMove.length} article(s) marqué(s) comme livrés et vendus.`,
+      });
+    }
+
     const remainingItems = deliveryItems.filter(item => !selectedItems.includes(item.id));
 
     setCompletedItems(prev => [
@@ -93,6 +107,10 @@ export default function DeliveryPage() {
 
     if (returnReason === 'Retourné') {
       returnStockToDepot(itemToReturn.id, itemToReturn.quantity);
+       toast({
+        title: "Retour enregistré",
+        description: `${itemToReturn.quantity} x ${itemToReturn.name} retourné au dépôt.`,
+      });
     }
 
     setReturnedItems(prev => [
