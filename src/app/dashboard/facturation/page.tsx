@@ -34,22 +34,6 @@ export default function FacturationPage() {
     });
   };
 
-  const handleExportAll = () => {
-    if (invoices.length === 0) {
-      toast({
-        variant: 'destructive',
-        title: 'Aucune donnée à exporter',
-        description: "Il n'y a aucune facture à exporter.",
-      });
-      return;
-    }
-    exportToCsv(invoices, 'stocksync_invoices_export.csv');
-    toast({
-      title: "Exportation réussie",
-      description: "Vos données de facturation ont été exportées en fichier CSV.",
-    });
-  };
-
   const handleExportSingle = (invoice: Invoice) => {
     exportToCsv([invoice], `facture_${invoice.invoiceNumber}.csv`);
     toast({
@@ -74,10 +58,6 @@ export default function FacturationPage() {
                     Créer une facture
                 </Button>
             </Link>
-            <Button variant="outline" onClick={handleExportAll}>
-                <FileDown className="mr-2 h-4 w-4" />
-                Exporter tout (CSV)
-            </Button>
         </div>
       </div>
 
