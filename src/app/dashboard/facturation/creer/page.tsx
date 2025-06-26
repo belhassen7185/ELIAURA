@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useStock } from '@/hooks/use-stock';
@@ -28,10 +28,17 @@ export default function CreerFacturePage() {
   
   const [clientName, setClientName] = useState('');
   const [clientAddress, setClientAddress] = useState('');
-  const [invoiceDate, setInvoiceDate] = useState<Date | undefined>(new Date());
-  const [dueDate, setDueDate] = useState<Date | undefined>(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000));
+  const [invoiceDate, setInvoiceDate] = useState<Date | undefined>();
+  const [dueDate, setDueDate] = useState<Date | undefined>();
   const [items, setItems] = useState<InvoiceItem[]>([]);
-  const [invoiceNumber] = useState(`INV-${String(Date.now()).slice(-6)}`);
+  const [invoiceNumber, setInvoiceNumber] = useState('');
+
+  useEffect(() => {
+    const now = new Date();
+    setInvoiceDate(now);
+    setDueDate(new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000));
+    setInvoiceNumber(`INV-${String(Date.now()).slice(-6)}`);
+  }, []);
 
   const handleAddItem = () => {
     const newItem: InvoiceItem = {

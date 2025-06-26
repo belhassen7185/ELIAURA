@@ -27,12 +27,14 @@ import {
   Banknote,
   Landmark,
   FileText,
+  LineChart,
 } from "lucide-react";
 
 const navItems = [
   { href: "/dashboard", icon: LayoutGrid, label: "Tableau de bord", roles: ["admin", "depot", "delivery", "pos"] },
   { href: "/dashboard/stock", icon: Package, label: "Stock", roles: ["admin", "depot"] },
   { href: "/dashboard/facturation", icon: FileText, label: "Facturation", roles: ["admin"] },
+  { href: "/dashboard/sales", icon: LineChart, label: "Analyse des Ventes", roles: ["admin"] },
   { href: "/dashboard/delivery", icon: Truck, label: "Livraison", roles: ["admin", "delivery"] },
   { href: "/dashboard/pos", icon: ShoppingCart, label: "Espace de vente", roles: ["admin", "pos"] },
   { href: "/dashboard/points-de-vente", icon: Landmark, label: "Points de Vente", roles: ["admin"] },
@@ -77,7 +79,7 @@ export default function DashboardLayout({
               <SidebarMenuItem key={item.href}>
                 <Link href={item.href} passHref>
                   <SidebarMenuButton
-                    isActive={pathname === item.href}
+                    isActive={pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard')}
                     tooltip={{ children: item.label }}
                   >
                     <item.icon />
