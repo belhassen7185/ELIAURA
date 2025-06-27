@@ -19,7 +19,7 @@ import { fr } from 'date-fns/locale';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import type { Product, InvoiceItem, DocType } from '@/types';
+import type { Product, InvoiceItem, DocType, Invoice } from '@/types';
 
 export default function CreerFacturePage() {
   const { products, addInvoice } = useStock();
@@ -83,8 +83,9 @@ export default function CreerFacturePage() {
   };
   
   const subtotal = items.reduce((sum, item) => sum + item.total, 0);
-  const vat = subtotal * 0.19; // Assuming 19% VAT
-  const total = subtotal + vat;
+  const vat = subtotal * 0.19;
+  const stampDuty = docType === 'Facture' ? 1.000 : 0;
+  const total = subtotal + vat + stampDuty;
 
   const handleSaveInvoice = () => {
      if (!clientName || items.length === 0 || !invoiceDate) {
@@ -96,7 +97,7 @@ export default function CreerFacturePage() {
       return;
     }
 
-    addInvoice({
+    const invoicePayload: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'> = {
       docType,
       clientName,
       invoiceDate: invoiceDate.toISOString(),
@@ -104,7 +105,13 @@ export default function CreerFacturePage() {
       subtotal,
       vat,
       total,
-    });
+    };
+    
+    if (docType === 'Facture') {
+      invoicePayload.stampDuty = stampDuty;
+    }
+
+    addInvoice(invoicePayload);
     
     toast({
         title: `${docType} sauvegardé(e)`,
@@ -248,6 +255,12 @@ export default function CreerFacturePage() {
                         <span>TVA (19%)</span>
                         <span>{vat.toFixed(2)} DT</span>
                     </div>
+                    {docType === 'Facture' && (
+                        <div className="flex justify-between">
+                            <span>Droit de timbre</span>
+                            <span>{stampDuty.toFixed(3)} DT</span>
+                        </div>
+                    )}
                     <div className="flex justify-between font-bold text-lg border-t pt-4">
                         <span>Total</span>
                         <span>{total.toFixed(2)} DT</span>

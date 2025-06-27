@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { forwardRef } from 'react';
@@ -66,6 +67,12 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
             <p>TVA (19%)</p>
             <p>{invoice.vat.toFixed(2)} DT</p>
           </div>
+          {invoice.docType === 'Facture' && typeof invoice.stampDuty === 'number' && (
+             <div className="flex justify-between text-gray-700 mt-2">
+                <p>Droit de timbre</p>
+                <p>{invoice.stampDuty.toFixed(3)} DT</p>
+            </div>
+          )}
           <div className="border-t border-gray-300 my-2"></div>
           <div className="flex justify-between font-bold text-lg">
             <p>Total</p>

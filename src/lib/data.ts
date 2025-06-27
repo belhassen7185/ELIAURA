@@ -47,7 +47,8 @@ export const initialInvoices: Invoice[] = [
     ],
     subtotal: 209.78,
     vat: 39.86,
-    total: 249.64,
+    stampDuty: 1.000,
+    total: 250.64,
     status: "Payée",
   },
   {
@@ -61,7 +62,8 @@ export const initialInvoices: Invoice[] = [
     ],
     subtotal: 126.00,
     vat: 23.94,
-    total: 149.94,
+    stampDuty: 1.000,
+    total: 150.94,
     status: "En attente",
   },
   {
@@ -76,7 +78,8 @@ export const initialInvoices: Invoice[] = [
     ],
     subtotal: 310.00,
     vat: 58.90,
-    total: 368.90,
+    stampDuty: 1.000,
+    total: 369.90,
     status: "En retard",
   },
   {
@@ -92,7 +95,8 @@ export const initialInvoices: Invoice[] = [
     ],
     subtotal: 364.00,
     vat: 69.16,
-    total: 433.16,
+    stampDuty: 1.000,
+    total: 434.16,
     status: "Payée",
   },
   {

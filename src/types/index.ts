@@ -69,6 +69,7 @@ export interface Invoice {
   items: InvoiceItem[];
   subtotal: number;
   vat: number;
+  stampDuty?: number;
   total: number;
   status: InvoiceStatus;
 }
