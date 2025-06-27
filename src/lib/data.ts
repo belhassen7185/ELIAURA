@@ -42,10 +42,13 @@ export const initialInvoices: Invoice[] = [
     clientAddress: "123 Rue de la Logistique, Tunis",
     invoiceDate: new Date("2023-11-15").toISOString(),
     dueDate: new Date("2023-12-15").toISOString(),
-    items: [],
-    subtotal: 210.08,
-    vat: 39.92,
-    total: 250.00,
+    items: [
+      { id: 'item_1_1', productId: 'prod_1', productName: 'Organic Bananas', quantity: 80, unitPrice: 1.25, total: 100.00 },
+      { id: 'item_1_2', productId: 'prod_3', productName: 'Sourdough Bread', quantity: 22, unitPrice: 4.99, total: 109.78 }
+    ],
+    subtotal: 209.78,
+    vat: 39.86,
+    total: 249.64,
     status: "Payée",
   },
   {
@@ -55,10 +58,12 @@ export const initialInvoices: Invoice[] = [
     clientAddress: "456 Avenue du Transport, Sousse",
     invoiceDate: new Date("2023-11-20").toISOString(),
     dueDate: new Date("2023-12-20").toISOString(),
-    items: [],
-    subtotal: 126.05,
-    vat: 23.95,
-    total: 150.00,
+    items: [
+      { id: 'item_2_1', productId: 'prod_4', productName: 'Free-Range Eggs (Dozen)', quantity: 30, unitPrice: 4.20, total: 126.00 }
+    ],
+    subtotal: 126.00,
+    vat: 23.94,
+    total: 149.94,
     status: "En attente",
   },
   {
@@ -68,10 +73,13 @@ export const initialInvoices: Invoice[] = [
     clientAddress: "789 Boulevard du Commerce, Sfax",
     invoiceDate: new Date("2023-11-22").toISOString(),
     dueDate: new Date("2023-12-01").toISOString(),
-    items: [],
-    subtotal: 294.12,
-    vat: 55.88,
-    total: 350.00,
+    items: [
+      { id: 'item_3_1', productId: 'prod_6', productName: 'Chicken Breast (1 lb)', quantity: 20, unitPrice: 5.75, total: 115.00 },
+      { id: 'item_3_2', productId: 'prod_8', productName: 'Ground Beef (1 lb)', quantity: 30, unitPrice: 6.50, total: 195.00 }
+    ],
+    subtotal: 310.00,
+    vat: 58.90,
+    total: 368.90,
     status: "En retard",
   },
     {
@@ -81,10 +89,14 @@ export const initialInvoices: Invoice[] = [
     clientAddress: "101 Rue de la Consommation, Tunis",
     invoiceDate: new Date("2023-11-25").toISOString(),
     dueDate: new Date("2023-12-25").toISOString(),
-    items: [],
-    subtotal: 378.15,
-    vat: 71.85,
-    total: 450.00,
+    items: [
+      { id: 'item_4_1', productId: 'prod_5', productName: 'Avocado Hass', quantity: 100, unitPrice: 0.99, total: 99.00 },
+      { id: 'item_4_2', productId: 'prod_7', productName: 'Spinach (Bag)', quantity: 50, unitPrice: 2.50, total: 125.00 },
+      { id: 'item_4_3', productId: 'prod_2', productName: 'Whole Milk (1 Gallon)', quantity: 40, unitPrice: 3.50, total: 140.00 }
+    ],
+    subtotal: 364.00,
+    vat: 69.16,
+    total: 433.16,
     status: "Payée",
   },
 ];
