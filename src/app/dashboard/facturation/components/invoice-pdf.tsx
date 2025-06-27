@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { forwardRef } from 'react';
@@ -15,19 +14,14 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
 
   return (
     <div ref={ref} className="p-10 bg-white text-black font-sans text-sm w-[210mm] min-h-[297mm]">
-      <div className="flex justify-between items-start pb-8 border-b">
-        <div>
-          <h1 className="text-2xl font-bold">ALCHIMIE PHARMA</h1>
-          <div className="text-gray-600 mt-2">
+      <div className="pb-8 border-b">
+        <div className="text-center">
+          <h1 className="text-3xl font-bold text-gray-800">ALCHIMIE PHARMA</h1>
+          <p className="text-xl text-gray-600 mt-1 uppercase">{invoice.docType}</p>
+        </div>
+        <div className="text-center text-xs text-gray-600 mt-4">
             <p>123 Rue de l'Inventaire, Tunis, Tunisie</p>
             <p>contact@stocksync.com</p>
-          </div>
-        </div>
-        <div className="text-right">
-          <h1 className="text-3xl font-bold uppercase text-gray-800">{invoice.docType}</h1>
-          <p className="mt-1">
-            <span className="font-semibold">N°:</span> {invoice.invoiceNumber}
-          </p>
         </div>
       </div>
 
@@ -38,6 +32,9 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
           <p>{invoice.clientAddress}</p>
         </div>
         <div className="text-right">
+           <p>
+            <span className="font-semibold">{invoice.docType === 'Facture' ? "N° de Facture" : "N° de Devis"}:</span> {invoice.invoiceNumber}
+          </p>
           <p>
             <span className="font-semibold text-gray-700">{invoice.docType === 'Facture' ? "Date de facturation" : "Date du devis"} :</span>{' '}
             {format(new Date(invoice.invoiceDate), 'd MMMM yyyy', { locale: fr })}
