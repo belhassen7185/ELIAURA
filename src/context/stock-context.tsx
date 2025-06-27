@@ -71,8 +71,8 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
   const addInvoice = (invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => {
     const newInvoice: Invoice = {
       ...invoiceData,
-      id: `inv_${Date.now()}`,
-      invoiceNumber: `INV-${String(Date.now()).slice(-6)}`,
+      id: `fve_${Date.now()}`,
+      invoiceNumber: `FVE-${String(Date.now()).slice(-6)}`,
       status: 'En attente',
     };
     setInvoices(prev => [newInvoice, ...prev]);

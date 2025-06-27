@@ -1,10 +1,10 @@
 import { Product, Sale, User, UserRole, Transfer, Invoice } from "@/types";
 
 export const users: Record<UserRole, User> = {
-  admin: { name: "Administrateur", role: "admin", avatar: "/avatars/01.png" },
-  depot: { name: "Personnel de dépôt", role: "depot", avatar: "/avatars/02.png" },
-  delivery: { name: "Livreur", role: "delivery", avatar: "/avatars/03.png" },
-  pos: { name: "Employé d'espace de vente", role: "pos", avatar: "/avatars/04.png" },
+  admin: { name: "Administrateur", role: "admin", avatar: "https://placehold.co/100x100.png" },
+  depot: { name: "Personnel de dépôt", role: "depot", avatar: "https://placehold.co/100x100.png" },
+  delivery: { name: "Livreur", role: "delivery", avatar: "https://placehold.co/100x100.png" },
+  pos: { name: "Employé d'espace de vente", role: "pos", avatar: "https://placehold.co/100x100.png" },
 };
 
 export const initialProducts: Product[] = [
@@ -36,8 +36,8 @@ export const initialTransfers: Transfer[] = [
 
 export const initialInvoices: Invoice[] = [
   {
-    id: "inv_1",
-    invoiceNumber: "INV-001",
+    id: "fve_1",
+    invoiceNumber: "FVE-001",
     clientName: "RapidExpress",
     clientAddress: "123 Rue de la Logistique, Tunis",
     invoiceDate: new Date("2023-11-15").toISOString(),
@@ -49,8 +49,8 @@ export const initialInvoices: Invoice[] = [
     status: "Payée",
   },
   {
-    id: "inv_2",
-    invoiceNumber: "INV-002",
+    id: "fve_2",
+    invoiceNumber: "FVE-002",
     clientName: "Chronopost",
     clientAddress: "456 Avenue du Transport, Sousse",
     invoiceDate: new Date("2023-11-20").toISOString(),
@@ -62,8 +62,8 @@ export const initialInvoices: Invoice[] = [
     status: "En attente",
   },
   {
-    id: "inv_3",
-    invoiceNumber: "INV-003",
+    id: "fve_3",
+    invoiceNumber: "FVE-003",
     clientName: "Client Particulier A",
     clientAddress: "789 Boulevard du Commerce, Sfax",
     invoiceDate: new Date("2023-11-22").toISOString(),
@@ -75,8 +75,8 @@ export const initialInvoices: Invoice[] = [
     status: "En retard",
   },
     {
-    id: "inv_4",
-    invoiceNumber: "INV-004",
+    id: "fve_4",
+    invoiceNumber: "FVE-004",
     clientName: "Client Particulier B",
     clientAddress: "101 Rue de la Consommation, Tunis",
     invoiceDate: new Date("2023-11-25").toISOString(),

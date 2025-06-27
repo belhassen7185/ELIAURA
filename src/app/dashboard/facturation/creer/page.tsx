@@ -36,8 +36,10 @@ export default function CreerFacturePage() {
   useEffect(() => {
     const now = new Date();
     setInvoiceDate(now);
-    setDueDate(new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000));
-    setInvoiceNumber(`INV-${String(Date.now()).slice(-6)}`);
+    const thirtyDaysFromNow = new Date();
+    thirtyDaysFromNow.setDate(now.getDate() + 30);
+    setDueDate(thirtyDaysFromNow);
+    setInvoiceNumber(`FVE-${String(Date.now()).slice(-6)}`);
   }, []);
 
   const handleAddItem = () => {
