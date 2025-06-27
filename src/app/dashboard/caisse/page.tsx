@@ -60,7 +60,7 @@ export default function CaissePage() {
       addTransactionContext(newTransactionDescription, newTransactionAmount, type);
       toast({
         title: type === 'expense' ? "Dépense ajoutée" : "Fonds ajoutés",
-        description: `${newTransactionDescription} - ${newTransactionAmount.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DT`,
+        description: `${newTransactionDescription} - ${newTransactionAmount.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT`,
       });
       resetForm();
       if (type === 'expense') {
@@ -94,7 +94,7 @@ export default function CaissePage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {totalRevenue.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DT
+              {totalRevenue.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT
             </div>
             <p className="text-xs text-muted-foreground">Total des revenus des ventes</p>
           </CardContent>
@@ -106,7 +106,7 @@ export default function CaissePage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {totalDeposits.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DT
+              {totalDeposits.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT
             </div>
             <p className="text-xs text-muted-foreground">Ex: fonds de caisse, factures</p>
           </CardContent>
@@ -118,7 +118,7 @@ export default function CaissePage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {totalExpenses.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DT
+              {totalExpenses.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT
             </div>
              <p className="text-xs text-muted-foreground">Total des dépenses enregistrées</p>
           </CardContent>
@@ -130,7 +130,7 @@ export default function CaissePage() {
           </CardHeader>
           <CardContent>
             <div className={`text-2xl font-bold ${balance >= 0 ? '' : 'text-destructive'}`}>
-              {balance.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DT
+              {balance.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT
             </div>
              <p className="text-xs text-muted-foreground">Solde actuel de la caisse</p>
           </CardContent>
@@ -175,7 +175,8 @@ export default function CaissePage() {
                     <Input 
                       id="deposit-amount" 
                       type="number"
-                      placeholder="Ex: 200.00" 
+                      step="0.001"
+                      placeholder="Ex: 200.000" 
                       value={newTransactionAmount}
                       onChange={(e) => setNewTransactionAmount(e.target.value === '' ? '' : parseFloat(e.target.value))}
                     />
@@ -216,7 +217,8 @@ export default function CaissePage() {
                     <Input 
                       id="expense-amount" 
                       type="number"
-                      placeholder="Ex: 50.00" 
+                      step="0.001"
+                      placeholder="Ex: 50.000" 
                       value={newTransactionAmount}
                       onChange={(e) => setNewTransactionAmount(e.target.value === '' ? '' : parseFloat(e.target.value))}
                     />
@@ -246,7 +248,7 @@ export default function CaissePage() {
                     <TableCell className="font-medium">{transaction.description}</TableCell>
                     <TableCell className={transaction.type === 'expense' ? 'text-destructive' : ''}>
                         {transaction.type === 'expense' ? '-' : '+'}
-                        {transaction.amount.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DT
+                        {transaction.amount.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT
                     </TableCell>
                     <TableCell>{new Date(transaction.date).toLocaleString('fr-FR')}</TableCell>
                   </TableRow>

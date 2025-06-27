@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useStock } from '@/hooks/use-stock';
@@ -55,9 +56,9 @@ export default function SalesPage() {
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={chartData}>
               <XAxis dataKey="date" stroke="#888888" fontSize={12} />
-              <YAxis stroke="#888888" fontSize={12} tickFormatter={(value) => `${value} DT`} />
+              <YAxis stroke="#888888" fontSize={12} tickFormatter={(value) => `${Number(value).toFixed(3)} DT`} />
               <Tooltip 
-                formatter={(value: number) => [`${value.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DT`, 'Revenu']}
+                formatter={(value: number) => [`${value.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT`, 'Revenu']}
                 cursor={{ fill: 'hsl(var(--muted))' }}
                 contentStyle={{ 
                   background: 'hsl(var(--background))',
@@ -91,7 +92,7 @@ export default function SalesPage() {
                 <TableRow key={sale.id}>
                   <TableCell>{sale.productName}</TableCell>
                   <TableCell>{sale.quantity}</TableCell>
-                  <TableCell>{sale.totalPrice.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DT</TableCell>
+                  <TableCell>{sale.totalPrice.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT</TableCell>
                   <TableCell>{new Date(sale.date).toLocaleString()}</TableCell>
                 </TableRow>
               ))}

@@ -220,10 +220,10 @@ export default function CreerFacturePage() {
                                         <Input type="number" min="1" value={item.quantity} onChange={(e) => handleItemChange(item.id, 'quantity', parseInt(e.target.value) || 1)} className="w-20" />
                                     </TableCell>
                                     <TableCell>
-                                        {item.unitPrice.toFixed(2)} DT
+                                        {item.unitPrice.toFixed(3)} DT
                                     </TableCell>
                                     <TableCell className="text-right">
-                                        {item.total.toFixed(2)} DT
+                                        {item.total.toFixed(3)} DT
                                     </TableCell>
                                     <TableCell>
                                         <Button variant="ghost" size="icon" onClick={() => handleRemoveItem(item.id)}>
@@ -249,11 +249,11 @@ export default function CreerFacturePage() {
                 <CardContent className="space-y-4">
                     <div className="flex justify-between">
                         <span>Sous-total</span>
-                        <span>{subtotal.toFixed(2)} DT</span>
+                        <span>{subtotal.toFixed(3)} DT</span>
                     </div>
                     <div className="flex justify-between">
                         <span>TVA (19%)</span>
-                        <span>{vat.toFixed(2)} DT</span>
+                        <span>{vat.toFixed(3)} DT</span>
                     </div>
                     {docType === 'Facture' && (
                         <div className="flex justify-between">
@@ -263,7 +263,7 @@ export default function CreerFacturePage() {
                     )}
                     <div className="flex justify-between font-bold text-lg border-t pt-4">
                         <span>Total</span>
-                        <span>{total.toFixed(2)} DT</span>
+                        <span>{total.toFixed(3)} DT</span>
                     </div>
                 </CardContent>
                 <CardFooter className="flex-col gap-2">

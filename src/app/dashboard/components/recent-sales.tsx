@@ -1,3 +1,4 @@
+
 "use client"
 
 import {
@@ -26,7 +27,7 @@ export function RecentSales() {
             </p>
           </div>
           <div className="ml-auto font-medium">
-            +{sale.totalPrice.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DT
+            +{sale.totalPrice.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT
           </div>
         </div>
       ))}

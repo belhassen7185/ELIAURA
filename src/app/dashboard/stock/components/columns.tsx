@@ -1,3 +1,4 @@
+
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
@@ -154,7 +155,7 @@ export const columns = (setProducts: React.Dispatch<React.SetStateAction<Product
     header: () => <div className="text-right">Prix</div>,
     cell: ({ row }) => {
       const price = parseFloat(row.getValue('price'));
-      const formatted = `${price.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DT`;
+      const formatted = `${price.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT`;
  
       return <div className="text-right font-medium">{formatted}</div>;
     },

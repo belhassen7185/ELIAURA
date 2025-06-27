@@ -139,7 +139,7 @@ export default function FacturationPage() {
                       <Badge variant={invoice.docType === 'Facture' ? 'secondary' : 'outline'}>{invoice.docType}</Badge>
                     </TableCell>
                     <TableCell>{invoice.clientName}</TableCell>
-                    <TableCell>{invoice.total.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DT</TableCell>
+                    <TableCell>{invoice.total.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT</TableCell>
                     <TableCell>{format(new Date(invoice.invoiceDate), "d MMMM yyyy", { locale: fr })}</TableCell>
                     <TableCell>
                        <Badge variant={

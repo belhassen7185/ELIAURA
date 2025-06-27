@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -55,7 +56,7 @@ export function AddProductDialog() {
       name: '',
       type: '',
       stock: 0,
-      price: 0.00,
+      price: 0.000,
       dateAdded: new Date(),
     },
   });
@@ -134,7 +135,7 @@ export function AddProductDialog() {
                   <FormItem>
                     <FormLabel>Prix</FormLabel>
                     <FormControl>
-                      <Input type="number" step="0.01" {...field} />
+                      <Input type="number" step="0.001" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

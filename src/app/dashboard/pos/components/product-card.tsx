@@ -1,3 +1,4 @@
+
 'use client';
 import Image from 'next/image';
 import { useState } from 'react';
@@ -71,7 +72,7 @@ export function ProductCard({ product, onTransfer }: ProductCardProps) {
       <CardContent className="p-4 flex-grow">
         <CardTitle className="text-base font-medium leading-tight mb-1">{product.name}</CardTitle>
         <p className="text-sm text-muted-foreground">En dépôt: {product.depotStock}</p>
-        <p className="text-lg font-semibold mt-1">{product.price.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DT</p>
+        <p className="text-lg font-semibold mt-1">{product.price.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT</p>
       </CardContent>
       <CardFooter className="p-4 pt-0">
         <Dialog open={open} onOpenChange={handleOpenChange}>

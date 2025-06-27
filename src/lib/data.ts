@@ -1,3 +1,4 @@
+
 import { Product, Sale, User, UserRole, Transfer, Invoice } from "@/types";
 
 export const users: Record<UserRole, User> = {
@@ -8,22 +9,22 @@ export const users: Record<UserRole, User> = {
 };
 
 export const initialProducts: Product[] = [
-  { id: "prod_1", name: "Organic Bananas", type: "Fruit", stock: 150, price: 1.25, image: "https://placehold.co/100x100.png", dateAdded: new Date("2023-10-01T00:00:00Z").toISOString(), "data-ai-hint": "organic bananas", depotStock: 100, posStock: 20, deliveryStock: 30 },
-  { id: "prod_2", name: "Whole Milk (1 Gallon)", type: "Produits laitiers", stock: 80, price: 3.50, image: "https://placehold.co/100x100.png", dateAdded: new Date("2023-09-15T00:00:00Z").toISOString(), "data-ai-hint": "whole milk", depotStock: 65, posStock: 15, deliveryStock: 0 },
-  { id: "prod_3", name: "Sourdough Bread", type: "Boulangerie", stock: 50, price: 4.99, image: "https://placehold.co/100x100.png", dateAdded: new Date("2023-10-10T00:00:00Z").toISOString(), "data-ai-hint": "sourdough bread", depotStock: 48, posStock: 0, deliveryStock: 2 },
-  { id: "prod_4", name: "Free-Range Eggs (Dozen)", type: "Produits laitiers", stock: 120, price: 4.20, image: "https://placehold.co/100x100.png", dateAdded: new Date("2023-09-20T00:00:00Z").toISOString(), "data-ai-hint": "free-range eggs", depotStock: 96, posStock: 0, deliveryStock: 24 },
-  { id: "prod_5", name: "Avocado Hass", type: "Fruit", stock: 200, price: 0.99, image: "https://placehold.co/100x100.png", dateAdded: new Date("2023-10-05T00:00:00Z").toISOString(), "data-ai-hint": "avocado hass", depotStock: 150, posStock: 50, deliveryStock: 0 },
-  { id: "prod_6", name: "Chicken Breast (1 lb)", type: "Viande", stock: 60, price: 5.75, image: "https://placehold.co/100x100.png", dateAdded: new Date("2023-10-12T00:00:00Z").toISOString(), "data-ai-hint": "chicken breast", depotStock: 60, posStock: 0, deliveryStock: 0 },
-  { id: "prod_7", name: "Spinach (Bag)", type: "Légume", stock: 90, price: 2.50, image: "https://placehold.co/100x100.png", dateAdded: new Date("2023-10-02T00:00:00Z").toISOString(), "data-ai-hint": "spinach bag", depotStock: 65, posStock: 0, deliveryStock: 25 },
-  { id: "prod_8", name: "Ground Beef (1 lb)", type: "Viande", stock: 45, price: 6.50, image: "https://placehold.co/100x100.png", dateAdded: new Date("2023-10-11T00:00:00Z").toISOString(), "data-ai-hint": "ground beef", depotStock: 45, posStock: 0, deliveryStock: 0 },
+  { id: "prod_1", name: "Organic Bananas", type: "Fruit", stock: 150, price: 1.250, image: "https://placehold.co/100x100.png", dateAdded: new Date("2023-10-01T00:00:00Z").toISOString(), "data-ai-hint": "organic bananas", depotStock: 100, posStock: 20, deliveryStock: 30 },
+  { id: "prod_2", name: "Whole Milk (1 Gallon)", type: "Produits laitiers", stock: 80, price: 3.500, image: "https://placehold.co/100x100.png", dateAdded: new Date("2023-09-15T00:00:00Z").toISOString(), "data-ai-hint": "whole milk", depotStock: 65, posStock: 15, deliveryStock: 0 },
+  { id: "prod_3", name: "Sourdough Bread", type: "Boulangerie", stock: 50, price: 4.990, image: "https://placehold.co/100x100.png", dateAdded: new Date("2023-10-10T00:00:00Z").toISOString(), "data-ai-hint": "sourdough bread", depotStock: 48, posStock: 0, deliveryStock: 2 },
+  { id: "prod_4", name: "Free-Range Eggs (Dozen)", type: "Produits laitiers", stock: 120, price: 4.200, image: "https://placehold.co/100x100.png", dateAdded: new Date("2023-09-20T00:00:00Z").toISOString(), "data-ai-hint": "free-range eggs", depotStock: 96, posStock: 0, deliveryStock: 24 },
+  { id: "prod_5", name: "Avocado Hass", type: "Fruit", stock: 200, price: 0.990, image: "https://placehold.co/100x100.png", dateAdded: new Date("2023-10-05T00:00:00Z").toISOString(), "data-ai-hint": "avocado hass", depotStock: 150, posStock: 50, deliveryStock: 0 },
+  { id: "prod_6", name: "Chicken Breast (1 lb)", type: "Viande", stock: 60, price: 5.750, image: "https://placehold.co/100x100.png", dateAdded: new Date("2023-10-12T00:00:00Z").toISOString(), "data-ai-hint": "chicken breast", depotStock: 60, posStock: 0, deliveryStock: 0 },
+  { id: "prod_7", name: "Spinach (Bag)", type: "Légume", stock: 90, price: 2.500, image: "https://placehold.co/100x100.png", dateAdded: new Date("2023-10-02T00:00:00Z").toISOString(), "data-ai-hint": "spinach bag", depotStock: 65, posStock: 0, deliveryStock: 25 },
+  { id: "prod_8", name: "Ground Beef (1 lb)", type: "Viande", stock: 45, price: 6.500, image: "https://placehold.co/100x100.png", dateAdded: new Date("2023-10-11T00:00:00Z").toISOString(), "data-ai-hint": "ground beef", depotStock: 45, posStock: 0, deliveryStock: 0 },
 ];
 
 export const initialSales: Sale[] = [
-  { id: "sale_1", productName: "Organic Bananas", quantity: 5, totalPrice: 6.25, date: "2023-10-26T10:00:00Z", soldBy: "Employé d'espace de vente" },
-  { id: "sale_2", productName: "Sourdough Bread", quantity: 2, totalPrice: 9.98, date: "2023-10-26T10:05:00Z", soldBy: "Employé d'espace de vente" },
-  { id: "sale_3", productName: "Whole Milk (1 Gallon)", quantity: 1, totalPrice: 3.50, date: "2023-10-26T10:15:00Z", soldBy: "Employé d'espace de vente" },
-  { id: "sale_4", productName: "Free-Range Eggs (Dozen)", quantity: 3, totalPrice: 12.60, date: "2023-10-25T14:30:00Z", soldBy: "Employé d'espace de vente" },
-  { id: "sale_5", productName: "Avocado Hass", quantity: 10, totalPrice: 9.90, date: "2023-10-25T15:00:00Z", soldBy: "Employé d'espace de vente" },
+  { id: "sale_1", productName: "Organic Bananas", quantity: 5, totalPrice: 6.250, date: "2023-10-26T10:00:00Z", soldBy: "Employé d'espace de vente" },
+  { id: "sale_2", productName: "Sourdough Bread", quantity: 2, totalPrice: 9.980, date: "2023-10-26T10:05:00Z", soldBy: "Employé d'espace de vente" },
+  { id: "sale_3", productName: "Whole Milk (1 Gallon)", quantity: 1, totalPrice: 3.500, date: "2023-10-26T10:15:00Z", soldBy: "Employé d'espace de vente" },
+  { id: "sale_4", productName: "Free-Range Eggs (Dozen)", quantity: 3, totalPrice: 12.600, date: "2023-10-25T14:30:00Z", soldBy: "Employé d'espace de vente" },
+  { id: "sale_5", productName: "Avocado Hass", quantity: 10, totalPrice: 9.900, date: "2023-10-25T15:00:00Z", soldBy: "Employé d'espace de vente" },
 ];
 
 export const initialTransfers: Transfer[] = [
@@ -42,13 +43,13 @@ export const initialInvoices: Invoice[] = [
     clientName: "RapidExpress",
     invoiceDate: new Date("2023-11-15").toISOString(),
     items: [
-      { id: 'item_1_1', productId: 'prod_1', productName: 'Organic Bananas', quantity: 80, unitPrice: 1.25, total: 100.00 },
-      { id: 'item_1_2', productId: 'prod_3', productName: 'Sourdough Bread', quantity: 22, unitPrice: 4.99, total: 109.78 }
+      { id: 'item_1_1', productId: 'prod_1', productName: 'Organic Bananas', quantity: 80, unitPrice: 1.250, total: 100.000 },
+      { id: 'item_1_2', productId: 'prod_3', productName: 'Sourdough Bread', quantity: 22, unitPrice: 4.990, total: 109.780 }
     ],
-    subtotal: 209.78,
-    vat: 39.86,
+    subtotal: 209.780,
+    vat: 39.858,
     stampDuty: 1.000,
-    total: 250.64,
+    total: 250.638,
     status: "Payée",
   },
   {
@@ -58,12 +59,12 @@ export const initialInvoices: Invoice[] = [
     clientName: "Chronopost",
     invoiceDate: new Date("2023-11-20").toISOString(),
     items: [
-      { id: 'item_2_1', productId: 'prod_4', productName: 'Free-Range Eggs (Dozen)', quantity: 30, unitPrice: 4.20, total: 126.00 }
+      { id: 'item_2_1', productId: 'prod_4', productName: 'Free-Range Eggs (Dozen)', quantity: 30, unitPrice: 4.200, total: 126.000 }
     ],
-    subtotal: 126.00,
-    vat: 23.94,
+    subtotal: 126.000,
+    vat: 23.940,
     stampDuty: 1.000,
-    total: 150.94,
+    total: 150.940,
     status: "En attente",
   },
   {
@@ -73,13 +74,13 @@ export const initialInvoices: Invoice[] = [
     clientName: "Client Particulier A",
     invoiceDate: new Date("2023-11-22").toISOString(),
     items: [
-      { id: 'item_3_1', productId: 'prod_6', productName: 'Chicken Breast (1 lb)', quantity: 20, unitPrice: 5.75, total: 115.00 },
-      { id: 'item_3_2', productId: 'prod_8', productName: 'Ground Beef (1 lb)', quantity: 30, unitPrice: 6.50, total: 195.00 }
+      { id: 'item_3_1', productId: 'prod_6', productName: 'Chicken Breast (1 lb)', quantity: 20, unitPrice: 5.750, total: 115.000 },
+      { id: 'item_3_2', productId: 'prod_8', productName: 'Ground Beef (1 lb)', quantity: 30, unitPrice: 6.500, total: 195.000 }
     ],
-    subtotal: 310.00,
-    vat: 58.90,
+    subtotal: 310.000,
+    vat: 58.900,
     stampDuty: 1.000,
-    total: 369.90,
+    total: 369.900,
     status: "En retard",
   },
   {
@@ -89,14 +90,14 @@ export const initialInvoices: Invoice[] = [
     clientName: "Client Particulier B",
     invoiceDate: new Date("2023-11-25").toISOString(),
     items: [
-      { id: 'item_4_1', productId: 'prod_5', productName: 'Avocado Hass', quantity: 100, unitPrice: 0.99, total: 99.00 },
-      { id: 'item_4_2', productId: 'prod_7', productName: 'Spinach (Bag)', quantity: 50, unitPrice: 2.50, total: 125.00 },
-      { id: 'item_4_3', productId: 'prod_2', productName: 'Whole Milk (1 Gallon)', quantity: 40, unitPrice: 3.50, total: 140.00 }
+      { id: 'item_4_1', productId: 'prod_5', productName: 'Avocado Hass', quantity: 100, unitPrice: 0.990, total: 99.000 },
+      { id: 'item_4_2', productId: 'prod_7', productName: 'Spinach (Bag)', quantity: 50, unitPrice: 2.500, total: 125.000 },
+      { id: 'item_4_3', productId: 'prod_2', productName: 'Whole Milk (1 Gallon)', quantity: 40, unitPrice: 3.500, total: 140.000 }
     ],
-    subtotal: 364.00,
-    vat: 69.16,
+    subtotal: 364.000,
+    vat: 69.160,
     stampDuty: 1.000,
-    total: 434.16,
+    total: 434.160,
     status: "Payée",
   },
   {
@@ -106,12 +107,12 @@ export const initialInvoices: Invoice[] = [
     clientName: "Futur Client Inc.",
     invoiceDate: new Date("2023-11-28").toISOString(),
     items: [
-      { id: 'item_5_1', productId: 'prod_6', productName: 'Chicken Breast (1 lb)', quantity: 50, unitPrice: 5.75, total: 287.50 },
-      { id: 'item_5_2', productId: 'prod_8', productName: 'Ground Beef (1 lb)', quantity: 50, unitPrice: 6.50, total: 325.00 }
+      { id: 'item_5_1', productId: 'prod_6', productName: 'Chicken Breast (1 lb)', quantity: 50, unitPrice: 5.750, total: 287.500 },
+      { id: 'item_5_2', productId: 'prod_8', productName: 'Ground Beef (1 lb)', quantity: 50, unitPrice: 6.500, total: 325.000 }
     ],
-    subtotal: 612.50,
-    vat: 116.38,
-    total: 728.88,
+    subtotal: 612.500,
+    vat: 116.375,
+    total: 728.875,
     status: "Accepté",
   },
 ];

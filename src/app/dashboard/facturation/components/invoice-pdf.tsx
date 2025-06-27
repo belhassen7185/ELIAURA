@@ -51,8 +51,8 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
             <tr key={item.id} className="border-b border-gray-100">
               <td className="p-3">{item.productName}</td>
               <td className="p-3 text-center">{item.quantity}</td>
-              <td className="p-3 text-right">{item.unitPrice.toFixed(2)} DT</td>
-              <td className="p-3 text-right">{item.total.toFixed(2)} DT</td>
+              <td className="p-3 text-right">{item.unitPrice.toFixed(3)} DT</td>
+              <td className="p-3 text-right">{item.total.toFixed(3)} DT</td>
             </tr>
           ))}
         </tbody>
@@ -62,11 +62,11 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
         <div className="w-2/5">
           <div className="flex justify-between text-gray-700">
             <p>Sous-total</p>
-            <p>{invoice.subtotal.toFixed(2)} DT</p>
+            <p>{invoice.subtotal.toFixed(3)} DT</p>
           </div>
           <div className="flex justify-between text-gray-700 mt-2">
             <p>TVA (19%)</p>
-            <p>{invoice.vat.toFixed(2)} DT</p>
+            <p>{invoice.vat.toFixed(3)} DT</p>
           </div>
           {invoice.docType === 'Facture' && typeof invoice.stampDuty === 'number' && (
              <div className="flex justify-between text-gray-700 mt-2">
@@ -77,7 +77,7 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
           <div className="border-t border-gray-300 my-2"></div>
           <div className="flex justify-between font-bold text-lg">
             <p>Total</p>
-            <p>{invoice.total.toFixed(2)} DT</p>
+            <p>{invoice.total.toFixed(3)} DT</p>
           </div>
         </div>
       </div>
