@@ -5,6 +5,7 @@ import React, { forwardRef } from 'react';
 import { Invoice, InvoiceItem } from '@/types';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { numberToWordsFr } from '@/lib/number-to-words';
 
 interface InvoicePDFProps {
   invoice: Invoice;
@@ -83,6 +84,7 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
 
       <div className="mt-8">
         <p>Arrête la présente {invoice.docType.toLowerCase()} à la somme de :</p>
+        <p className="font-semibold mt-1">{numberToWordsFr(invoice.total)}.</p>
       </div>
 
       <div className="mt-auto pt-16 text-xs">
