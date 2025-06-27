@@ -5,9 +5,9 @@ export function Logo() {
     <div className="flex items-center">
        <Image 
         src="/logo.png" 
-        alt="Eliaura Logo"
+        alt="StockSync Logo"
         width={150}
-        height={42}
+        height={62}
         data-ai-hint="logo wordmark"
         priority
       />
