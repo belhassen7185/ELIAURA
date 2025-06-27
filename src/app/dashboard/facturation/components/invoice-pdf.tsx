@@ -81,6 +81,10 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
         </div>
       </div>
 
+      <div className="mt-8">
+        <p>Arrête la présente {invoice.docType.toLowerCase()} à la somme de :</p>
+      </div>
+
       <div className="mt-auto pt-16 text-xs">
         <div className="border-t border-gray-300 pt-4 text-gray-600">
             <p className="font-bold text-gray-700">ALCHIMIE PHARMA</p>
