@@ -26,16 +26,11 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
         <div>
           <p className="font-semibold text-gray-700">FACTURÉ À</p>
           <p className="font-bold">{invoice.clientName}</p>
-          <p>{invoice.clientAddress}</p>
         </div>
         <div className="text-right">
           <p>
             <span className="font-semibold text-gray-700">Date :</span>{' '}
             {format(new Date(invoice.invoiceDate), 'd MMMM yyyy', { locale: fr })}
-          </p>
-          <p>
-            <span className="font-semibold text-gray-700">Date d'échéance :</span>{' '}
-            {format(new Date(invoice.dueDate), 'd MMMM yyyy', { locale: fr })}
           </p>
         </div>
       </div>

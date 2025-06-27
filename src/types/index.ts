@@ -65,9 +65,7 @@ export interface Invoice {
   invoiceNumber: string;
   docType: DocType;
   clientName: string;
-  clientAddress: string;
   invoiceDate: string; // ISO string
-  dueDate: string; // ISO string
   items: InvoiceItem[];
   subtotal: number;
   vat: number;

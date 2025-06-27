@@ -40,9 +40,7 @@ export const initialInvoices: Invoice[] = [
     invoiceNumber: "FVE-001",
     docType: 'Facture',
     clientName: "RapidExpress",
-    clientAddress: "123 Rue de la Logistique, Tunis",
     invoiceDate: new Date("2023-11-15").toISOString(),
-    dueDate: new Date("2023-12-15").toISOString(),
     items: [
       { id: 'item_1_1', productId: 'prod_1', productName: 'Organic Bananas', quantity: 80, unitPrice: 1.25, total: 100.00 },
       { id: 'item_1_2', productId: 'prod_3', productName: 'Sourdough Bread', quantity: 22, unitPrice: 4.99, total: 109.78 }
@@ -57,9 +55,7 @@ export const initialInvoices: Invoice[] = [
     invoiceNumber: "FVE-002",
     docType: 'Facture',
     clientName: "Chronopost",
-    clientAddress: "456 Avenue du Transport, Sousse",
     invoiceDate: new Date("2023-11-20").toISOString(),
-    dueDate: new Date("2023-12-20").toISOString(),
     items: [
       { id: 'item_2_1', productId: 'prod_4', productName: 'Free-Range Eggs (Dozen)', quantity: 30, unitPrice: 4.20, total: 126.00 }
     ],
@@ -73,9 +69,7 @@ export const initialInvoices: Invoice[] = [
     invoiceNumber: "FVE-003",
     docType: 'Facture',
     clientName: "Client Particulier A",
-    clientAddress: "789 Boulevard du Commerce, Sfax",
     invoiceDate: new Date("2023-11-22").toISOString(),
-    dueDate: new Date("2023-12-01").toISOString(),
     items: [
       { id: 'item_3_1', productId: 'prod_6', productName: 'Chicken Breast (1 lb)', quantity: 20, unitPrice: 5.75, total: 115.00 },
       { id: 'item_3_2', productId: 'prod_8', productName: 'Ground Beef (1 lb)', quantity: 30, unitPrice: 6.50, total: 195.00 }
@@ -90,9 +84,7 @@ export const initialInvoices: Invoice[] = [
     invoiceNumber: "FVE-004",
     docType: 'Facture',
     clientName: "Client Particulier B",
-    clientAddress: "101 Rue de la Consommation, Tunis",
     invoiceDate: new Date("2023-11-25").toISOString(),
-    dueDate: new Date("2023-12-25").toISOString(),
     items: [
       { id: 'item_4_1', productId: 'prod_5', productName: 'Avocado Hass', quantity: 100, unitPrice: 0.99, total: 99.00 },
       { id: 'item_4_2', productId: 'prod_7', productName: 'Spinach (Bag)', quantity: 50, unitPrice: 2.50, total: 125.00 },
@@ -108,9 +100,7 @@ export const initialInvoices: Invoice[] = [
     invoiceNumber: "DEV-001",
     docType: 'Devis',
     clientName: "Futur Client Inc.",
-    clientAddress: "789 Avenue de l'Avenir, Nabeul",
     invoiceDate: new Date("2023-11-28").toISOString(),
-    dueDate: new Date("2023-12-28").toISOString(),
     items: [
       { id: 'item_5_1', productId: 'prod_6', productName: 'Chicken Breast (1 lb)', quantity: 50, unitPrice: 5.75, total: 287.50 },
       { id: 'item_5_2', productId: 'prod_8', productName: 'Ground Beef (1 lb)', quantity: 50, unitPrice: 6.50, total: 325.00 }

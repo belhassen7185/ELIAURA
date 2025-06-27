@@ -11,7 +11,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Textarea } from '@/components/ui/textarea';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar as CalendarIcon, PlusCircle, Trash2, ArrowLeft } from 'lucide-react';
@@ -28,19 +27,13 @@ export default function CreerFacturePage() {
   const { toast } = useToast();
   
   const [clientName, setClientName] = useState('');
-  const [clientAddress, setClientAddress] = useState('');
   const [invoiceDate, setInvoiceDate] = useState<Date | undefined>();
-  const [dueDate, setDueDate] = useState<Date | undefined>();
   const [items, setItems] = useState<InvoiceItem[]>([]);
   const [docType, setDocType] = useState<DocType>('Facture');
   const [documentNumber, setDocumentNumber] = useState('');
 
   useEffect(() => {
-    const now = new Date();
-    setInvoiceDate(now);
-    const thirtyDaysFromNow = new Date();
-    thirtyDaysFromNow.setDate(now.getDate() + 30);
-    setDueDate(thirtyDaysFromNow);
+    setInvoiceDate(new Date());
   }, []);
 
   useEffect(() => {
@@ -94,7 +87,7 @@ export default function CreerFacturePage() {
   const total = subtotal + vat;
 
   const handleSaveInvoice = () => {
-     if (!clientName || items.length === 0 || !invoiceDate || !dueDate) {
+     if (!clientName || items.length === 0 || !invoiceDate) {
       toast({
         variant: 'destructive',
         title: 'Champs manquants',
@@ -106,9 +99,7 @@ export default function CreerFacturePage() {
     addInvoice({
       docType,
       clientName,
-      clientAddress,
       invoiceDate: invoiceDate.toISOString(),
-      dueDate: dueDate.toISOString(),
       items,
       subtotal,
       vat,
@@ -171,10 +162,6 @@ export default function CreerFacturePage() {
                             <Input id="invoice-number" value={documentNumber} readOnly />
                         </div>
                     </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="client-address">Adresse du client</Label>
-                        <Textarea id="client-address" value={clientAddress} onChange={(e) => setClientAddress(e.target.value)} placeholder="Adresse complète" />
-                    </div>
                     <div className="grid sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
                             <Label>Date {docType === 'Facture' ? 'de facturation' : 'du devis'}</Label>
@@ -187,20 +174,6 @@ export default function CreerFacturePage() {
                                 </PopoverTrigger>
                                 <PopoverContent className="w-auto p-0">
                                     <Calendar mode="single" selected={invoiceDate} onSelect={setInvoiceDate} initialFocus />
-                                </PopoverContent>
-                            </Popover>
-                        </div>
-                         <div className="space-y-2">
-                            <Label>Date d'échéance</Label>
-                            <Popover>
-                                <PopoverTrigger asChild>
-                                    <Button variant={"outline"} className={cn("w-full justify-start text-left font-normal", !dueDate && "text-muted-foreground")}>
-                                        <CalendarIcon className="mr-2 h-4 w-4" />
-                                        {dueDate ? format(dueDate, "PPP", { locale: fr }) : <span>Choisissez une date</span>}
-                                    </Button>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-auto p-0">
-                                    <Calendar mode="single" selected={dueDate} onSelect={setDueDate} initialFocus />
                                 </PopoverContent>
                             </Popover>
                         </div>
@@ -281,7 +254,7 @@ export default function CreerFacturePage() {
                     </div>
                 </CardContent>
                 <CardFooter className="flex-col gap-2">
-                    <Button className="w-full" onClick={handleSaveInvoice} disabled={!clientName || items.length === 0 || !invoiceDate || !dueDate}>
+                    <Button className="w-full" onClick={handleSaveInvoice} disabled={!clientName || items.length === 0 || !invoiceDate}>
                         Enregistrer l{docType === 'Facture' ? 'a facture' : 'e devis'}
                     </Button>
                     <Link href="/dashboard/facturation" className="w-full">
