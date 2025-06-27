@@ -13,15 +13,11 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
   if (!invoice) return null;
 
   return (
-    <div ref={ref} className="p-10 bg-white text-black font-sans text-sm w-[210mm] min-h-[297mm]">
+    <div ref={ref} className="p-10 bg-white text-black font-sans text-sm w-[210mm] min-h-[297mm] flex flex-col">
       <div className="pb-8 border-b">
         <div className="text-center">
           <h1 className="text-3xl font-bold text-gray-800">ALCHIMIE PHARMA</h1>
           <p className="text-xl text-gray-600 mt-1 uppercase">{invoice.docType}</p>
-        </div>
-        <div className="text-center text-xs text-gray-600 mt-4">
-            <p>123 Rue de l'Inventaire, Tunis, Tunisie</p>
-            <p>contact@stocksync.com</p>
         </div>
       </div>
 
@@ -85,11 +81,15 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
         </div>
       </div>
 
-      <div className="mt-16 text-xs text-gray-500 text-center">
-        <p>Merci pour votre confiance.</p>
-        <p>
-          En cas de question concernant ce document, veuillez nous contacter à l'adresse support@stocksync.com.
-        </p>
+      <div className="mt-auto pt-16 text-xs">
+        <div className="border-t border-gray-300 pt-4 text-gray-600">
+            <p className="font-bold text-gray-700">ALCHIMIE PHARMA</p>
+            <p>123 Rue de l'Inventaire, Tunis, Tunisie</p>
+            <p>contact@stocksync.com</p>
+        </div>
+        <div className="mt-8 text-center text-gray-500">
+            <p>Merci pour votre confiance.</p>
+        </div>
       </div>
     </div>
   );
