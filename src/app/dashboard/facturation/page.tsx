@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
 import { exportToCsv } from '@/lib/utils';
-import type { Invoice } from '@/types';
+import type { Invoice, InvoiceStatus } from '@/types';
 import { InvoicePDF } from './components/invoice-pdf';
 
 export default function FacturationPage() {
@@ -32,19 +32,20 @@ export default function FacturationPage() {
   const [invoiceToPrint, setInvoiceToPrint] = useState<Invoice | null>(null);
   const pdfRef = useRef<HTMLDivElement>(null);
 
-  const handleStatusChange = (invoiceId: string, status: 'Payée' | 'En attente' | 'En retard') => {
+  const handleStatusChange = (invoiceId: string, status: InvoiceStatus) => {
     updateInvoiceStatus(invoiceId, status);
     toast({
-      title: 'Statut de la facture mis à jour',
-      description: `La facture a été marquée comme "${status}".`,
+      title: 'Statut du document mis à jour',
+      description: `Le document a été marqué comme "${status}".`,
     });
   };
 
   const handleExportSingle = (invoice: Invoice) => {
-    exportToCsv([invoice], `facture_${invoice.invoiceNumber}.csv`);
+    const filename = `${invoice.docType.toLowerCase()}_${invoice.invoiceNumber}.csv`;
+    exportToCsv([invoice], filename);
     toast({
       title: "Exportation réussie",
-      description: `La facture ${invoice.invoiceNumber} a été exportée.`,
+      description: `Le document ${invoice.invoiceNumber} a été exporté.`,
     });
   }
 
@@ -78,10 +79,11 @@ export default function FacturationPage() {
           heightLeft -= (pdfHeight- 20);
         }
         
-        pdf.save(`facture_${invoiceToPrint.invoiceNumber}.pdf`);
+        const filename = `${invoiceToPrint.docType.toLowerCase()}_${invoiceToPrint.invoiceNumber}.pdf`;
+        pdf.save(filename);
         toast({
           title: "Téléchargement PDF",
-          description: `La facture ${invoiceToPrint.invoiceNumber}.pdf a été générée.`,
+          description: `Le document ${filename} a été généré.`,
         });
         setInvoiceToPrint(null);
       });
@@ -93,16 +95,16 @@ export default function FacturationPage() {
     <div className="space-y-6">
        <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">Facturation</h2>
+          <h2 className="text-3xl font-bold tracking-tight">Facturation & Devis</h2>
           <p className="text-muted-foreground">
-            Gérez et suivez toutes vos factures.
+            Gérez et suivez toutes vos factures et devis.
           </p>
         </div>
         <div className="flex items-center space-x-2">
             <Link href="/dashboard/facturation/creer">
                 <Button>
                     <PlusCircle className="mr-2 h-4 w-4"/>
-                    Créer une facture
+                    Créer un document
                 </Button>
             </Link>
         </div>
@@ -110,16 +112,17 @@ export default function FacturationPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Liste des factures</CardTitle>
+          <CardTitle>Liste des documents</CardTitle>
           <CardDescription>
-            Voici la liste des factures récentes.
+            Voici la liste des factures et devis récents.
           </CardDescription>
         </CardHeader>
         <CardContent>
            <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>N° Facture</TableHead>
+                <TableHead>N° Document</TableHead>
+                <TableHead>Type</TableHead>
                 <TableHead>Client</TableHead>
                 <TableHead>Montant</TableHead>
                 <TableHead>Date</TableHead>
@@ -132,11 +135,18 @@ export default function FacturationPage() {
                 invoices.map((invoice) => (
                   <TableRow key={invoice.id}>
                     <TableCell className="font-medium">{invoice.invoiceNumber}</TableCell>
+                    <TableCell>
+                      <Badge variant={invoice.docType === 'Facture' ? 'secondary' : 'outline'}>{invoice.docType}</Badge>
+                    </TableCell>
                     <TableCell>{invoice.clientName}</TableCell>
                     <TableCell>{invoice.total.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DT</TableCell>
                     <TableCell>{format(new Date(invoice.invoiceDate), "d MMMM yyyy", { locale: fr })}</TableCell>
                     <TableCell>
-                      <Badge variant={invoice.status === 'Payée' ? 'default' : invoice.status === 'En retard' ? 'destructive' : 'secondary'}>
+                       <Badge variant={
+                          invoice.status === 'Payée' || invoice.status === 'Accepté' ? 'default' : 
+                          invoice.status === 'En retard' || invoice.status === 'Refusé' || invoice.status === 'Annulé' ? 'destructive' : 
+                          'secondary'
+                        }>
                           {invoice.status}
                       </Badge>
                     </TableCell>
@@ -159,19 +169,35 @@ export default function FacturationPage() {
                             Télécharger (CSV)
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => navigator.clipboard.writeText(invoice.id)}>
-                            Copier l'ID de la facture
+                            Copier l'ID
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
                           <DropdownMenuLabel>Changer le statut</DropdownMenuLabel>
-                          <DropdownMenuItem disabled={invoice.status === 'Payée'} onClick={() => handleStatusChange(invoice.id, 'Payée')}>
-                            Marquer comme Payée
-                          </DropdownMenuItem>
-                          <DropdownMenuItem disabled={invoice.status === 'En attente'} onClick={() => handleStatusChange(invoice.id, 'En attente')}>
-                            Marquer comme En attente
-                          </DropdownMenuItem>
-                          <DropdownMenuItem disabled={invoice.status === 'En retard'} onClick={() => handleStatusChange(invoice.id, 'En retard')}>
-                            Marquer comme En retard
-                          </DropdownMenuItem>
+                          {invoice.docType === 'Facture' ? (
+                            <>
+                              <DropdownMenuItem disabled={invoice.status === 'Payée'} onClick={() => handleStatusChange(invoice.id, 'Payée')}>
+                                Marquer comme Payée
+                              </DropdownMenuItem>
+                              <DropdownMenuItem disabled={invoice.status === 'En attente'} onClick={() => handleStatusChange(invoice.id, 'En attente')}>
+                                Marquer comme En attente
+                              </DropdownMenuItem>
+                              <DropdownMenuItem disabled={invoice.status === 'En retard'} onClick={() => handleStatusChange(invoice.id, 'En retard')}>
+                                Marquer comme En retard
+                              </DropdownMenuItem>
+                            </>
+                          ) : (
+                            <>
+                              <DropdownMenuItem disabled={invoice.status === 'Accepté'} onClick={() => handleStatusChange(invoice.id, 'Accepté')}>
+                                Marquer comme Accepté
+                              </DropdownMenuItem>
+                              <DropdownMenuItem disabled={invoice.status === 'Refusé'} onClick={() => handleStatusChange(invoice.id, 'Refusé')}>
+                                Marquer comme Refusé
+                              </DropdownMenuItem>
+                               <DropdownMenuItem disabled={invoice.status === 'Annulé'} onClick={() => handleStatusChange(invoice.id, 'Annulé')}>
+                                Marquer comme Annulé
+                              </DropdownMenuItem>
+                            </>
+                          )}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -179,8 +205,8 @@ export default function FacturationPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center h-24">
-                    Aucune facture à afficher.
+                  <TableCell colSpan={7} className="text-center h-24">
+                    Aucun document à afficher.
                   </TableCell>
                 </TableRow>
               )}

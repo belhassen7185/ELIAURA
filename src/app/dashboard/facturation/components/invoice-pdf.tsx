@@ -26,7 +26,7 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
           </div>
         </div>
         <div className="text-right">
-          <h1 className="text-3xl font-bold uppercase text-gray-800">Facture</h1>
+          <h1 className="text-3xl font-bold uppercase text-gray-800">{invoice.docType}</h1>
           <p className="mt-1">
             <span className="font-semibold">N°:</span> {invoice.invoiceNumber}
           </p>
@@ -41,7 +41,7 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
         </div>
         <div className="text-right">
           <p>
-            <span className="font-semibold text-gray-700">Date de facturation :</span>{' '}
+            <span className="font-semibold text-gray-700">{invoice.docType === 'Facture' ? "Date de facturation" : "Date du devis"} :</span>{' '}
             {format(new Date(invoice.invoiceDate), 'd MMMM yyyy', { locale: fr })}
           </p>
           <p>
@@ -93,7 +93,7 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
       <div className="mt-16 text-xs text-gray-500 text-center">
         <p>Merci pour votre confiance.</p>
         <p>
-          En cas de question concernant cette facture, veuillez nous contacter à l'adresse support@stocksync.com.
+          En cas de question concernant ce document, veuillez nous contacter à l'adresse support@stocksync.com.
         </p>
       </div>
     </div>

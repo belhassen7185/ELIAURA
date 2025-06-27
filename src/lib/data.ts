@@ -38,6 +38,7 @@ export const initialInvoices: Invoice[] = [
   {
     id: "fve_1",
     invoiceNumber: "FVE-001",
+    docType: 'Facture',
     clientName: "RapidExpress",
     clientAddress: "123 Rue de la Logistique, Tunis",
     invoiceDate: new Date("2023-11-15").toISOString(),
@@ -54,6 +55,7 @@ export const initialInvoices: Invoice[] = [
   {
     id: "fve_2",
     invoiceNumber: "FVE-002",
+    docType: 'Facture',
     clientName: "Chronopost",
     clientAddress: "456 Avenue du Transport, Sousse",
     invoiceDate: new Date("2023-11-20").toISOString(),
@@ -69,6 +71,7 @@ export const initialInvoices: Invoice[] = [
   {
     id: "fve_3",
     invoiceNumber: "FVE-003",
+    docType: 'Facture',
     clientName: "Client Particulier A",
     clientAddress: "789 Boulevard du Commerce, Sfax",
     invoiceDate: new Date("2023-11-22").toISOString(),
@@ -82,9 +85,10 @@ export const initialInvoices: Invoice[] = [
     total: 368.90,
     status: "En retard",
   },
-    {
+  {
     id: "fve_4",
     invoiceNumber: "FVE-004",
+    docType: 'Facture',
     clientName: "Client Particulier B",
     clientAddress: "101 Rue de la Consommation, Tunis",
     invoiceDate: new Date("2023-11-25").toISOString(),
@@ -98,5 +102,22 @@ export const initialInvoices: Invoice[] = [
     vat: 69.16,
     total: 433.16,
     status: "Payée",
+  },
+  {
+    id: "dev_1",
+    invoiceNumber: "DEV-001",
+    docType: 'Devis',
+    clientName: "Futur Client Inc.",
+    clientAddress: "789 Avenue de l'Avenir, Nabeul",
+    invoiceDate: new Date("2023-11-28").toISOString(),
+    dueDate: new Date("2023-12-28").toISOString(),
+    items: [
+      { id: 'item_5_1', productId: 'prod_6', productName: 'Chicken Breast (1 lb)', quantity: 50, unitPrice: 5.75, total: 287.50 },
+      { id: 'item_5_2', productId: 'prod_8', productName: 'Ground Beef (1 lb)', quantity: 50, unitPrice: 6.50, total: 325.00 }
+    ],
+    subtotal: 612.50,
+    vat: 116.38,
+    total: 728.88,
+    status: "Accepté",
   },
 ];

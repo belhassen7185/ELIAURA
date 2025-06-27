@@ -2,7 +2,7 @@
 "use client";
 
 import { createContext, useState, ReactNode } from "react";
-import { Product, Sale, ProductStockDetails, Transfer, DestinationType, Invoice, Transaction, InvoiceStatus } from "@/types";
+import { Product, Sale, ProductStockDetails, Transfer, DestinationType, Invoice, Transaction, InvoiceStatus, DocType } from "@/types";
 import { initialProducts, initialSales, initialTransfers, initialInvoices } from "@/lib/data";
 
 interface StockContextType {
@@ -60,7 +60,7 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
         return inv;
     }));
 
-    if (status === 'Payée' && invoiceToUpdate) {
+    if (invoiceToUpdate?.docType === 'Facture' && status === 'Payée') {
         // Prevent adding revenue if it was already paid.
         if (currentInvoice?.status !== 'Payée') {
              addTransaction(`Paiement Facture #${invoiceToUpdate.invoiceNumber}`, invoiceToUpdate.total, 'deposit');
@@ -69,10 +69,11 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const addInvoice = (invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => {
+    const prefix = invoiceData.docType === 'Facture' ? 'FVE' : 'DEV';
     const newInvoice: Invoice = {
       ...invoiceData,
-      id: `fve_${Date.now()}`,
-      invoiceNumber: `FVE-${String(Date.now()).slice(-6)}`,
+      id: `${prefix.toLowerCase()}_${Date.now()}`,
+      invoiceNumber: `${prefix}-${String(Date.now()).slice(-6)}`,
       status: 'En attente',
     };
     setInvoices(prev => [newInvoice, ...prev]);

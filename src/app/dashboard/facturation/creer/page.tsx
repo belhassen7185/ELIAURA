@@ -19,7 +19,8 @@ import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import type { Product, InvoiceItem } from '@/types';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import type { Product, InvoiceItem, DocType } from '@/types';
 
 export default function CreerFacturePage() {
   const { products, addInvoice } = useStock();
@@ -31,7 +32,8 @@ export default function CreerFacturePage() {
   const [invoiceDate, setInvoiceDate] = useState<Date | undefined>();
   const [dueDate, setDueDate] = useState<Date | undefined>();
   const [items, setItems] = useState<InvoiceItem[]>([]);
-  const [invoiceNumber, setInvoiceNumber] = useState('');
+  const [docType, setDocType] = useState<DocType>('Facture');
+  const [documentNumber, setDocumentNumber] = useState('');
 
   useEffect(() => {
     const now = new Date();
@@ -39,8 +41,12 @@ export default function CreerFacturePage() {
     const thirtyDaysFromNow = new Date();
     thirtyDaysFromNow.setDate(now.getDate() + 30);
     setDueDate(thirtyDaysFromNow);
-    setInvoiceNumber(`FVE-${String(Date.now()).slice(-6)}`);
   }, []);
+
+  useEffect(() => {
+    const prefix = docType === 'Facture' ? 'FVE' : 'DEV';
+    setDocumentNumber(`${prefix}-${String(Date.now()).slice(-6)}`);
+  }, [docType]);
 
   const handleAddItem = () => {
     const newItem: InvoiceItem = {
@@ -98,6 +104,7 @@ export default function CreerFacturePage() {
     }
 
     addInvoice({
+      docType,
       clientName,
       clientAddress,
       invoiceDate: invoiceDate.toISOString(),
@@ -109,8 +116,8 @@ export default function CreerFacturePage() {
     });
     
     toast({
-        title: "Facture sauvegardée",
-        description: `La facture pour ${clientName} a été créée.`,
+        title: `${docType} sauvegardé(e)`,
+        description: `Le document pour ${clientName} a été créé.`,
     });
 
     router.push('/dashboard/facturation');
@@ -125,7 +132,7 @@ export default function CreerFacturePage() {
             </Button>
         </Link>
         <div>
-            <h2 className="text-3xl font-bold tracking-tight">Créer une nouvelle facture</h2>
+            <h2 className="text-3xl font-bold tracking-tight">Créer un {docType === 'Facture' ? 'nouvelle facture' : 'nouveau devis'}</h2>
             <p className="text-muted-foreground">Remplissez les détails ci-dessous.</p>
         </div>
       </div>
@@ -134,17 +141,34 @@ export default function CreerFacturePage() {
         <div className="lg:col-span-2 space-y-6">
             <Card>
                 <CardHeader>
-                    <CardTitle>Détails du client</CardTitle>
+                    <CardTitle>Détails du document</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                    <div className="space-y-2">
+                        <Label>Type de document</Label>
+                        <RadioGroup
+                            value={docType}
+                            onValueChange={(value: DocType) => setDocType(value)}
+                            className="flex space-x-4 pt-1"
+                        >
+                            <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="Facture" id="r-facture" />
+                                <Label htmlFor="r-facture">Facture</Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="Devis" id="r-devis" />
+                                <Label htmlFor="r-devis">Devis</Label>
+                            </div>
+                        </RadioGroup>
+                    </div>
                     <div className="grid sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
                             <Label htmlFor="client-name">Nom du client</Label>
                             <Input id="client-name" value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Nom de l'entreprise ou du particulier" />
                         </div>
                          <div className="space-y-2">
-                            <Label htmlFor="invoice-number">Numéro de facture</Label>
-                            <Input id="invoice-number" value={invoiceNumber} readOnly />
+                            <Label htmlFor="invoice-number">Numéro du {docType === 'Facture' ? 'facture' : 'devis'}</Label>
+                            <Input id="invoice-number" value={documentNumber} readOnly />
                         </div>
                     </div>
                      <div className="space-y-2">
@@ -153,7 +177,7 @@ export default function CreerFacturePage() {
                     </div>
                     <div className="grid sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <Label>Date de facturation</Label>
+                            <Label>Date {docType === 'Facture' ? 'de facturation' : 'du devis'}</Label>
                             <Popover>
                                 <PopoverTrigger asChild>
                                     <Button variant={"outline"} className={cn("w-full justify-start text-left font-normal", !invoiceDate && "text-muted-foreground")}>
@@ -186,7 +210,7 @@ export default function CreerFacturePage() {
             
             <Card>
                 <CardHeader>
-                    <CardTitle>Articles de la facture</CardTitle>
+                    <CardTitle>Articles de la {docType === 'Facture' ? 'facture' : 'devis'}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <Table>
@@ -258,7 +282,7 @@ export default function CreerFacturePage() {
                 </CardContent>
                 <CardFooter className="flex-col gap-2">
                     <Button className="w-full" onClick={handleSaveInvoice} disabled={!clientName || items.length === 0 || !invoiceDate || !dueDate}>
-                        Enregistrer la facture
+                        Enregistrer l{docType === 'Facture' ? 'a facture' : 'e devis'}
                     </Button>
                     <Link href="/dashboard/facturation" className="w-full">
                         <Button variant="outline" className="w-full">Annuler</Button>
