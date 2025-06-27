@@ -18,6 +18,7 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
         <div className="text-center">
           <h1 className="text-3xl font-bold text-gray-800">ALCHIMIE PHARMA</h1>
           <p className="text-xl text-gray-600 mt-1 uppercase">{invoice.docType}</p>
+          <p className="text-gray-500">N° {invoice.invoiceNumber}</p>
         </div>
       </div>
 
@@ -28,11 +29,8 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
           <p>{invoice.clientAddress}</p>
         </div>
         <div className="text-right">
-           <p>
-            <span className="font-semibold">{invoice.docType === 'Facture' ? "N° de Facture" : "N° de Devis"}:</span> {invoice.invoiceNumber}
-          </p>
           <p>
-            <span className="font-semibold text-gray-700">{invoice.docType === 'Facture' ? "Date de facturation" : "Date du devis"} :</span>{' '}
+            <span className="font-semibold text-gray-700">Date :</span>{' '}
             {format(new Date(invoice.invoiceDate), 'd MMMM yyyy', { locale: fr })}
           </p>
           <p>
