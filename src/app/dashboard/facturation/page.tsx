@@ -1,11 +1,14 @@
 
 'use client';
 
+import React, { useState, useRef, useEffect } from 'react';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 import { useStock } from '@/hooks/use-stock';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { FileDown, PlusCircle, MoreHorizontal } from "lucide-react";
+import { FileDown, PlusCircle, MoreHorizontal, FileText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { format } from 'date-fns';
@@ -21,10 +24,13 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { exportToCsv } from '@/lib/utils';
 import type { Invoice } from '@/types';
+import { InvoicePDF } from './components/invoice-pdf';
 
 export default function FacturationPage() {
   const { invoices, updateInvoiceStatus } = useStock();
   const { toast } = useToast();
+  const [invoiceToPrint, setInvoiceToPrint] = useState<Invoice | null>(null);
+  const pdfRef = useRef<HTMLDivElement>(null);
 
   const handleStatusChange = (invoiceId: string, status: 'Payée' | 'En attente' | 'En retard') => {
     updateInvoiceStatus(invoiceId, status);
@@ -41,6 +47,47 @@ export default function FacturationPage() {
       description: `La facture ${invoice.invoiceNumber} a été exportée.`,
     });
   }
+
+  const handleDownloadPdf = (invoice: Invoice) => {
+    setInvoiceToPrint(invoice);
+  };
+
+  useEffect(() => {
+    if (invoiceToPrint && pdfRef.current) {
+      const input = pdfRef.current;
+      html2canvas(input, { scale: 2 }).then((canvas) => {
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+        const canvasWidth = canvas.width;
+        const canvasHeight = canvas.height;
+        const ratio = canvasWidth / canvasHeight;
+        const imgWidth = pdfWidth - 20; // with margin
+        const imgHeight = imgWidth / ratio;
+        let heightLeft = imgHeight;
+        let position = 10;
+
+        pdf.addImage(imgData, 'PNG', 10, position, imgWidth, imgHeight);
+        heightLeft -= (pdfHeight - 20);
+
+        while (heightLeft > 0) {
+          position = -pdfHeight + 20;
+          pdf.addPage();
+          pdf.addImage(imgData, 'PNG', 10, position, imgWidth, imgHeight);
+          heightLeft -= (pdfHeight- 20);
+        }
+        
+        pdf.save(`facture_${invoiceToPrint.invoiceNumber}.pdf`);
+        toast({
+          title: "Téléchargement PDF",
+          description: `La facture ${invoiceToPrint.invoiceNumber}.pdf a été générée.`,
+        });
+        setInvoiceToPrint(null);
+      });
+    }
+  }, [invoiceToPrint, toast]);
+
 
   return (
     <div className="space-y-6">
@@ -103,6 +150,10 @@ export default function FacturationPage() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                          <DropdownMenuItem onClick={() => handleDownloadPdf(invoice)}>
+                            <FileText className="mr-2 h-4 w-4" />
+                            Télécharger (PDF)
+                          </DropdownMenuItem>
                            <DropdownMenuItem onClick={() => handleExportSingle(invoice)}>
                             <FileDown className="mr-2 h-4 w-4" />
                             Télécharger (CSV)
@@ -137,6 +188,12 @@ export default function FacturationPage() {
           </Table>
         </CardContent>
       </Card>
+      
+      {invoiceToPrint && (
+        <div style={{ position: 'absolute', left: '-9999px', top: 'auto' }}>
+            <InvoicePDF ref={pdfRef} invoice={invoiceToPrint} />
+        </div>
+      )}
     </div>
   );
 }
