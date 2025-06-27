@@ -5,7 +5,6 @@ import React, { forwardRef } from 'react';
 import { Invoice, InvoiceItem } from '@/types';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { Logo } from '@/components/logo';
 
 interface InvoicePDFProps {
   invoice: Invoice;
@@ -18,9 +17,8 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
     <div ref={ref} className="p-10 bg-white text-black font-sans text-sm w-[210mm] min-h-[297mm]">
       <div className="flex justify-between items-start pb-8 border-b">
         <div>
-          <Logo />
+          <h1 className="text-2xl font-bold">ALCHIMIE PHARMA</h1>
           <div className="text-gray-600 mt-2">
-            <p>StockSync Inc.</p>
             <p>123 Rue de l'Inventaire, Tunis, Tunisie</p>
             <p>contact@stocksync.com</p>
           </div>
