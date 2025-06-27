@@ -1,10 +1,16 @@
-import { Box } from 'lucide-react';
+import Image from 'next/image';
 
 export function Logo() {
   return (
-    <div className="flex items-center gap-2 text-lg font-bold text-primary">
-      <Box className="h-6 w-6" />
-      <span>StockSync</span>
+    <div className="flex items-center">
+       <Image 
+        src="https://placehold.co/150x52.png" 
+        alt="Eliaura Logo"
+        width={150}
+        height={52}
+        data-ai-hint="logo"
+        priority
+      />
     </div>
   );
 }
