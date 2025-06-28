@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -35,6 +34,7 @@ import { fr } from 'date-fns/locale';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Le nom doit contenir au moins 2 caractères.' }),
+  image: z.string().url({ message: "Veuillez entrer une URL valide." }).optional().or(z.literal('')),
   type: z.string().min(2, { message: 'Le type doit contenir au moins 2 caractères.' }),
   stock: z.coerce.number().int().min(0, { message: 'La quantité ne peut pas être négative.' }),
   price: z.coerce.number().min(0, { message: 'Le prix ne peut pas être négatif.' }),
@@ -54,6 +54,7 @@ export function AddProductDialog() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
+      image: '',
       type: '',
       stock: 0,
       price: 0.000,
@@ -96,6 +97,19 @@ export function AddProductDialog() {
                   <FormLabel>Nom du produit</FormLabel>
                   <FormControl>
                     <Input placeholder="Ex: Bananes Bio" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="image"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>URL de l'image</FormLabel>
+                  <FormControl>
+                    <Input placeholder="https://placehold.co/100x100.png" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

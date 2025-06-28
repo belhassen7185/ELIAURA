@@ -7,6 +7,7 @@ import { ArrowUpDown, MoreHorizontal, Trash2 } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import React from 'react';
+import Image from 'next/image';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -122,6 +123,24 @@ const ActionsCell = ({ row }: { row: { original: Product } }) => {
 }
 
 export const columns = (setProducts: React.Dispatch<React.SetStateAction<Product[]>>): ColumnDef<Product>[] => [
+  {
+    accessorKey: 'image',
+    header: 'Image',
+    cell: ({ row }) => {
+      const product = row.original;
+      return (
+        <div className="w-12 h-12 relative rounded-md overflow-hidden">
+          <Image
+            src={product.image}
+            alt={product.name}
+            fill
+            className="object-cover"
+            sizes="48px"
+          />
+        </div>
+      );
+    },
+  },
   {
     accessorKey: 'name',
     header: 'Nom du produit',

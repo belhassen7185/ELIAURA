@@ -17,7 +17,7 @@ interface StockContextType {
   updateStock: (productId: string, newStock: number) => void;
   recordSale: (productId: string, quantity: number, soldBy: string) => boolean;
   setProducts: React.Dispatch<React.SetStateAction<Product[]>>;
-  addProduct: (product: { name: string; type: string; stock: number; price: number; dateAdded: Date; }) => void;
+  addProduct: (product: { name: string; type: string; stock: number; price: number; dateAdded: Date; image?: string; }) => void;
   deleteProduct: (productId: string) => void;
   getProductStockDetails: (productId: string) => ProductStockDetails;
   createTransfer: (data: { productId: string, quantity: number, destinationType: DestinationType, destinationName: string }) => boolean;
@@ -137,7 +137,7 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     return true; // Sale successful
   };
   
-  const addProduct = (productData: { name: string; type: string; stock: number; price: number; dateAdded: Date; }) => {
+  const addProduct = (productData: { name: string; type: string; stock: number; price: number; dateAdded: Date; image?: string; }) => {
     const newProduct: Product = {
       id: `prod_${Date.now()}`,
       name: productData.name,
@@ -145,7 +145,7 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       stock: Number(productData.stock),
       price: Number(productData.price),
       dateAdded: productData.dateAdded.toISOString(),
-      image: `https://placehold.co/100x100.png`,
+      image: productData.image || `https://placehold.co/100x100.png`,
       "data-ai-hint": productData.name.toLowerCase().split(' ').slice(0,2).join(' '),
       depotStock: Number(productData.stock),
       posStock: 0,
