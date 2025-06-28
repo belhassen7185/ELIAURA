@@ -144,9 +144,7 @@ export default function FacturationPage() {
                     </TableCell>
                     <TableCell>{invoice.clientName}</TableCell>
                     <TableCell>
-                      {invoice.docType !== 'Bon de livraison' 
-                        ? `${invoice.total.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT`
-                        : '-'}
+                      {`${invoice.total.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT`}
                     </TableCell>
                     <TableCell>{format(new Date(invoice.invoiceDate), "d MMMM yyyy", { locale: fr })}</TableCell>
                     <TableCell>
