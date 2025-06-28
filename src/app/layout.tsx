@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "StockSync",
+  title: "Eliaura",
   description: "Synchronisez votre stock sur tous les canaux.",
 };
 

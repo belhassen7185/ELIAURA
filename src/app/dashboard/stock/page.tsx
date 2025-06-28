@@ -14,7 +14,7 @@ export default function StockPage() {
   const { toast } = useToast();
 
   const handleExport = () => {
-    exportToCsv(products, 'stocksync_stock_export.csv');
+    exportToCsv(products, 'eliaura_stock_export.csv');
     toast({
       title: 'Exportation réussie',
       description: 'Vos données de stock ont été exportées en fichier CSV.',

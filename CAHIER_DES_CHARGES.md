@@ -1,8 +1,8 @@
-# Cahier des Charges - Application StockSync
+# Cahier des Charges - Application Eliaura
 
 ## 1. Introduction et Objectif du Projet
 
-**StockSync** est une application web conçue pour la gestion centralisée des stocks, des ventes, des transferts logistiques et de la facturation pour une entreprise de distribution. L'objectif principal est de fournir une interface unifiée et intuitive pour suivre les mouvements de produits depuis le dépôt central jusqu'aux points de vente ou aux clients finaux, tout en gérant les aspects financiers associés.
+**Eliaura** est une application web conçue pour la gestion centralisée des stocks, des ventes, des transferts logistiques et de la facturation pour une entreprise de distribution. L'objectif principal est de fournir une interface unifiée et intuitive pour suivre les mouvements de produits depuis le dépôt central jusqu'aux points de vente ou aux clients finaux, tout en gérant les aspects financiers associés.
 
 L'application s'adresse principalement aux administrateurs et aux gestionnaires pour leur offrir une vision claire et en temps réel de l'ensemble des opérations.
 

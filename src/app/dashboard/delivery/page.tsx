@@ -37,7 +37,7 @@ export default function DeliveryPage() {
   const [isReturnDialogOpen, setIsReturnDialogOpen] = useState(false);
   const [returnReason, setReturnReason] = useState<'Retourné' | 'Endommagé'>('Retourné');
   
-  const companyName = 'StockSync Distribution';
+  const companyName = 'Eliaura Distribution';
 
   const resetDialog = () => {
     setItemToProcess(null);
