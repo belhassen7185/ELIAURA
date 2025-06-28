@@ -250,10 +250,11 @@ export default function DeliveryPage() {
                 value={actionQuantity}
                 onChange={(e) => {
                     const val = e.target.value === '' ? '' : parseInt(e.target.value);
-                    if (val === '' || (val > 0 && val <= (itemToProcess?.quantity || 0))) {
+                    if (val === '' || (val >= 0 && val <= (itemToProcess?.quantity || 0))) {
                         setActionQuantity(val);
                     }
                 }}
+                min="0"
                 max={itemToProcess?.quantity}
                 placeholder="Entrez la quantité"
             />
@@ -282,10 +283,11 @@ export default function DeliveryPage() {
                   value={actionQuantity}
                   onChange={(e) => {
                       const val = e.target.value === '' ? '' : parseInt(e.target.value);
-                      if (val === '' || (val > 0 && val <= (itemToProcess?.quantity || 0))) {
+                      if (val === '' || (val >= 0 && val <= (itemToProcess?.quantity || 0))) {
                           setActionQuantity(val);
                       }
                   }}
+                  min="0"
                   max={itemToProcess?.quantity}
                   placeholder="Entrez la quantité"
               />

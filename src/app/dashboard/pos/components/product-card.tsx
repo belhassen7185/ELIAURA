@@ -53,7 +53,7 @@ export function ProductCard({ product, onTransfer }: ProductCardProps) {
   }
 
   const increment = () => setQuantity(q => Math.min(product.depotStock, q + 1));
-  const decrement = () => setQuantity(q => Math.max(1, q - 1));
+  const decrement = () => setQuantity(q => Math.max(0, q - 1));
 
   return (
     <Card className="flex flex-col">
@@ -103,10 +103,11 @@ export function ProductCard({ product, onTransfer }: ProductCardProps) {
                       type="number"
                       value={quantity}
                       onChange={(e) => {
-                          const val = parseInt(e.target.value) || 1;
-                          setQuantity(Math.min(product.depotStock, Math.max(1, val)));
+                          const val = parseInt(e.target.value) || 0;
+                          setQuantity(Math.min(product.depotStock, Math.max(0, val)));
                       }}
                       className="w-16 h-8 text-center"
+                      min="0"
                       max={product.depotStock}
                     />
                     <Button variant="outline" size="icon" className="h-8 w-8" onClick={increment}>

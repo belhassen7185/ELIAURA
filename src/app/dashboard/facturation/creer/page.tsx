@@ -251,7 +251,7 @@ export default function CreerFacturePage() {
                                         </Select>
                                     </TableCell>
                                     <TableCell>
-                                        <Input type="number" min="1" value={item.quantity} onChange={(e) => handleItemChange(item.id, 'quantity', parseInt(e.target.value) || 1)} className="w-20" />
+                                        <Input type="number" min="0" value={item.quantity} onChange={(e) => handleItemChange(item.id, 'quantity', parseInt(e.target.value) || 0)} className="w-20" />
                                     </TableCell>
                                     <TableCell>
                                         <Input type="number" min="0" value={item.freeQuantity} onChange={(e) => handleItemChange(item.id, 'freeQuantity', parseInt(e.target.value) || 0)} className="w-20" />
