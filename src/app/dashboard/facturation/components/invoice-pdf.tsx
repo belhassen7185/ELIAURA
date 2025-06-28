@@ -42,8 +42,12 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
           <tr className="bg-gray-100 text-left text-gray-600 uppercase text-xs">
             <th className="p-3 font-semibold">Description</th>
             <th className="p-3 text-center font-semibold">Qté</th>
-            <th className="p-3 text-right font-semibold">Prix Unitaire</th>
-            <th className="p-3 text-right font-semibold">Total</th>
+            {invoice.docType !== 'Bon de livraison' && (
+                <>
+                    <th className="p-3 text-right font-semibold">Prix Unitaire</th>
+                    <th className="p-3 text-right font-semibold">Total</th>
+                </>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -51,41 +55,49 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
             <tr key={item.id} className="border-b border-gray-100">
               <td className="p-3">{item.productName}</td>
               <td className="p-3 text-center">{item.quantity}</td>
-              <td className="p-3 text-right">{item.unitPrice.toFixed(3)} DT</td>
-              <td className="p-3 text-right">{item.total.toFixed(3)} DT</td>
+               {invoice.docType !== 'Bon de livraison' && (
+                <>
+                    <td className="p-3 text-right">{item.unitPrice.toFixed(3)} DT</td>
+                    <td className="p-3 text-right">{item.total.toFixed(3)} DT</td>
+                </>
+               )}
             </tr>
           ))}
         </tbody>
       </table>
-
-      <div className="flex justify-end mt-8">
-        <div className="w-2/5">
-          <div className="flex justify-between text-gray-700">
-            <p>Sous-total</p>
-            <p>{invoice.subtotal.toFixed(3)} DT</p>
-          </div>
-          <div className="flex justify-between text-gray-700 mt-2">
-            <p>TVA (19%)</p>
-            <p>{invoice.vat.toFixed(3)} DT</p>
-          </div>
-          {invoice.docType === 'Facture' && typeof invoice.stampDuty === 'number' && (
-             <div className="flex justify-between text-gray-700 mt-2">
-                <p>Droit de timbre</p>
-                <p>{invoice.stampDuty.toFixed(3)} DT</p>
+        
+      {invoice.docType !== 'Bon de livraison' && (
+        <>
+            <div className="flex justify-end mt-8">
+                <div className="w-2/5">
+                <div className="flex justify-between text-gray-700">
+                    <p>Sous-total</p>
+                    <p>{invoice.subtotal.toFixed(3)} DT</p>
+                </div>
+                <div className="flex justify-between text-gray-700 mt-2">
+                    <p>TVA (19%)</p>
+                    <p>{invoice.vat.toFixed(3)} DT</p>
+                </div>
+                {invoice.docType === 'Facture' && typeof invoice.stampDuty === 'number' && (
+                    <div className="flex justify-between text-gray-700 mt-2">
+                        <p>Droit de timbre</p>
+                        <p>{invoice.stampDuty.toFixed(3)} DT</p>
+                    </div>
+                )}
+                <div className="border-t border-gray-300 my-2"></div>
+                <div className="flex justify-between font-bold text-lg">
+                    <p>Total</p>
+                    <p>{invoice.total.toFixed(3)} DT</p>
+                </div>
+                </div>
             </div>
-          )}
-          <div className="border-t border-gray-300 my-2"></div>
-          <div className="flex justify-between font-bold text-lg">
-            <p>Total</p>
-            <p>{invoice.total.toFixed(3)} DT</p>
-          </div>
-        </div>
-      </div>
 
-      <div className="mt-8">
-        <p>Arrête la présente {invoice.docType.toLowerCase()} à la somme de :</p>
-        <p className="font-semibold mt-1">{numberToWordsFr(invoice.total)}.</p>
-      </div>
+            <div className="mt-8">
+                <p>Arrête la présente {invoice.docType.toLowerCase()} à la somme de :</p>
+                <p className="font-semibold mt-1">{numberToWordsFr(invoice.total)}.</p>
+            </div>
+        </>
+      )}
 
       <div className="mt-auto pt-16 text-xs">
         <div className="border-t border-gray-300 pt-4 text-gray-600">

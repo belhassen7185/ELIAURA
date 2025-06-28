@@ -37,7 +37,9 @@ export default function CreerFacturePage() {
   }, []);
 
   useEffect(() => {
-    const prefix = docType === 'Facture' ? 'FVE' : 'DEV';
+    let prefix = 'FVE';
+    if (docType === 'Devis') prefix = 'DEV';
+    if (docType === 'Bon de livraison') prefix = 'BL';
     setDocumentNumber(`${prefix}-${String(Date.now()).slice(-6)}`);
   }, [docType]);
 
@@ -62,14 +64,14 @@ export default function CreerFacturePage() {
             const product = products.find(p => p.id === value);
             if(product) {
                 updatedItem.productName = product.name;
-                updatedItem.unitPrice = product.price;
+                updatedItem.unitPrice = docType === 'Bon de livraison' ? 0 : product.price;
             }
         }
 
         if (field === 'quantity' || field === 'productId' || field === 'unitPrice') {
             const quantity = Number(updatedItem.quantity) || 0;
             const unitPrice = Number(updatedItem.unitPrice) || 0;
-            updatedItem.total = quantity * unitPrice;
+            updatedItem.total = docType === 'Bon de livraison' ? 0 : quantity * unitPrice;
         }
 
         return updatedItem;
@@ -87,6 +89,22 @@ export default function CreerFacturePage() {
   const stampDuty = docType === 'Facture' ? 1.000 : 0;
   const total = subtotal + vat + stampDuty;
 
+  const getPageTitle = () => {
+    switch(docType) {
+      case 'Facture': return 'une nouvelle facture';
+      case 'Devis': return 'un nouveau devis';
+      case 'Bon de livraison': return 'un nouveau bon de livraison';
+    }
+  }
+
+  const getDocName = () => {
+    switch(docType) {
+        case 'Facture': return 'facture';
+        case 'Devis': return 'devis';
+        case 'Bon de livraison': return 'bon de livraison';
+    }
+  }
+
   const handleSaveInvoice = () => {
      if (!clientName || items.length === 0 || !invoiceDate) {
       toast({
@@ -102,9 +120,9 @@ export default function CreerFacturePage() {
       clientName,
       invoiceDate: invoiceDate.toISOString(),
       items,
-      subtotal,
-      vat,
-      total,
+      subtotal: docType === 'Bon de livraison' ? 0 : subtotal,
+      vat: docType === 'Bon de livraison' ? 0 : vat,
+      total: docType === 'Bon de livraison' ? 0 : total,
     };
     
     if (docType === 'Facture') {
@@ -130,7 +148,7 @@ export default function CreerFacturePage() {
             </Button>
         </Link>
         <div>
-            <h2 className="text-3xl font-bold tracking-tight">Créer un {docType === 'Facture' ? 'nouvelle facture' : 'nouveau devis'}</h2>
+            <h2 className="text-3xl font-bold tracking-tight">Créer {getPageTitle()}</h2>
             <p className="text-muted-foreground">Remplissez les détails ci-dessous.</p>
         </div>
       </div>
@@ -147,7 +165,7 @@ export default function CreerFacturePage() {
                         <RadioGroup
                             value={docType}
                             onValueChange={(value: DocType) => setDocType(value)}
-                            className="flex space-x-4 pt-1"
+                            className="flex items-center space-x-4 pt-1"
                         >
                             <div className="flex items-center space-x-2">
                                 <RadioGroupItem value="Facture" id="r-facture" />
@@ -157,6 +175,10 @@ export default function CreerFacturePage() {
                                 <RadioGroupItem value="Devis" id="r-devis" />
                                 <Label htmlFor="r-devis">Devis</Label>
                             </div>
+                            <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="Bon de livraison" id="r-bl" />
+                                <Label htmlFor="r-bl">Bon de livraison</Label>
+                            </div>
                         </RadioGroup>
                     </div>
                     <div className="grid sm:grid-cols-2 gap-4">
@@ -165,13 +187,13 @@ export default function CreerFacturePage() {
                             <Input id="client-name" value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Nom de l'entreprise ou du particulier" />
                         </div>
                          <div className="space-y-2">
-                            <Label htmlFor="invoice-number">Numéro du {docType === 'Facture' ? 'facture' : 'devis'}</Label>
+                            <Label htmlFor="invoice-number">Numéro du {getDocName()}</Label>
                             <Input id="invoice-number" value={documentNumber} readOnly />
                         </div>
                     </div>
                     <div className="grid sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <Label>Date {docType === 'Facture' ? 'de facturation' : 'du devis'}</Label>
+                            <Label>Date du {getDocName()}</Label>
                             <Popover>
                                 <PopoverTrigger asChild>
                                     <Button variant={"outline"} className={cn("w-full justify-start text-left font-normal", !invoiceDate && "text-muted-foreground")}>
@@ -190,7 +212,7 @@ export default function CreerFacturePage() {
             
             <Card>
                 <CardHeader>
-                    <CardTitle>Articles de la {docType === 'Facture' ? 'facture' : 'devis'}</CardTitle>
+                    <CardTitle>Articles du {getDocName()}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <Table>
@@ -198,8 +220,12 @@ export default function CreerFacturePage() {
                             <TableRow>
                                 <TableHead className="w-[40%]">Produit</TableHead>
                                 <TableHead>Quantité</TableHead>
-                                <TableHead>Prix Unitaire</TableHead>
-                                <TableHead className="text-right">Total</TableHead>
+                                {docType !== 'Bon de livraison' && (
+                                    <>
+                                        <TableHead>Prix Unitaire</TableHead>
+                                        <TableHead className="text-right">Total</TableHead>
+                                    </>
+                                )}
                                 <TableHead></TableHead>
                             </TableRow>
                         </TableHeader>
@@ -219,12 +245,16 @@ export default function CreerFacturePage() {
                                     <TableCell>
                                         <Input type="number" min="1" value={item.quantity} onChange={(e) => handleItemChange(item.id, 'quantity', parseInt(e.target.value) || 1)} className="w-20" />
                                     </TableCell>
-                                    <TableCell>
-                                        {item.unitPrice.toFixed(3)} DT
-                                    </TableCell>
-                                    <TableCell className="text-right">
-                                        {item.total.toFixed(3)} DT
-                                    </TableCell>
+                                    {docType !== 'Bon de livraison' && (
+                                        <>
+                                            <TableCell>
+                                                {item.unitPrice.toFixed(3)} DT
+                                            </TableCell>
+                                            <TableCell className="text-right">
+                                                {item.total.toFixed(3)} DT
+                                            </TableCell>
+                                        </>
+                                    )}
                                     <TableCell>
                                         <Button variant="ghost" size="icon" onClick={() => handleRemoveItem(item.id)}>
                                             <Trash2 className="h-4 w-4" />
@@ -247,28 +277,35 @@ export default function CreerFacturePage() {
                     <CardTitle>Résumé</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    <div className="flex justify-between">
-                        <span>Sous-total</span>
-                        <span>{subtotal.toFixed(3)} DT</span>
-                    </div>
-                    <div className="flex justify-between">
-                        <span>TVA (19%)</span>
-                        <span>{vat.toFixed(3)} DT</span>
-                    </div>
-                    {docType === 'Facture' && (
-                        <div className="flex justify-between">
-                            <span>Droit de timbre</span>
-                            <span>{stampDuty.toFixed(3)} DT</span>
-                        </div>
+                    {docType !== 'Bon de livraison' ? (
+                        <>
+                             <div className="flex justify-between">
+                                <span>Sous-total</span>
+                                <span>{subtotal.toFixed(3)} DT</span>
+                            </div>
+                            <div className="flex justify-between">
+                                <span>TVA (19%)</span>
+                                <span>{vat.toFixed(3)} DT</span>
+                            </div>
+                            {docType === 'Facture' && (
+                                <div className="flex justify-between">
+                                    <span>Droit de timbre</span>
+                                    <span>{stampDuty.toFixed(3)} DT</span>
+                                </div>
+                            )}
+                            <div className="flex justify-between font-bold text-lg border-t pt-4">
+                                <span>Total</span>
+                                <span>{total.toFixed(3)} DT</span>
+                            </div>
+                        </>
+                    ) : (
+                        <p className="text-muted-foreground">Le résumé financier n'est pas applicable pour un bon de livraison.</p>
                     )}
-                    <div className="flex justify-between font-bold text-lg border-t pt-4">
-                        <span>Total</span>
-                        <span>{total.toFixed(3)} DT</span>
-                    </div>
+                   
                 </CardContent>
                 <CardFooter className="flex-col gap-2">
                     <Button className="w-full" onClick={handleSaveInvoice} disabled={!clientName || items.length === 0 || !invoiceDate}>
-                        Enregistrer l{docType === 'Facture' ? 'a facture' : 'e devis'}
+                        Enregistrer l{docType === 'Bon de livraison' ? 'e bon de livraison' : docType === 'Facture' ? 'a facture' : 'e devis'}
                     </Button>
                     <Link href="/dashboard/facturation" className="w-full">
                         <Button variant="outline" className="w-full">Annuler</Button>

@@ -69,7 +69,13 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const addInvoice = (invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => {
-    const prefix = invoiceData.docType === 'Facture' ? 'FVE' : 'DEV';
+    let prefix = 'FVE';
+    if (invoiceData.docType === 'Devis') {
+      prefix = 'DEV';
+    } else if (invoiceData.docType === 'Bon de livraison') {
+      prefix = 'BL';
+    }
+
     const newInvoice: Invoice = {
       ...invoiceData,
       id: `${prefix.toLowerCase()}_${Date.now()}`,
