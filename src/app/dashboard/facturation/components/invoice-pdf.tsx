@@ -42,9 +42,11 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
           <tr className="bg-gray-100 text-left text-gray-600 uppercase text-xs">
             <th className="p-3 font-semibold">Description</th>
             <th className="p-3 text-center font-semibold">Qté</th>
+            <th className="p-3 text-center font-semibold">Gratuit</th>
             {invoice.docType !== 'Bon de livraison' && (
                 <>
                     <th className="p-3 text-right font-semibold">Prix Unitaire</th>
+                    <th className="p-3 text-center font-semibold">Remise (%)</th>
                     <th className="p-3 text-right font-semibold">Total</th>
                 </>
             )}
@@ -55,9 +57,11 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
             <tr key={item.id} className="border-b border-gray-100">
               <td className="p-3">{item.productName}</td>
               <td className="p-3 text-center">{item.quantity}</td>
+              <td className="p-3 text-center">{item.freeQuantity || 0}</td>
                {invoice.docType !== 'Bon de livraison' && (
                 <>
                     <td className="p-3 text-right">{item.unitPrice.toFixed(3)} DT</td>
+                    <td className="p-3 text-center">{item.discount || 0}%</td>
                     <td className="p-3 text-right">{item.total.toFixed(3)} DT</td>
                 </>
                )}
@@ -74,6 +78,12 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
                     <p>Sous-total</p>
                     <p>{invoice.subtotal.toFixed(3)} DT</p>
                 </div>
+                 {invoice.totalDiscount > 0 && (
+                    <div className="flex justify-between text-gray-700 mt-2">
+                        <p>Remise totale</p>
+                        <p>-{invoice.totalDiscount.toFixed(3)} DT</p>
+                    </div>
+                 )}
                 <div className="flex justify-between text-gray-700 mt-2">
                     <p>TVA (19%)</p>
                     <p>{invoice.vat.toFixed(3)} DT</p>

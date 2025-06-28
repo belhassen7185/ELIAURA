@@ -43,10 +43,11 @@ export const initialInvoices: Invoice[] = [
     clientName: "RapidExpress",
     invoiceDate: new Date("2023-11-15").toISOString(),
     items: [
-      { id: 'item_1_1', productId: 'prod_1', productName: 'Organic Bananas', quantity: 80, unitPrice: 1.250, total: 100.000 },
-      { id: 'item_1_2', productId: 'prod_3', productName: 'Sourdough Bread', quantity: 22, unitPrice: 4.990, total: 109.780 }
+      { id: 'item_1_1', productId: 'prod_1', productName: 'Organic Bananas', quantity: 80, unitPrice: 1.250, total: 100.000, discount: 0, freeQuantity: 0 },
+      { id: 'item_1_2', productId: 'prod_3', productName: 'Sourdough Bread', quantity: 22, unitPrice: 4.990, total: 109.780, discount: 0, freeQuantity: 0 }
     ],
     subtotal: 209.780,
+    totalDiscount: 0,
     vat: 39.858,
     stampDuty: 1.000,
     total: 250.638,
@@ -59,9 +60,10 @@ export const initialInvoices: Invoice[] = [
     clientName: "Chronopost",
     invoiceDate: new Date("2023-11-20").toISOString(),
     items: [
-      { id: 'item_2_1', productId: 'prod_4', productName: 'Free-Range Eggs (Dozen)', quantity: 30, unitPrice: 4.200, total: 126.000 }
+      { id: 'item_2_1', productId: 'prod_4', productName: 'Free-Range Eggs (Dozen)', quantity: 30, unitPrice: 4.200, total: 126.000, discount: 0, freeQuantity: 0 }
     ],
     subtotal: 126.000,
+    totalDiscount: 0,
     vat: 23.940,
     stampDuty: 1.000,
     total: 150.940,
@@ -74,10 +76,11 @@ export const initialInvoices: Invoice[] = [
     clientName: "Client Particulier A",
     invoiceDate: new Date("2023-11-22").toISOString(),
     items: [
-      { id: 'item_3_1', productId: 'prod_6', productName: 'Chicken Breast (1 lb)', quantity: 20, unitPrice: 5.750, total: 115.000 },
-      { id: 'item_3_2', productId: 'prod_8', productName: 'Ground Beef (1 lb)', quantity: 30, unitPrice: 6.500, total: 195.000 }
+      { id: 'item_3_1', productId: 'prod_6', productName: 'Chicken Breast (1 lb)', quantity: 20, unitPrice: 5.750, total: 115.000, discount: 0, freeQuantity: 0 },
+      { id: 'item_3_2', productId: 'prod_8', productName: 'Ground Beef (1 lb)', quantity: 30, unitPrice: 6.500, total: 195.000, discount: 0, freeQuantity: 0 }
     ],
     subtotal: 310.000,
+    totalDiscount: 0,
     vat: 58.900,
     stampDuty: 1.000,
     total: 369.900,
@@ -90,11 +93,12 @@ export const initialInvoices: Invoice[] = [
     clientName: "Client Particulier B",
     invoiceDate: new Date("2023-11-25").toISOString(),
     items: [
-      { id: 'item_4_1', productId: 'prod_5', productName: 'Avocado Hass', quantity: 100, unitPrice: 0.990, total: 99.000 },
-      { id: 'item_4_2', productId: 'prod_7', productName: 'Spinach (Bag)', quantity: 50, unitPrice: 2.500, total: 125.000 },
-      { id: 'item_4_3', productId: 'prod_2', productName: 'Whole Milk (1 Gallon)', quantity: 40, unitPrice: 3.500, total: 140.000 }
+      { id: 'item_4_1', productId: 'prod_5', productName: 'Avocado Hass', quantity: 100, unitPrice: 0.990, total: 99.000, discount: 0, freeQuantity: 0 },
+      { id: 'item_4_2', productId: 'prod_7', productName: 'Spinach (Bag)', quantity: 50, unitPrice: 2.500, total: 125.000, discount: 0, freeQuantity: 0 },
+      { id: 'item_4_3', productId: 'prod_2', productName: 'Whole Milk (1 Gallon)', quantity: 40, unitPrice: 3.500, total: 140.000, discount: 0, freeQuantity: 0 }
     ],
     subtotal: 364.000,
+    totalDiscount: 0,
     vat: 69.160,
     stampDuty: 1.000,
     total: 434.160,
@@ -107,10 +111,11 @@ export const initialInvoices: Invoice[] = [
     clientName: "Futur Client Inc.",
     invoiceDate: new Date("2023-11-28").toISOString(),
     items: [
-      { id: 'item_5_1', productId: 'prod_6', productName: 'Chicken Breast (1 lb)', quantity: 50, unitPrice: 5.750, total: 287.500 },
-      { id: 'item_5_2', productId: 'prod_8', productName: 'Ground Beef (1 lb)', quantity: 50, unitPrice: 6.500, total: 325.000 }
+      { id: 'item_5_1', productId: 'prod_6', productName: 'Chicken Breast (1 lb)', quantity: 50, unitPrice: 5.750, total: 287.500, discount: 0, freeQuantity: 0 },
+      { id: 'item_5_2', productId: 'prod_8', productName: 'Ground Beef (1 lb)', quantity: 50, unitPrice: 6.500, total: 325.000, discount: 0, freeQuantity: 0 }
     ],
     subtotal: 612.500,
+    totalDiscount: 0,
     vat: 116.375,
     total: 728.875,
     status: "Accepté",

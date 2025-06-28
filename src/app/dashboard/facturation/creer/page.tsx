@@ -49,7 +49,9 @@ export default function CreerFacturePage() {
       productId: '',
       productName: '',
       quantity: 1,
+      freeQuantity: 0,
       unitPrice: 0,
+      discount: 0,
       total: 0,
     };
     setItems([...items, newItem]);
@@ -68,11 +70,12 @@ export default function CreerFacturePage() {
             }
         }
 
-        if (field === 'quantity' || field === 'productId' || field === 'unitPrice') {
-            const quantity = Number(updatedItem.quantity) || 0;
-            const unitPrice = Number(updatedItem.unitPrice) || 0;
-            updatedItem.total = docType === 'Bon de livraison' ? 0 : quantity * unitPrice;
-        }
+        const quantity = Number(updatedItem.quantity) || 0;
+        const unitPrice = Number(updatedItem.unitPrice) || 0;
+        const discount = Number(updatedItem.discount) || 0;
+        
+        const discountAmount = (quantity * unitPrice * discount) / 100;
+        updatedItem.total = docType === 'Bon de livraison' ? 0 : (quantity * unitPrice) - discountAmount;
 
         return updatedItem;
       }
@@ -84,10 +87,16 @@ export default function CreerFacturePage() {
     setItems(items.filter(item => item.id !== itemId));
   };
   
-  const subtotal = items.reduce((sum, item) => sum + item.total, 0);
-  const vat = subtotal * 0.19;
+  const subtotal = items.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
+  const totalDiscount = items.reduce((sum, item) => {
+    const discountAmount = (item.quantity * item.unitPrice * item.discount) / 100;
+    return sum + discountAmount;
+  }, 0);
+
+  const subtotalAfterDiscount = subtotal - totalDiscount;
+  const vat = subtotalAfterDiscount * 0.19;
   const stampDuty = docType === 'Facture' ? 1.000 : 0;
-  const total = subtotal + vat + stampDuty;
+  const total = subtotalAfterDiscount + vat + stampDuty;
 
   const getPageTitle = () => {
     switch(docType) {
@@ -121,6 +130,7 @@ export default function CreerFacturePage() {
       invoiceDate: invoiceDate.toISOString(),
       items,
       subtotal: docType === 'Bon de livraison' ? 0 : subtotal,
+      totalDiscount: docType === 'Bon de livraison' ? 0 : totalDiscount,
       vat: docType === 'Bon de livraison' ? 0 : vat,
       total: docType === 'Bon de livraison' ? 0 : total,
     };
@@ -218,11 +228,13 @@ export default function CreerFacturePage() {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead className="w-[40%]">Produit</TableHead>
+                                <TableHead className="w-[30%]">Produit</TableHead>
                                 <TableHead>Quantité</TableHead>
+                                <TableHead>Gratuit</TableHead>
                                 {docType !== 'Bon de livraison' && (
                                     <>
                                         <TableHead>Prix Unitaire</TableHead>
+                                        <TableHead>Remise (%)</TableHead>
                                         <TableHead className="text-right">Total</TableHead>
                                     </>
                                 )}
@@ -245,10 +257,16 @@ export default function CreerFacturePage() {
                                     <TableCell>
                                         <Input type="number" min="1" value={item.quantity} onChange={(e) => handleItemChange(item.id, 'quantity', parseInt(e.target.value) || 1)} className="w-20" />
                                     </TableCell>
+                                    <TableCell>
+                                        <Input type="number" min="0" value={item.freeQuantity} onChange={(e) => handleItemChange(item.id, 'freeQuantity', parseInt(e.target.value) || 0)} className="w-20" />
+                                    </TableCell>
                                     {docType !== 'Bon de livraison' && (
                                         <>
                                             <TableCell>
                                                 {item.unitPrice.toFixed(3)} DT
+                                            </TableCell>
+                                            <TableCell>
+                                                <Input type="number" min="0" max="100" value={item.discount} onChange={(e) => handleItemChange(item.id, 'discount', parseInt(e.target.value) || 0)} className="w-20" />
                                             </TableCell>
                                             <TableCell className="text-right">
                                                 {item.total.toFixed(3)} DT
@@ -279,10 +297,16 @@ export default function CreerFacturePage() {
                 <CardContent className="space-y-4">
                     {docType !== 'Bon de livraison' ? (
                         <>
-                             <div className="flex justify-between">
+                            <div className="flex justify-between">
                                 <span>Sous-total</span>
                                 <span>{subtotal.toFixed(3)} DT</span>
                             </div>
+                             {totalDiscount > 0 && (
+                                <div className="flex justify-between text-destructive">
+                                    <span>Remise</span>
+                                    <span>-{totalDiscount.toFixed(3)} DT</span>
+                                </div>
+                            )}
                             <div className="flex justify-between">
                                 <span>TVA (19%)</span>
                                 <span>{vat.toFixed(3)} DT</span>

@@ -56,7 +56,9 @@ export interface InvoiceItem {
   productId: string;
   productName: string;
   quantity: number;
+  freeQuantity: number;
   unitPrice: number;
+  discount: number;
   total: number;
 }
 
@@ -68,6 +70,7 @@ export interface Invoice {
   invoiceDate: string; // ISO string
   items: InvoiceItem[];
   subtotal: number;
+  totalDiscount: number;
   vat: number;
   stampDuty?: number;
   total: number;
