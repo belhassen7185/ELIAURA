@@ -33,23 +33,37 @@ import { useToast } from '@/hooks/use-toast';
 const EditableCell = ({
   getValue,
   row,
-  column: { id },
+  column,
   table,
 }: {
   getValue: any;
   row: any;
-  column: { id: string };
+  column: any;
   table: any;
 }) => {
   const initialValue = getValue();
+  const { toast } = useToast();
   const [value, setValue] = React.useState(initialValue);
 
-  const onBlur = () => {
+  const onBlur = async () => {
     if (value !== initialValue) {
-      table.options.meta?.updateProductField(row.original.id, id, value);
+       try {
+        await table.options.meta?.updateProductField(row.original.id, column.id, value);
+        toast({
+          title: "Modification enregistrée",
+          description: `Le produit "${row.original.name}" a été mis à jour.`,
+        });
+      } catch (e) {
+        toast({
+          variant: 'destructive',
+          title: 'Erreur',
+          description: "La modification n'a pas pu être sauvegardée.",
+        });
+        setValue(initialValue);
+      }
     }
   };
-  
+
   React.useEffect(() => {
     setValue(initialValue);
   }, [initialValue]);
@@ -59,11 +73,12 @@ const EditableCell = ({
       value={value as string}
       onChange={(e) => setValue(e.target.value)}
       onBlur={onBlur}
-      className="w-full border-none shadow-none focus-visible:ring-1 focus-visible:ring-ring"
-      type={id === 'price' || id === 'stock' ? 'number' : 'text'}
+      className="h-auto p-1"
+      type={column.id === 'price' || column.id === 'stock' ? 'number' : 'text'}
     />
   );
 };
+
 
 const ActionsCell = ({ row }: { row: { original: Product } }) => {
     const product = row.original;
