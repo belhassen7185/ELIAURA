@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { forwardRef } from 'react';
@@ -66,7 +65,7 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
         <div className="flex justify-end mt-8">
             <div className="w-2/5">
             <div className="flex justify-between text-gray-700">
-                <p>Sous-total</p>
+                <p>Sous-total HT</p>
                 <p>{invoice.subtotal.toFixed(3)} DT</p>
             </div>
              {invoice.totalDiscount > 0 && (
@@ -76,7 +75,7 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
                 </div>
              )}
             <div className="flex justify-between text-gray-700 mt-2">
-                <p>TVA (19%)</p>
+                <p>TOTAL TVA (19%)</p>
                 <p>{invoice.vat.toFixed(3)} DT</p>
             </div>
             {invoice.docType === 'Facture' && typeof invoice.stampDuty === 'number' && (
@@ -87,7 +86,7 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
             )}
             <div className="border-t border-gray-300 my-2"></div>
             <div className="flex justify-between font-bold text-lg">
-                <p>Total</p>
+                <p>Total TTC</p>
                 <p>{invoice.total.toFixed(3)} DT</p>
             </div>
             </div>

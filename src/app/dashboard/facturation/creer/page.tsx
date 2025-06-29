@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -289,7 +288,7 @@ export default function CreerFacturePage() {
                 <CardContent className="space-y-4">
                     <>
                         <div className="flex justify-between">
-                            <span>Sous-total</span>
+                            <span>Sous-total HT</span>
                             <span>{subtotal.toFixed(3)} DT</span>
                         </div>
                          {totalDiscount > 0 && (
@@ -299,7 +298,7 @@ export default function CreerFacturePage() {
                             </div>
                         )}
                         <div className="flex justify-between">
-                            <span>TVA (19%)</span>
+                            <span>TOTAL TVA (19%)</span>
                             <span>{vat.toFixed(3)} DT</span>
                         </div>
                         {docType === 'Facture' && (
@@ -309,7 +308,7 @@ export default function CreerFacturePage() {
                             </div>
                         )}
                         <div className="flex justify-between font-bold text-lg border-t pt-4">
-                            <span>Total</span>
+                            <span>Total TTC</span>
                             <span>{total.toFixed(3)} DT</span>
                         </div>
                     </>
