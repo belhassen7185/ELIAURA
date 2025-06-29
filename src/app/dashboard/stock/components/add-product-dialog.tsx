@@ -31,10 +31,11 @@ import { cn } from '@/lib/utils';
 import { CalendarIcon, PlusCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import Image from 'next/image';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Le nom doit contenir au moins 2 caractères.' }),
-  image: z.string().url({ message: "Veuillez entrer une URL valide." }).optional().or(z.literal('')),
+  image: z.string().optional(),
   type: z.string().min(2, { message: 'Le type doit contenir au moins 2 caractères.' }),
   stock: z.coerce.number().int().min(0, { message: 'La quantité ne peut pas être négative.' }),
   price: z.coerce.number().min(0, { message: 'Le prix ne peut pas être négatif.' }),
@@ -49,6 +50,7 @@ export function AddProductDialog() {
   const [open, setOpen] = useState(false);
   const { addProduct } = useStock();
   const { toast } = useToast();
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   const form = useForm<ProductFormData>({
     resolver: zodResolver(formSchema),
@@ -62,18 +64,25 @@ export function AddProductDialog() {
     },
   });
 
+  const handleOpenChange = (isOpen: boolean) => {
+    setOpen(isOpen);
+    if (!isOpen) {
+      form.reset();
+      setImagePreview(null);
+    }
+  };
+
   function onSubmit(values: ProductFormData) {
     addProduct(values);
     toast({
       title: 'Produit ajouté',
       description: `Le produit "${values.name}" a été ajouté avec succès.`,
     });
-    setOpen(false);
-    form.reset();
+    handleOpenChange(false);
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button>
           <PlusCircle className="mr-2 h-4 w-4" />
@@ -107,15 +116,44 @@ export function AddProductDialog() {
               name="image"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>URL de l'image</FormLabel>
+                  <FormLabel>Image du produit</FormLabel>
                   <FormControl>
-                    <Input placeholder="https://placehold.co/100x100.png" {...field} />
+                    <Input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          const reader = new FileReader();
+                          reader.onloadend = () => {
+                            const result = reader.result as string;
+                            field.onChange(result);
+                            setImagePreview(result);
+                          };
+                          reader.readAsDataURL(file);
+                        } else {
+                          field.onChange('');
+                          setImagePreview(null);
+                        }
+                      }}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-             <FormField
+            {imagePreview && (
+              <div className="flex justify-center">
+                <Image
+                  src={imagePreview}
+                  alt="Aperçu du produit"
+                  width={100}
+                  height={100}
+                  className="rounded-md object-cover"
+                />
+              </div>
+            )}
+            <FormField
               control={form.control}
               name="type"
               render={({ field }) => (
@@ -156,7 +194,7 @@ export function AddProductDialog() {
                 )}
               />
             </div>
-             <FormField
+            <FormField
               control={form.control}
               name="dateAdded"
               render={({ field }) => (
@@ -198,7 +236,7 @@ export function AddProductDialog() {
               )}
             />
             <DialogFooter>
-               <Button variant="outline" type="button" onClick={() => setOpen(false)}>Annuler</Button>
+              <Button variant="outline" type="button" onClick={() => handleOpenChange(false)}>Annuler</Button>
               <Button type="submit">Enregistrer le produit</Button>
             </DialogFooter>
           </form>
