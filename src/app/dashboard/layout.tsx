@@ -25,7 +25,6 @@ import {
   ShoppingCart,
   Settings,
   Banknote,
-  Landmark,
   FileText,
 } from "lucide-react";
 
@@ -34,7 +33,6 @@ const navItems = [
   { href: "/dashboard/stock", icon: Package, label: "Stock", roles: ["admin", "depot"] },
   { href: "/dashboard/pos", icon: ShoppingCart, label: "Espace de vente", roles: ["admin", "pos"] },
   { href: "/dashboard/delivery", icon: Truck, label: "Livraison", roles: ["admin", "delivery"] },
-  { href: "/dashboard/points-de-vente", icon: Landmark, label: "Points de Vente", roles: ["admin"] },
   { href: "/dashboard/facturation", icon: FileText, label: "Facturation & Documents", roles: ["admin"] },
   { href: "/dashboard/caisse", icon: Banknote, label: "Caisse", roles: ["admin", "pos"] },
   { href: "/dashboard/settings", icon: Settings, label: "Paramètres", roles: ["admin"] },
