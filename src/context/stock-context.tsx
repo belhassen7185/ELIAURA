@@ -40,6 +40,7 @@ interface StockContextType {
   completeTransfer: (transferId: string, quantity: number) => Promise<boolean>;
   returnTransfer: (transferId: string, quantity: number, reason: 'Retourné' | 'Endommagé') => Promise<void>;
   correctDepotStock: (productId: string, newQuantity: number) => Promise<void>;
+  resetAllData: () => Promise<boolean>;
 }
 
 export const StockContext = createContext<StockContextType | undefined>(
@@ -54,13 +55,17 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const seedDatabase = useCallback(async () => {
+  const seedDatabase = useCallback(async (force = false) => {
     try {
       const productsQuery = query(collection(db, "products"), limit(1));
       const productsSnapshot = await getDocs(productsQuery);
       
-      if (productsSnapshot.empty) {
-        console.log("Database is empty. Seeding with initial data...");
+      if (productsSnapshot.empty || force) {
+        if (force) {
+          console.log("Forcing database seed...");
+        } else {
+          console.log("Database is empty. Seeding with initial data...");
+        }
         const batch = writeBatch(db);
 
         initialProducts.forEach(product => {
@@ -388,6 +393,34 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
+  const resetAllData = async (): Promise<boolean> => {
+    console.log("Resetting all database data...");
+    setLoading(true);
+    try {
+        const collectionsToDelete = ['products', 'sales', 'transfers', 'invoices', 'transactions'];
+        
+        for (const collectionName of collectionsToDelete) {
+            const collectionRef = collection(db, collectionName);
+            const snapshot = await getDocs(collectionRef);
+            if (!snapshot.empty) {
+                const batch = writeBatch(db);
+                snapshot.docs.forEach(doc => {
+                    batch.delete(doc.ref);
+                });
+                await batch.commit();
+                console.log(`Collection "${collectionName}" cleared.`);
+            }
+        }
+        await seedDatabase(true);
+        return true;
+    } catch (error) {
+        console.error("Error resetting data:", error);
+        return false;
+    } finally {
+        setLoading(false);
+    }
+  };
+
   return (
     <StockContext.Provider value={{ 
       products, 
@@ -409,7 +442,8 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       createTransfer,
       completeTransfer,
       returnTransfer,
-      correctDepotStock
+      correctDepotStock,
+      resetAllData
     }}>
       {children}
     </StockContext.Provider>

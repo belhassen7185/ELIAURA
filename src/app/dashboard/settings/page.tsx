@@ -4,12 +4,44 @@
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/hooks/use-auth";
+import { useStock } from "@/hooks/use-stock";
+import { useToast } from "@/hooks/use-toast";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+
 
 export default function SettingsPage() {
   const { user } = useAuth();
+  const { resetAllData } = useStock();
+  const { toast } = useToast();
+
+  const handleReset = async () => {
+    const success = await resetAllData();
+    if (success) {
+        toast({
+            title: "Données réinitialisées",
+            description: "Toutes les données de l'application ont été remises à leur état initial.",
+        });
+    } else {
+        toast({
+            variant: "destructive",
+            title: "Erreur de réinitialisation",
+            description: "Une erreur s'est produite. Consultez la console pour plus de détails.",
+        });
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -61,6 +93,38 @@ export default function SettingsPage() {
               <Switch id="dark-mode" disabled />
             </div>
           </CardContent>
+        </Card>
+        <Card>
+            <CardHeader>
+                <CardTitle>Réinitialisation des données</CardTitle>
+                <CardDescription>
+                    Cette action est irréversible. Elle supprimera toutes les données actuelles (produits, ventes, factures, etc.) et les remplacera par les données initiales de démonstration.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="destructive">Réinitialiser toutes les données</Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Êtes-vous absolument certain(e) ?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                Cette action est irréversible. Toutes les données que vous avez entrées seront définitivement supprimées.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Annuler</AlertDialogCancel>
+                            <AlertDialogAction
+                                className={buttonVariants({ variant: "destructive" })}
+                                onClick={handleReset}
+                            >
+                                Oui, réinitialiser
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            </CardContent>
         </Card>
       </div>
     </div>
