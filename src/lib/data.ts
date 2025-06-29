@@ -22,13 +22,7 @@ export const initialProducts: Product[] = [
   { id: "prod_8", name: "Ground Beef (1 lb)", type: "Viande", stock: 45, price: 6.500, image: "https://placehold.co/100x100.png", dateAdded: new Date("2023-10-11T00:00:00Z").toISOString(), "data-ai-hint": "ground beef", depotStock: 45, posStock: 0, deliveryStock: 0, defectiveStock: 0 },
 ];
 
-export const initialSales: Sale[] = [
-  { id: "sale_1", productName: "Organic Bananas", quantity: 5, totalPrice: 6.250, date: "2023-10-26T10:00:00Z", soldBy: "Employé d'espace de vente" },
-  { id: "sale_2", productName: "Sourdough Bread", quantity: 2, totalPrice: 9.980, date: "2023-10-26T10:05:00Z", soldBy: "Employé d'espace de vente" },
-  { id: "sale_3", productName: "Whole Milk (1 Gallon)", quantity: 1, totalPrice: 3.500, date: "2023-10-26T10:15:00Z", soldBy: "Employé d'espace de vente" },
-  { id: "sale_4", productName: "Free-Range Eggs (Dozen)", quantity: 3, totalPrice: 12.600, date: "2023-10-25T14:30:00Z", soldBy: "Employé d'espace de vente" },
-  { id: "sale_5", productName: "Avocado Hass", quantity: 10, totalPrice: 9.900, date: "2023-10-25T15:00:00Z", soldBy: "Employé d'espace de vente" },
-];
+export const initialSales: Sale[] = [];
 
 export const initialTransfers: Transfer[] = [
   { id: 'transfer_1', productId: 'prod_1', productName: 'Organic Bananas', quantity: 30, destinationType: 'Société de Livraison', destinationName: 'RapidExpress', date: new Date(Date.now() - 2*86400000).toISOString(), status: 'En attente' },
@@ -54,7 +48,7 @@ export const initialInvoices: Invoice[] = [
     vat: 39.858,
     stampDuty: 1.000,
     total: 250.638,
-    status: "Payée",
+    status: "En attente",
   },
   {
     id: "fve_2",
@@ -105,7 +99,7 @@ export const initialInvoices: Invoice[] = [
     vat: 69.160,
     stampDuty: 1.000,
     total: 434.160,
-    status: "Payée",
+    status: "En attente",
   },
   {
     id: "dev_1",
