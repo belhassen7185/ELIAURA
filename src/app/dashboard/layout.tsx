@@ -26,6 +26,7 @@ import {
   Settings,
   Banknote,
   FileText,
+  ClipboardList,
 } from "lucide-react";
 
 const navItems = [
@@ -35,6 +36,7 @@ const navItems = [
   { href: "/dashboard/delivery", icon: Truck, label: "Livraison", roles: ["admin", "delivery"] },
   { href: "/dashboard/facturation", icon: FileText, label: "Facturation & Documents", roles: ["admin"] },
   { href: "/dashboard/caisse", icon: Banknote, label: "Caisse", roles: ["admin", "pos"] },
+  { href: "/dashboard/inventaires", icon: ClipboardList, label: "Inventaires", roles: ["admin"] },
   { href: "/dashboard/settings", icon: Settings, label: "Paramètres", roles: ["admin"] },
 ];
 

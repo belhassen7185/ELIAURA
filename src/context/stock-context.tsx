@@ -23,6 +23,7 @@ interface StockContextType {
   createTransfer: (data: { productId: string, quantity: number, destinationType: DestinationType, destinationName: string }) => boolean;
   completeTransfer: (transferId: string, quantity: number) => boolean;
   returnTransfer: (transferId: string, quantity: number, reason: 'Retourné' | 'Endommagé') => void;
+  correctDepotStock: (productId: string, newQuantity: number) => void;
 }
 
 export const StockContext = createContext<StockContextType | undefined>(
@@ -317,6 +318,20 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       return newTransfers.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
     });
   };
+  
+  const correctDepotStock = (productId: string, newQuantity: number) => {
+    setProducts(prev => prev.map(p => {
+      if (p.id === productId) {
+        const diff = newQuantity - p.depotStock;
+        return {
+          ...p,
+          depotStock: newQuantity,
+          stock: p.stock + diff
+        };
+      }
+      return p;
+    }));
+  };
 
   return (
     <StockContext.Provider value={{ 
@@ -336,7 +351,8 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       getProductStockDetails,
       createTransfer,
       completeTransfer,
-      returnTransfer
+      returnTransfer,
+      correctDepotStock
     }}>
       {children}
     </StockContext.Provider>
