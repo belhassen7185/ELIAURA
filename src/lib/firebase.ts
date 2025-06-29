@@ -1,22 +1,20 @@
-
-import { initializeApp, getApps, getApp } from "firebase/app";
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
-// --- IMPORTANT ---
-// Remplacez cet objet par la configuration de votre propre projet Firebase
-// que vous trouverez dans les paramètres de votre projet sur la console Firebase.
+// Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "VOTRE_CLE_API",
-  authDomain: "VOTRE_AUTH_DOMAIN",
-  projectId: "VOTRE_PROJECT_ID",
-  storageBucket: "VOTRE_STORAGE_BUCKET",
-  messagingSenderId: "VOTRE_MESSAGING_SENDER_ID",
-  appId: "VOTRE_APP_ID"
+  apiKey: "AIzaSyCSM7wkXCmZSkj-ka7A9oTSABC_LNcpUHI",
+  authDomain: "eliaura-app.firebaseapp.com",
+  projectId: "eliaura-app",
+  storageBucket: "eliaura-app.firebasestorage.app",
+  messagingSenderId: "1003864503415",
+  appId: "1:1003864503415:web:8a961123786e9607480272"
 };
 
-// Initialisation de Firebase
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
