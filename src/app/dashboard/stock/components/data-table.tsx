@@ -22,18 +22,15 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
-import { Product } from '@/types';
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
-  updateProductField: (productId: string, field: string, value: any) => Promise<void>;
 }
 
-export function DataTable<TData extends Product, TValue>({
+export function DataTable<TData, TValue>({
   columns,
   data,
-  updateProductField
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
@@ -51,20 +48,6 @@ export function DataTable<TData extends Product, TValue>({
     state: {
       sorting,
       columnFilters,
-    },
-    meta: {
-      updateProductField: async (productId: string, columnId: string, value: any) => {
-        let finalValue = value;
-        if (columnId === 'price' || columnId === 'stock') {
-            const parsed = parseFloat(value);
-            if (!isNaN(parsed)) {
-                finalValue = parsed;
-            } else {
-                return; 
-            }
-        }
-        await updateProductField(productId, columnId, finalValue);
-      },
     },
   });
 

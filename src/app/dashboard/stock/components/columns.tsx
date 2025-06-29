@@ -3,10 +3,9 @@
 
 import { ColumnDef } from '@tanstack/react-table';
 import { Product } from '@/types';
-import { ArrowUpDown, MoreHorizontal, Trash2 } from 'lucide-react';
+import { ArrowUpDown, MoreHorizontal, Trash2, Pencil } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import React from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import {
   DropdownMenu,
@@ -29,61 +28,13 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useStock } from '@/hooks/use-stock';
 import { useToast } from '@/hooks/use-toast';
-
-const EditableCell = ({
-  getValue,
-  row,
-  column,
-  table,
-}: {
-  getValue: any;
-  row: any;
-  column: any;
-  table: any;
-}) => {
-  const initialValue = getValue();
-  const { toast } = useToast();
-  const [value, setValue] = React.useState(initialValue);
-
-  const onBlur = async () => {
-    if (value !== initialValue) {
-       try {
-        await table.options.meta?.updateProductField(row.original.id, column.id, value);
-        toast({
-          title: "Modification enregistrée",
-          description: `Le produit "${row.original.name}" a été mis à jour.`,
-        });
-      } catch (e) {
-        toast({
-          variant: 'destructive',
-          title: 'Erreur',
-          description: "La modification n'a pas pu être sauvegardée.",
-        });
-        setValue(initialValue);
-      }
-    }
-  };
-
-  React.useEffect(() => {
-    setValue(initialValue);
-  }, [initialValue]);
-
-  return (
-    <Input
-      value={value as string}
-      onChange={(e) => setValue(e.target.value)}
-      onBlur={onBlur}
-      className="h-auto p-1"
-      type={column.id === 'price' || column.id === 'stock' ? 'number' : 'text'}
-    />
-  );
-};
-
+import { EditProductDialog } from './edit-product-dialog';
 
 const ActionsCell = ({ row }: { row: { original: Product } }) => {
     const product = row.original;
     const { deleteProduct } = useStock();
     const { toast } = useToast();
+    const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
     const handleDelete = async () => {
       await deleteProduct(product.id);
@@ -94,6 +45,12 @@ const ActionsCell = ({ row }: { row: { original: Product } }) => {
     };
 
     return (
+      <>
+        <EditProductDialog
+          product={product}
+          open={isEditDialogOpen}
+          onOpenChange={setIsEditDialogOpen}
+        />
         <AlertDialog>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -104,18 +61,22 @@ const ActionsCell = ({ row }: { row: { original: Product } }) => {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>Actions</DropdownMenuLabel>
-              <DropdownMenuItem
-                onClick={() => navigator.clipboard.writeText(product.id)}
-              >
-                Copier l'ID du produit
+              <DropdownMenuItem onClick={() => setIsEditDialogOpen(true)}>
+                <Pencil className="mr-2 h-4 w-4" />
+                Modifier
               </DropdownMenuItem>
-              <DropdownMenuSeparator />
               <AlertDialogTrigger asChild>
                 <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10">
                   <Trash2 className="mr-2 h-4 w-4" />
                   Supprimer
                 </DropdownMenuItem>
               </AlertDialogTrigger>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() => navigator.clipboard.writeText(product.id)}
+              >
+                Copier l'ID du produit
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           <AlertDialogContent>
@@ -136,6 +97,7 @@ const ActionsCell = ({ row }: { row: { original: Product } }) => {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+      </>
     );
 }
 
@@ -162,12 +124,10 @@ export const columns: ColumnDef<Product>[] = [
   {
     accessorKey: 'name',
     header: 'Nom du produit',
-    cell: EditableCell,
   },
    {
     accessorKey: 'type',
     header: 'Type',
-    cell: EditableCell,
   },
   {
     accessorKey: 'stock',
@@ -182,10 +142,9 @@ export const columns: ColumnDef<Product>[] = [
         </Button>
       </div>
     ),
-    cell: EditableCell,
-    meta: {
-      type: 'number',
-    },
+    cell: ({ row }) => {
+      return <div className="text-right">{row.getValue('stock')}</div>
+    }
   },
   {
     accessorKey: 'price',

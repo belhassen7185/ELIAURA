@@ -32,6 +32,7 @@ interface StockContextType {
   updateStock: (productId: string, newStock: number) => Promise<void>;
   recordSale: (productId: string, quantity: number, soldBy: string) => Promise<boolean>;
   addProduct: (product: { name: string; type: string; stock: number; price: number; dateAdded: Date; image?: string; }) => Promise<void>;
+  updateProduct: (productId: string, productData: { name: string; type: string; stock: number; price: number; dateAdded: Date; image?: string; }) => Promise<void>;
   deleteProduct: (productId: string) => Promise<void>;
   updateProductField: (productId: string, field: string, value: any) => Promise<void>;
   getProductStockDetails: (productId: string) => ProductStockDetails;
@@ -248,6 +249,27 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
+  const updateProduct = async (productId: string, productData: { name: string; type: string; stock: number; price: number; dateAdded: Date; image?: string; }) => {
+    const productRef = doc(db, "products", productId);
+    const { name, type, stock, price, dateAdded, image } = productData;
+
+    const currentProduct = products.find(p => p.id === productId);
+    if (!currentProduct) return;
+    
+    const stockDiff = Number(stock) - currentProduct.stock;
+    const depotStock = currentProduct.depotStock + stockDiff;
+
+    await updateDoc(productRef, {
+      name,
+      type,
+      stock: Number(stock),
+      price: Number(price),
+      dateAdded: Timestamp.fromDate(dateAdded),
+      image: image || currentProduct.image,
+      depotStock,
+    });
+  };
+
   const deleteProduct = async (productId: string) => {
     await deleteDoc(doc(db, "products", productId));
   };
@@ -380,6 +402,7 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       updateStock, 
       recordSale,
       addProduct, 
+      updateProduct,
       deleteProduct, 
       updateProductField,
       getProductStockDetails,

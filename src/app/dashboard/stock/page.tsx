@@ -11,7 +11,7 @@ import { AddProductDialog } from './components/add-product-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function StockPage() {
-  const { products, loading, updateProductField } = useStock();
+  const { products, loading } = useStock();
   const { toast } = useToast();
 
   const handleExport = () => {
@@ -60,7 +60,7 @@ export default function StockPage() {
           </Button>
         </div>
       </div>
-      <DataTable data={products} columns={columns} updateProductField={updateProductField} />
+      <DataTable data={products} columns={columns} />
     </div>
   );
 }
