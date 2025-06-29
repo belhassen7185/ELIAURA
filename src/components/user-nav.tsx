@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -20,8 +21,9 @@ export function UserNav() {
   const router = useRouter();
 
   const handleLogout = () => {
-    logout();
-    router.push('/login');
+    logout().then(() => {
+        router.push('/login');
+    });
   };
 
   if (!user) {
@@ -45,7 +47,7 @@ export function UserNav() {
           <div className="flex flex-col space-y-1">
             <p className="text-sm font-medium leading-none">{user.name}</p>
             <p className="text-xs leading-none text-muted-foreground">
-              {user.role}
+              {user.email}
             </p>
           </div>
         </DropdownMenuLabel>

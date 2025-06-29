@@ -8,9 +8,10 @@ import { FileDown } from 'lucide-react';
 import { exportToCsv } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { AddProductDialog } from './components/add-product-dialog';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function StockPage() {
-  const { products, setProducts } = useStock();
+  const { products, loading, updateProductField } = useStock();
   const { toast } = useToast();
 
   const handleExport = () => {
@@ -20,6 +21,27 @@ export default function StockPage() {
       description: 'Vos données de stock ont été exportées en fichier CSV.',
     });
   };
+
+  if (loading) {
+    return (
+        <div className="h-full flex-1 flex-col space-y-8 p-8 md:flex">
+             <div className="flex items-center justify-between space-y-2">
+                <div>
+                    <Skeleton className="h-8 w-64" />
+                    <Skeleton className="h-4 w-80 mt-2" />
+                </div>
+                <div className="flex items-center space-x-2">
+                    <Skeleton className="h-10 w-40" />
+                    <Skeleton className="h-10 w-48" />
+                </div>
+            </div>
+            <div className="space-y-4">
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-64 w-full" />
+            </div>
+        </div>
+    );
+  }
 
   return (
     <div className="h-full flex-1 flex-col space-y-8 md:flex">
@@ -38,7 +60,7 @@ export default function StockPage() {
           </Button>
         </div>
       </div>
-      <DataTable data={products} columns={columns(setProducts)} />
+      <DataTable data={products} columns={columns} updateProductField={updateProductField} />
     </div>
   );
 }

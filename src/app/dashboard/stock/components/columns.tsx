@@ -32,12 +32,12 @@ import { useToast } from '@/hooks/use-toast';
 
 const EditableCell = ({
   getValue,
-  row: { index },
+  row,
   column: { id },
   table,
 }: {
   getValue: any;
-  row: { index: number };
+  row: any;
   column: { id: string };
   table: any;
 }) => {
@@ -45,7 +45,9 @@ const EditableCell = ({
   const [value, setValue] = React.useState(initialValue);
 
   const onBlur = () => {
-    table.options.meta?.updateData(index, id, value);
+    if (value !== initialValue) {
+      table.options.meta?.updateProductField(row.original.id, id, value);
+    }
   };
   
   React.useEffect(() => {
@@ -68,8 +70,8 @@ const ActionsCell = ({ row }: { row: { original: Product } }) => {
     const { deleteProduct } = useStock();
     const { toast } = useToast();
 
-    const handleDelete = () => {
-      deleteProduct(product.id);
+    const handleDelete = async () => {
+      await deleteProduct(product.id);
       toast({
         title: "Produit supprimé",
         description: `Le produit "${product.name}" a été supprimé avec succès.`,
@@ -122,7 +124,7 @@ const ActionsCell = ({ row }: { row: { original: Product } }) => {
     );
 }
 
-export const columns = (setProducts: React.Dispatch<React.SetStateAction<Product[]>>): ColumnDef<Product>[] => [
+export const columns: ColumnDef<Product>[] = [
   {
     accessorKey: 'image',
     header: 'Image',
@@ -140,6 +142,7 @@ export const columns = (setProducts: React.Dispatch<React.SetStateAction<Product
         </div>
       );
     },
+    enableSorting: false,
   },
   {
     accessorKey: 'name',

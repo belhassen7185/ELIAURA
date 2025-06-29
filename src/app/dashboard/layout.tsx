@@ -45,22 +45,26 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!user) {
+    if (!loading && !user) {
       router.push("/login");
     }
-  }, [user, router]);
+  }, [user, loading, router]);
 
-  if (!user) {
+  if (loading) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
-        Chargement...
+        Vérification de la session...
       </div>
     );
+  }
+
+  if (!user) {
+    return null;
   }
 
   const availableNavItems = navItems.filter(item => item.roles.includes(user.role));

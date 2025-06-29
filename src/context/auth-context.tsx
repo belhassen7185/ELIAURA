@@ -1,51 +1,87 @@
+
 "use client";
 
 import { createContext, useState, ReactNode, useEffect } from "react";
+import { User as FirebaseUser, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 import { User } from "@/types";
-import { users } from "@/lib/data";
 
 interface AuthContextType {
   user: User | null;
-  login: (username: string, password: string) => boolean;
-  logout: () => void;
+  loading: boolean;
+  login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  logout: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const mapFirebaseUserToAppUser = (firebaseUser: FirebaseUser): User => {
+    return {
+        name: "Administrateur",
+        email: firebaseUser.email || "no-email@example.com",
+        role: "admin",
+        avatar: firebaseUser.photoURL || `https://placehold.co/100x100.png?text=${(firebaseUser.email || 'A').charAt(0).toUpperCase()}`
+    };
+};
+
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    try {
-      const storedUser = localStorage.getItem("stocksync_user");
-      if (storedUser) {
-        setUser(JSON.parse(storedUser));
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      if (firebaseUser) {
+        setUser(mapFirebaseUserToAppUser(firebaseUser));
+      } else {
+        setUser(null);
       }
-    } catch (error) {
-      console.error("Failed to parse user from localStorage", error);
-      localStorage.removeItem("stocksync_user");
-    }
+      setLoading(false);
+    }, (error) => {
+        console.error("Auth Error:", error);
+        setLoading(false);
+    });
+
+    return () => unsubscribe();
   }, []);
 
-  const login = (username: string, password: string): boolean => {
-    if (username === 'admin' && password === 'admin123') {
-      const userToLogin = users["admin"];
-      if (userToLogin) {
-        localStorage.setItem("stocksync_user", JSON.stringify(userToLogin));
-        setUser(userToLogin);
-        return true;
-      }
+  const login = async (email: string, password: string) => {
+    setLoading(true);
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      return { success: true };
+    } catch (error: any) {
+       setLoading(false);
+       let errorMessage = "Une erreur inconnue est survenue.";
+       switch (error.code) {
+         case 'auth/invalid-credential':
+         case 'auth/user-not-found':
+         case 'auth/wrong-password':
+           errorMessage = "L'email ou le mot de passe est incorrect.";
+           break;
+         case 'auth/network-request-failed':
+             errorMessage = "Erreur de réseau. Veuillez vérifier votre connexion.";
+             break;
+         case 'auth/invalid-api-key':
+         case 'auth/missing-api-key':
+         case 'auth/invalid-app-id':
+             errorMessage = "Erreur de configuration Firebase. Avez-vous bien rempli vos clés dans src/lib/firebase.ts ?";
+             break;
+         default:
+             console.error("Firebase Auth Error:", error);
+             errorMessage = "Une erreur technique est survenue. Consultez la console pour plus de détails."
+             break;
+       }
+       return { success: false, error: errorMessage };
     }
-    return false;
   };
 
-  const logout = () => {
-    localStorage.removeItem("stocksync_user");
+  const logout = async () => {
+    await signOut(auth);
     setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

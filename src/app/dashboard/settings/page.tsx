@@ -1,11 +1,16 @@
 
+'use client';
+
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function SettingsPage() {
+  const { user } = useAuth();
+
   return (
     <div className="space-y-6">
       <div>
@@ -26,11 +31,11 @@ export default function SettingsPage() {
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="name">Nom</Label>
-                <Input id="name" defaultValue="Administrateur" />
+                <Input id="name" defaultValue={user?.name || 'Administrateur'} />
               </div>
                <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" defaultValue="admin@stocksync.com" readOnly />
+                <Input id="email" type="email" value={user?.email || ''} readOnly />
               </div>
             </div>
             <Button>Enregistrer les modifications</Button>

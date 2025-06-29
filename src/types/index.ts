@@ -3,6 +3,7 @@ export type UserRole = "admin" | "depot" | "delivery" | "pos";
 
 export interface User {
   name: string;
+  email: string;
   role: UserRole;
   avatar: string;
 }

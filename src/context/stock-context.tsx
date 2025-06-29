@@ -1,8 +1,22 @@
 
 "use client";
 
-import { createContext, useState, ReactNode } from "react";
-import { Product, Sale, ProductStockDetails, Transfer, DestinationType, Invoice, Transaction, InvoiceStatus, DocType } from "@/types";
+import { createContext, useState, ReactNode, useEffect, useCallback } from "react";
+import { db } from "@/lib/firebase";
+import {
+  collection,
+  onSnapshot,
+  doc,
+  updateDoc,
+  addDoc,
+  deleteDoc,
+  writeBatch,
+  query,
+  limit,
+  getDocs,
+  Timestamp,
+} from "firebase/firestore";
+import { Product, Sale, ProductStockDetails, Transfer, DestinationType, Invoice, Transaction, InvoiceStatus } from "@/types";
 import { initialProducts, initialSales, initialTransfers, initialInvoices } from "@/lib/data";
 
 interface StockContextType {
@@ -11,19 +25,20 @@ interface StockContextType {
   transfers: Transfer[];
   invoices: Invoice[];
   transactions: Transaction[];
-  addInvoice: (invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => void;
-  updateInvoiceStatus: (invoiceId: string, status: InvoiceStatus) => void;
-  addTransaction: (description: string, amount: number, type: 'deposit' | 'expense') => void;
-  updateStock: (productId: string, newStock: number) => void;
-  recordSale: (productId: string, quantity: number, soldBy: string) => boolean;
-  setProducts: React.Dispatch<React.SetStateAction<Product[]>>;
-  addProduct: (product: { name: string; type: string; stock: number; price: number; dateAdded: Date; image?: string; }) => void;
-  deleteProduct: (productId: string) => void;
+  loading: boolean;
+  addInvoice: (invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => Promise<void>;
+  updateInvoiceStatus: (invoiceId: string, status: InvoiceStatus) => Promise<void>;
+  addTransaction: (description: string, amount: number, type: 'deposit' | 'expense') => Promise<void>;
+  updateStock: (productId: string, newStock: number) => Promise<void>;
+  recordSale: (productId: string, quantity: number, soldBy: string) => Promise<boolean>;
+  addProduct: (product: { name: string; type: string; stock: number; price: number; dateAdded: Date; image?: string; }) => Promise<void>;
+  deleteProduct: (productId: string) => Promise<void>;
+  updateProductField: (productId: string, field: string, value: any) => Promise<void>;
   getProductStockDetails: (productId: string) => ProductStockDetails;
-  createTransfer: (data: { productId: string, quantity: number, destinationType: DestinationType, destinationName: string }) => boolean;
-  completeTransfer: (transferId: string, quantity: number) => boolean;
-  returnTransfer: (transferId: string, quantity: number, reason: 'Retourné' | 'Endommagé') => void;
-  correctDepotStock: (productId: string, newQuantity: number) => void;
+  createTransfer: (data: { productId: string, quantity: number, destinationType: DestinationType, destinationName: string }) => Promise<boolean>;
+  completeTransfer: (transferId: string, quantity: number) => Promise<boolean>;
+  returnTransfer: (transferId: string, quantity: number, reason: 'Retourné' | 'Endommagé') => Promise<void>;
+  correctDepotStock: (productId: string, newQuantity: number) => Promise<void>;
 }
 
 export const StockContext = createContext<StockContextType | undefined>(
@@ -31,84 +46,158 @@ export const StockContext = createContext<StockContextType | undefined>(
 );
 
 export const StockProvider = ({ children }: { children: ReactNode }) => {
-  const [products, setProducts] = useState<Product[]>(initialProducts);
-  const [sales, setSales] = useState<Sale[]>(initialSales);
-  const [transfers, setTransfers] = useState<Transfer[]>(initialTransfers);
-  const [invoices, setInvoices] = useState<Invoice[]>(initialInvoices);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [sales, setSales] = useState<Sale[]>([]);
+  const [transfers, setTransfers] = useState<Transfer[]>([]);
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const addTransaction = (description: string, amount: number, type: 'deposit' | 'expense') => {
-    const newTransaction: Transaction = {
-      id: `txn_${Date.now()}`,
+  const seedDatabase = useCallback(async () => {
+    try {
+      const productsQuery = query(collection(db, "products"), limit(1));
+      const productsSnapshot = await getDocs(productsQuery);
+      
+      if (productsSnapshot.empty) {
+        console.log("Database is empty. Seeding with initial data...");
+        const batch = writeBatch(db);
+
+        initialProducts.forEach(product => {
+          const docRef = doc(db, "products", product.id);
+          batch.set(docRef, { ...product, dateAdded: Timestamp.fromDate(new Date(product.dateAdded)) });
+        });
+
+        initialInvoices.forEach(invoice => {
+          const docRef = doc(db, "invoices", invoice.id);
+          batch.set(docRef, { ...invoice, invoiceDate: Timestamp.fromDate(new Date(invoice.invoiceDate)) });
+        });
+        
+        initialSales.forEach(sale => {
+          const docRef = doc(collection(db, "sales"));
+          batch.set(docRef, { ...sale, date: Timestamp.fromDate(new Date(sale.date)) });
+        });
+
+        initialTransfers.forEach(transfer => {
+          const docRef = doc(db, "transfers", transfer.id);
+          batch.set(docRef, { ...transfer, date: Timestamp.fromDate(new Date(transfer.date)) });
+        });
+
+        await batch.commit();
+        console.log("Database seeded successfully.");
+      }
+    } catch (error) {
+      console.error("Error seeding database:", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    const setupListeners = async () => {
+        await seedDatabase();
+
+        const collections: { [key: string]: (data: any[]) => void } = {
+            products: setProducts,
+            sales: setSales,
+            transfers: setTransfers,
+            invoices: setInvoices,
+            transactions: setTransactions,
+        };
+
+        const unsubscribers = Object.entries(collections).map(([name, setter]) => {
+            const q = query(collection(db, name));
+            return onSnapshot(q, (querySnapshot) => {
+                const items = querySnapshot.docs.map((d) => {
+                    const data = d.data();
+                    const item = { id: d.id, ...data };
+                    // Convert Firestore Timestamps to ISO strings for consistency
+                    for (const key in item) {
+                        if (item[key] instanceof Timestamp) {
+                            item[key] = (item[key] as Timestamp).toDate().toISOString();
+                        }
+                    }
+                    return item;
+                });
+
+                if (items.length > 0) {
+                  const dateKey = ['date', 'dateAdded', 'invoiceDate'].find(key => items[0][key]);
+                  if (dateKey) {
+                    items.sort((a, b) => new Date(b[dateKey]).getTime() - new Date(a[dateKey]).getTime());
+                  }
+                }
+                setter(items);
+            }, (error) => {
+                console.error(`Error fetching ${name}:`, error);
+                if (error.code === 'permission-denied' || error.code === 'unauthenticated') {
+                  console.error("Firebase permission error. Ensure you are logged in and your Firestore security rules are correctly set up (e.g., allow read, write: if request.auth != null;).");
+                }
+            });
+        });
+
+        setLoading(false);
+        return () => unsubscribers.forEach((unsub) => unsub());
+    };
+
+    setupListeners();
+  }, [seedDatabase]);
+
+  const addTransaction = async (description: string, amount: number, type: 'deposit' | 'expense') => {
+    await addDoc(collection(db, 'transactions'), {
       description,
       amount,
-      date: new Date().toISOString(),
       type,
-    };
-    setTransactions(prev => [newTransaction, ...prev].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
+      date: Timestamp.now(),
+    });
   };
   
-  const updateInvoiceStatus = (invoiceId: string, status: InvoiceStatus) => {
-    let invoiceToUpdate: Invoice | undefined;
-    const currentInvoice = invoices.find(inv => inv.id === invoiceId);
+  const updateInvoiceStatus = async (invoiceId: string, status: InvoiceStatus) => {
+    const invoiceRef = doc(db, "invoices", invoiceId);
+    const invoiceDoc = invoices.find(inv => inv.id === invoiceId);
 
-    setInvoices(prev => prev.map(inv => {
-        if (inv.id === invoiceId) {
-            const updatedInvoice = { ...inv, status };
-            invoiceToUpdate = updatedInvoice;
-            return updatedInvoice;
-        }
-        return inv;
-    }));
-
-    if (invoiceToUpdate?.docType === 'Facture' && status === 'Payée') {
-        // Prevent adding revenue if it was already paid.
-        if (currentInvoice?.status !== 'Payée') {
-             addTransaction(`Paiement Facture #${invoiceToUpdate.invoiceNumber}`, invoiceToUpdate.total, 'deposit');
-        }
+    if (invoiceDoc?.docType === 'Facture' && status === 'Payée' && invoiceDoc.status !== 'Payée') {
+      const batch = writeBatch(db);
+      batch.update(invoiceRef, { status });
+      const transactionRef = doc(collection(db, 'transactions'));
+      batch.set(transactionRef, {
+        description: `Paiement Facture #${invoiceDoc.invoiceNumber}`,
+        amount: invoiceDoc.total,
+        type: 'deposit',
+        date: Timestamp.now(),
+      });
+      await batch.commit();
+    } else {
+        await updateDoc(invoiceRef, { status });
     }
   };
 
-  const addInvoice = (invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => {
+  const addInvoice = async (invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => {
     let prefix = 'FVE';
-    if (invoiceData.docType === 'Devis') {
-      prefix = 'DEV';
-    } else if (invoiceData.docType === 'Bon de livraison') {
-      prefix = 'BL';
-    }
-
-    const newInvoice: Invoice = {
+    if (invoiceData.docType === 'Devis') prefix = 'DEV';
+    else if (invoiceData.docType === 'Bon de livraison') prefix = 'BL';
+    
+    await addDoc(collection(db, 'invoices'), {
       ...invoiceData,
-      id: `${prefix.toLowerCase()}_${Date.now()}`,
+      invoiceDate: Timestamp.fromDate(new Date(invoiceData.invoiceDate)),
       invoiceNumber: `${prefix}-${String(Date.now()).slice(-6)}`,
       status: 'En attente',
-    };
-    setInvoices(prev => [newInvoice, ...prev]);
+    });
   };
 
-  const updateStock = (productId: string, newStock: number) => {
-    setProducts((prevProducts) =>
-      prevProducts.map((p) => {
-        if (p.id === productId) {
-          const stockDiff = newStock - p.stock;
-          return { 
-            ...p, 
-            stock: newStock,
-            depotStock: p.depotStock + stockDiff
-          };
-        }
-        return p;
-      })
-    );
+  const updateStock = async (productId: string, newStock: number) => {
+    const productRef = doc(db, "products", productId);
+    const product = products.find(p => p.id === productId);
+    if (product) {
+      const stockDiff = newStock - product.stock;
+      await updateDoc(productRef, { 
+        stock: newStock,
+        depotStock: product.depotStock + stockDiff 
+      });
+    }
   };
 
   const getProductStockDetails = (productId: string): ProductStockDetails => {
     const product = products.find(p => p.id === productId);
-
     const defectiveStock = transfers
       .filter(t => t.productId === productId && t.status === 'Endommagé')
       .reduce((sum, t) => sum + t.quantity, 0);
-
     if (product) {
       return {
         depotStock: product.depotStock,
@@ -120,217 +209,161 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     return { depotStock: 0, posStock: 0, deliveryStock: 0, defectiveStock: 0 };
   }
 
-  const recordSale = (productId: string, quantity: number, soldBy: string) => {
+  const recordSale = async (productId: string, quantity: number, soldBy: string) => {
     const product = products.find((p) => p.id === productId);
-    if (!product || product.stock < quantity) {
-      return false; // Sale failed
-    }
-
-    setProducts((prevProducts) =>
-      prevProducts.map((p) =>
-        p.id === productId ? { ...p, stock: p.stock - quantity, depotStock: p.depotStock - quantity } : p
-      )
-    );
-
-    const newSale: Sale = {
-      id: `sale_${Date.now()}`,
+    if (!product || product.stock < quantity) return false;
+    
+    const batch = writeBatch(db);
+    const productRef = doc(db, "products", productId);
+    batch.update(productRef, {
+      stock: product.stock - quantity,
+      depotStock: product.depotStock - quantity
+    });
+    const saleRef = doc(collection(db, 'sales'));
+    batch.set(saleRef, {
       productName: product.name,
       quantity,
       totalPrice: product.price * quantity,
-      date: new Date().toISOString(),
+      date: Timestamp.now(),
       soldBy,
-    };
-    setSales((prevSales) => [newSale, ...prevSales]);
-    return true; // Sale successful
+    });
+    await batch.commit();
+    return true;
   };
   
-  const addProduct = (productData: { name: string; type: string; stock: number; price: number; dateAdded: Date; image?: string; }) => {
-    const newProduct: Product = {
-      id: `prod_${Date.now()}`,
-      name: productData.name,
-      type: productData.type,
-      stock: Number(productData.stock),
-      price: Number(productData.price),
-      dateAdded: productData.dateAdded.toISOString(),
-      image: productData.image || `https://placehold.co/100x100.png`,
-      "data-ai-hint": productData.name.toLowerCase().split(' ').slice(0,2).join(' '),
-      depotStock: Number(productData.stock),
+  const addProduct = async (productData: { name: string; type: string; stock: number; price: number; dateAdded: Date; image?: string; }) => {
+    const { name, type, stock, price, dateAdded, image } = productData;
+    await addDoc(collection(db, 'products'), {
+      name,
+      type,
+      stock: Number(stock),
+      price: Number(price),
+      dateAdded: Timestamp.fromDate(dateAdded),
+      image: image || `https://placehold.co/100x100.png`,
+      "data-ai-hint": name?.toLowerCase().split(' ').slice(0, 2).join(' ') || "product",
+      depotStock: Number(stock),
       posStock: 0,
       deliveryStock: 0,
-    };
-    setProducts((prev) => [newProduct, ...prev]);
+      defectiveStock: 0,
+    });
   };
 
-  const deleteProduct = (productId: string) => {
-    setProducts((prev) => prev.filter((p) => p.id !== productId));
+  const deleteProduct = async (productId: string) => {
+    await deleteDoc(doc(db, "products", productId));
   };
 
-  const createTransfer = (data: { productId: string, quantity: number, destinationType: DestinationType, destinationName: string }) => {
+  const updateProductField = async (productId: string, field: string, value: any) => {
+    const productRef = doc(db, "products", productId);
+    await updateDoc(productRef, { [field]: value });
+  }
+
+  const createTransfer = async (data: { productId: string, quantity: number, destinationType: DestinationType, destinationName: string }) => {
     const product = products.find((p) => p.id === data.productId);
-    if (!product || product.depotStock < data.quantity) {
-      return false; // Not enough stock in depot
-    }
+    if (!product || product.depotStock < data.quantity) return false;
     
-    setProducts((prev) =>
-      prev.map((p) =>
-        p.id === data.productId
-          ? {
-              ...p,
-              depotStock: p.depotStock - data.quantity,
-              deliveryStock: p.deliveryStock + data.quantity,
-            }
-          : p
-      )
-    );
-
-    const newTransfer: Transfer = {
-      id: `transfer_${Date.now()}`,
+    const batch = writeBatch(db);
+    const productRef = doc(db, "products", product.id);
+    batch.update(productRef, {
+      depotStock: product.depotStock - data.quantity,
+      deliveryStock: product.deliveryStock + data.quantity,
+    });
+    const transferRef = doc(collection(db, 'transfers'));
+    batch.set(transferRef, {
       productId: data.productId,
       productName: product.name,
       quantity: data.quantity,
       destinationType: data.destinationType,
       destinationName: data.destinationName,
-      date: new Date().toISOString(),
+      date: Timestamp.now(),
       status: 'En attente',
-    };
-    setTransfers((prev) => [newTransfer, ...prev].sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
+    });
+    await batch.commit();
     return true;
   };
 
-  const completeTransfer = (transferId: string, quantity: number) => {
-    const transferIndex = transfers.findIndex((t) => t.id === transferId);
-    if (transferIndex === -1) return false;
-
-    const transfer = transfers[transferIndex];
+  const completeTransfer = async (transferId: string, quantity: number) => {
+    const transfer = transfers.find((t) => t.id === transferId);
     if (!transfer || transfer.status !== 'En attente' || quantity <= 0 || quantity > transfer.quantity) return false;
-
     const product = products.find((p) => p.id === transfer.productId);
     if (!product) return false;
     
+    const batch = writeBatch(db);
+    const productRef = doc(db, "products", product.id);
+
     if (transfer.destinationType === 'Société de Livraison') {
-      // It's a final sale, so update stock and record sale
-      setProducts((prev) =>
-        prev.map((p) => {
-          if (p.id === transfer.productId) {
-            return { 
-              ...p,
-              stock: p.stock - quantity,
-              deliveryStock: p.deliveryStock - quantity
-            };
-          }
-          return p;
-        })
-      );
-      
-      const newSale: Sale = {
-        id: `sale_${Date.now()}`,
-        productName: transfer.productName,
-        quantity: quantity,
-        totalPrice: product.price * quantity,
-        date: new Date().toISOString(),
-        soldBy: transfer.destinationName,
-      };
-      setSales((prevSales) => [newSale, ...prevSales]);
-    } else if (transfer.destinationType === 'Point de Vente') {
-        // It's an internal stock movement, no sale is recorded
-        setProducts(prev => prev.map(p => {
-            if (p.id === transfer.productId) {
-                return {
-                    ...p,
-                    deliveryStock: p.deliveryStock - quantity,
-                    posStock: p.posStock + quantity,
-                };
-            }
-            return p;
-        }));
+        batch.update(productRef, {
+            stock: product.stock - quantity,
+            deliveryStock: product.deliveryStock - quantity
+        });
+        const saleRef = doc(collection(db, 'sales'));
+        batch.set(saleRef, {
+            productName: transfer.productName,
+            quantity: quantity,
+            totalPrice: product.price * quantity,
+            date: Timestamp.now(),
+            soldBy: transfer.destinationName,
+        });
+    } else {
+        batch.update(productRef, {
+            deliveryStock: product.deliveryStock - quantity,
+            posStock: product.posStock + quantity,
+        });
+    }
+
+    const remainingQuantity = transfer.quantity - quantity;
+    const transferRef = doc(db, "transfers", transferId);
+    if (remainingQuantity > 0) {
+        batch.update(transferRef, { quantity: remainingQuantity });
+    } else {
+        batch.delete(transferRef);
     }
     
-    // For all transfers, update the transfer list
-    setTransfers(prev => {
-      const remainingQuantity = transfer.quantity - quantity;
-      const newTransfers = [...prev];
+    const completedTransferRef = doc(collection(db, 'transfers'));
+    batch.set(completedTransferRef, { ...transfer, id: completedTransferRef.id, quantity, status: 'Livré', date: Timestamp.now() });
 
-      const completedTransfer: Transfer = {
-        ...transfer,
-        id: `transfer_comp_${Date.now()}`,
-        quantity,
-        status: 'Livré',
-        date: new Date().toISOString(),
-      };
-      
-      if (remainingQuantity > 0) {
-        newTransfers[transferIndex] = {...newTransfers[transferIndex], quantity: remainingQuantity};
-      } else {
-        newTransfers.splice(transferIndex, 1);
-      }
-      
-      newTransfers.push(completedTransfer);
-
-      return newTransfers.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-    });
+    await batch.commit();
     return true;
   };
   
-  const returnTransfer = (transferId: string, quantity: number, reason: 'Retourné' | 'Endommagé') => {
-    const transferIndex = transfers.findIndex((t) => t.id === transferId);
-    if (transferIndex === -1) return;
-
-    const transfer = transfers[transferIndex];
+  const returnTransfer = async (transferId: string, quantity: number, reason: 'Retourné' | 'Endommagé') => {
+    const transfer = transfers.find((t) => t.id === transferId);
     if (!transfer || transfer.status !== 'En attente' || quantity <= 0 || quantity > transfer.quantity) return;
+    const product = products.find((p) => p.id === transfer.productId);
+    if(!product) return;
+
+    const batch = writeBatch(db);
+    const productRef = doc(db, "products", product.id);
+
+    const updateData: any = { deliveryStock: product.deliveryStock - quantity };
+    if (reason === 'Retourné') {
+        updateData.depotStock = product.depotStock + quantity;
+    } else {
+        updateData.stock = product.stock - quantity;
+    }
+    batch.update(productRef, updateData);
     
-    setProducts((prev) =>
-      prev.map((p) => {
-        if (p.id === transfer.productId) {
-           const newP = { ...p };
-           newP.deliveryStock -= quantity; // Always remove from delivery stock
-
-          if (reason === 'Retourné') {
-             newP.depotStock += quantity;
-          } else { // Endommagé
-            newP.stock -= quantity;
-          }
-          return newP;
-        }
-        return p;
-      })
-    );
-
-    setTransfers(prev => {
-      const remainingQuantity = transfer.quantity - quantity;
-      const newTransfers = [...prev];
-      
-      const returnedTransfer: Transfer = {
-        ...transfer,
-        id: `transfer_ret_${Date.now()}`,
-        quantity,
-        status: reason,
-        date: new Date().toISOString(),
-      };
-
-      if (remainingQuantity > 0) {
-        newTransfers[transferIndex] = {...newTransfers[transferIndex], quantity: remainingQuantity};
-      } else {
-        newTransfers.splice(transferIndex, 1);
-      }
-      
-      newTransfers.push(returnedTransfer);
-
-      return newTransfers.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-    });
+    const remainingQuantity = transfer.quantity - quantity;
+    const transferRef = doc(db, "transfers", transferId);
+    if (remainingQuantity > 0) {
+        batch.update(transferRef, { quantity: remainingQuantity });
+    } else {
+        batch.delete(transferRef);
+    }
+    
+    const returnedTransferRef = doc(collection(db, 'transfers'));
+    batch.set(returnedTransferRef, { ...transfer, id: returnedTransferRef.id, quantity, status: reason, date: Timestamp.now() });
+    await batch.commit();
   };
   
-  const correctDepotStock = (productId: string, newQuantity: number) => {
-    setProducts(prev => prev.map(p => {
-      if (p.id === productId) {
-        const diff = newQuantity - p.depotStock;
-        return {
-          ...p,
-          depotStock: newQuantity,
-          stock: p.stock + diff
-        };
-      }
-      return p;
-    }));
+  const correctDepotStock = async (productId: string, newQuantity: number) => {
+    const product = products.find(p => p.id === productId);
+    if (!product || isNaN(newQuantity) || newQuantity < 0) return;
+    const diff = newQuantity - product.depotStock;
+    const productRef = doc(db, "products", productId);
+    await updateDoc(productRef, {
+      depotStock: newQuantity,
+      stock: product.stock + diff
+    });
   };
 
   return (
@@ -340,14 +373,15 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       transfers,
       invoices,
       transactions,
+      loading,
       addInvoice,
       updateInvoiceStatus,
       addTransaction,
       updateStock, 
       recordSale,
-      setProducts, 
       addProduct, 
       deleteProduct, 
+      updateProductField,
       getProductStockDetails,
       createTransfer,
       completeTransfer,

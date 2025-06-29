@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -26,24 +27,21 @@ import { Product } from '@/types';
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
+  updateProductField: (productId: string, field: string, value: any) => Promise<void>;
 }
 
 export function DataTable<TData extends Product, TValue>({
   columns,
   data,
+  updateProductField
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
     []
   );
 
-  const [tableData, setTableData] = React.useState(data);
-  React.useEffect(() => {
-    setTableData(data);
-  }, [data]);
-
   const table = useReactTable({
-    data: tableData,
+    data,
     columns,
     getCoreRowModel: getCoreRowModel(),
     onSortingChange: setSorting,
@@ -55,30 +53,17 @@ export function DataTable<TData extends Product, TValue>({
       columnFilters,
     },
     meta: {
-      updateData: (rowIndex: number, columnId: string, value: any) => {
-        setTableData((old) =>
-          old.map((row, index) => {
-            if (index === rowIndex) {
-              let finalValue = value;
-              if (columnId === 'price') {
-                const parsed = parseFloat(value);
-                if (!isNaN(parsed)) {
-                  finalValue = parsed;
-                }
-              } else if (columnId === 'stock') {
-                const parsed = parseInt(value, 10);
-                if (!isNaN(parsed)) {
-                  finalValue = parsed;
-                }
-              }
-              return {
-                ...old[rowIndex]!,
-                [columnId]: finalValue,
-              };
+      updateProductField: async (productId: string, columnId: string, value: any) => {
+        let finalValue = value;
+        if (columnId === 'price' || columnId === 'stock') {
+            const parsed = parseFloat(value);
+            if (!isNaN(parsed)) {
+                finalValue = parsed;
+            } else {
+                return; 
             }
-            return row;
-          })
-        );
+        }
+        await updateProductField(productId, columnId, finalValue);
       },
     },
   });
