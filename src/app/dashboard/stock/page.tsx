@@ -1,17 +1,17 @@
-
 'use client';
 import { useStock } from '@/hooks/use-stock';
 import { columns } from './components/columns';
 import { DataTable } from './components/data-table';
 import { Button } from '@/components/ui/button';
-import { FileDown } from 'lucide-react';
+import { FileDown, Package, PackageX } from 'lucide-react';
 import { exportToCsv } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { AddProductDialog } from './components/add-product-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
 
 export default function StockPage() {
-  const { products, loading } = useStock();
+  const { products, transfers, loading } = useStock();
   const { toast } = useToast();
 
   const handleExport = () => {
@@ -21,6 +21,20 @@ export default function StockPage() {
       description: 'Vos données de stock ont été exportées en fichier CSV.',
     });
   };
+
+  const totalStockQuantity = products.reduce((sum, product) => sum + product.stock, 0);
+  const totalStockValue = products.reduce((sum, product) => sum + (product.stock * product.price), 0);
+  
+  const damagedStockQuantity = transfers
+    .filter(t => t.status === 'Endommagé')
+    .reduce((sum, t) => sum + t.quantity, 0);
+  
+  const damagedStockValue = transfers
+    .filter(t => t.status === 'Endommagé')
+    .reduce((sum, t) => sum + t.quantity * t.unitPrice, 0);
+
+  const estimatedRevenue = totalStockValue;
+
 
   if (loading) {
     return (
@@ -34,6 +48,11 @@ export default function StockPage() {
                     <Skeleton className="h-10 w-40" />
                     <Skeleton className="h-10 w-48" />
                 </div>
+            </div>
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <Skeleton className="h-[124px]" />
+                <Skeleton className="h-[124px]" />
+                <Skeleton className="h-[124px]" />
             </div>
             <div className="space-y-4">
                 <Skeleton className="h-12 w-full" />
@@ -60,6 +79,62 @@ export default function StockPage() {
           </Button>
         </div>
       </div>
+
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-start gap-4">
+              <div className="bg-primary/10 text-primary p-3 rounded-lg">
+                <Package className="h-6 w-6" />
+              </div>
+              <div className="flex-1">
+                <p className="text-2xl font-bold">{totalStockQuantity}</p>
+                <p className="text-sm text-muted-foreground">Stock total</p>
+              </div>
+            </div>
+          </CardContent>
+          <CardFooter className="px-4 pb-4 pt-0">
+            <div className="flex justify-between items-center w-full text-xs text-muted-foreground bg-muted/50 p-2 rounded-md">
+              <span>Valeur du stock</span>
+              <span className="font-semibold text-foreground">
+                {totalStockValue.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT
+              </span>
+            </div>
+          </CardFooter>
+        </Card>
+        
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-start gap-4">
+              <div className="bg-destructive/10 text-destructive p-3 rounded-lg">
+                <PackageX className="h-6 w-6" />
+              </div>
+              <div className="flex-1">
+                <p className="text-2xl font-bold">{damagedStockQuantity}</p>
+                <p className="text-sm text-muted-foreground">Stock endommagé</p>
+              </div>
+            </div>
+          </CardContent>
+          <CardFooter className="px-4 pb-4 pt-0">
+            <div className="flex justify-between items-center w-full text-xs text-muted-foreground bg-muted/50 p-2 rounded-md">
+              <span>Valeur du stock endommagé</span>
+              <span className="font-semibold text-foreground">
+                {damagedStockValue.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT
+              </span>
+            </div>
+          </CardFooter>
+        </Card>
+
+        <Card className="bg-sidebar-gradient text-primary-foreground">
+            <CardContent className="p-6 flex flex-col justify-center items-center h-full text-center">
+                <p className="text-sm text-primary-foreground/80">Revenu estimé</p>
+                <p className="text-2xl font-bold mt-1">
+                    {estimatedRevenue.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT
+                </p>
+            </CardContent>
+        </Card>
+      </div>
+
       <DataTable data={products} columns={columns} />
     </div>
   );
