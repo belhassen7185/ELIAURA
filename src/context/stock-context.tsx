@@ -343,6 +343,7 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
         });
     } else {
         batch.update(productRef, {
+            stock: product.stock - quantity,
             deliveryStock: product.deliveryStock - quantity,
             posStock: product.posStock + quantity,
         });
