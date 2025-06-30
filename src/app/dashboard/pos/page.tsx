@@ -1,3 +1,4 @@
+
 'use client';
 import { useStock } from '@/hooks/use-stock';
 import { useAuth } from '@/hooks/use-auth';
@@ -17,7 +18,8 @@ export default function PosPage() {
     productId: string,
     quantity: number,
     destinationType: DestinationType,
-    destinationName: string
+    destinationName: string,
+    unitPrice: number
   ) => {
     if (!user) return;
     const product = products.find(p => p.id === productId);
@@ -27,7 +29,8 @@ export default function PosPage() {
       productId,
       quantity,
       destinationType,
-      destinationName
+      destinationName,
+      unitPrice
     });
 
     if (success) {

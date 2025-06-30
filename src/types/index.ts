@@ -30,6 +30,7 @@ export interface Sale {
   id: string;
   productName: string;
   quantity: number;
+  unitPrice: number;
   totalPrice: number;
   date: string;
   soldBy: string;
@@ -43,6 +44,7 @@ export interface Transfer {
   productId: string;
   productName: string;
   quantity: number;
+  unitPrice: number;
   destinationType: DestinationType;
   destinationName: string;
   date: string;

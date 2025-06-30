@@ -1,7 +1,7 @@
 
 'use client';
 import Image from 'next/image';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,7 +22,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 interface ProductCardProps {
   product: Product;
-  onTransfer: (productId: string, quantity: number, destinationType: DestinationType, destinationName: string) => void;
+  onTransfer: (productId: string, quantity: number, destinationType: DestinationType, destinationName: string, unitPrice: number) => void;
 }
 
 export function ProductCard({ product, onTransfer }: ProductCardProps) {
@@ -30,10 +30,17 @@ export function ProductCard({ product, onTransfer }: ProductCardProps) {
   const [quantity, setQuantity] = useState(1);
   const [destinationType, setDestinationType] = useState<DestinationType>('Point de Vente');
   const [destinationName, setDestinationName] = useState('');
+  const [unitPrice, setUnitPrice] = useState(product.price);
+
+  useEffect(() => {
+    if (destinationType === 'Vente en ligne') {
+      setUnitPrice(product.price);
+    }
+  }, [destinationType, product.price]);
 
   const handleTransferClick = () => {
     if (quantity > 0 && destinationName) {
-      onTransfer(product.id, quantity, destinationType, destinationName);
+      onTransfer(product.id, quantity, destinationType, destinationName, unitPrice);
       setOpen(false);
       resetForm();
     }
@@ -43,6 +50,7 @@ export function ProductCard({ product, onTransfer }: ProductCardProps) {
     setQuantity(1);
     setDestinationType('Point de Vente');
     setDestinationName('');
+    setUnitPrice(product.price);
   }
   
   const handleOpenChange = (isOpen: boolean) => {
@@ -134,6 +142,21 @@ export function ProductCard({ product, onTransfer }: ProductCardProps) {
                   </div>
                 </RadioGroup>
               </div>
+              {destinationType === 'Point de Vente' && (
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="unit-price" className="text-right">
+                    Prix Unitaire
+                  </Label>
+                  <Input
+                    id="unit-price"
+                    type="number"
+                    step="0.001"
+                    value={unitPrice}
+                    onChange={(e) => setUnitPrice(parseFloat(e.target.value) || 0)}
+                    className="col-span-3"
+                  />
+                </div>
+              )}
               <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="dest-name" className="text-right">
                   Nom

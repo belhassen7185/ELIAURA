@@ -36,7 +36,7 @@ interface StockContextType {
   deleteProduct: (productId: string) => Promise<void>;
   updateProductField: (productId: string, field: string, value: any) => Promise<void>;
   getProductStockDetails: (productId: string) => ProductStockDetails;
-  createTransfer: (data: { productId: string, quantity: number, destinationType: DestinationType, destinationName: string }) => Promise<boolean>;
+  createTransfer: (data: { productId: string, quantity: number, destinationType: DestinationType, destinationName: string, unitPrice: number }) => Promise<boolean>;
   completeTransfer: (transferId: string, quantity: number) => Promise<boolean>;
   returnTransfer: (transferId: string, quantity: number, reason: 'Retourné' | 'Endommagé') => Promise<void>;
   correctDepotStock: (productId: string, newQuantity: number) => Promise<void>;
@@ -284,7 +284,7 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     await updateDoc(productRef, { [field]: value });
   }
 
-  const createTransfer = async (data: { productId: string, quantity: number, destinationType: DestinationType, destinationName: string }) => {
+  const createTransfer = async (data: { productId: string, quantity: number, destinationType: DestinationType, destinationName: string, unitPrice: number }) => {
     const product = products.find((p) => p.id === data.productId);
     if (!product || product.depotStock < data.quantity) return false;
     
@@ -299,6 +299,7 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       productId: data.productId,
       productName: product.name,
       quantity: data.quantity,
+      unitPrice: data.unitPrice,
       destinationType: data.destinationType,
       destinationName: data.destinationName,
       date: Timestamp.now(),
@@ -326,7 +327,8 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
         batch.set(saleRef, {
             productName: transfer.productName,
             quantity: quantity,
-            totalPrice: product.price * quantity,
+            unitPrice: transfer.unitPrice,
+            totalPrice: transfer.unitPrice * quantity,
             date: Timestamp.now(),
             soldBy: transfer.destinationName,
         });
