@@ -8,7 +8,7 @@ import { useStock } from '@/hooks/use-stock';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { FileDown, PlusCircle, MoreHorizontal, FileText } from "lucide-react";
+import { FileDown, PlusCircle, MoreHorizontal, FileText, Pencil } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { format } from 'date-fns';
@@ -166,6 +166,12 @@ export default function FacturationPage() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                           <Link href={`/dashboard/facturation/modifier/${invoice.id}`} passHref>
+                            <DropdownMenuItem>
+                              <Pencil className="mr-2 h-4 w-4" />
+                              Modifier
+                            </DropdownMenuItem>
+                          </Link>
                           <DropdownMenuItem onClick={() => handleDownloadPdf(invoice)}>
                             <FileText className="mr-2 h-4 w-4" />
                             Télécharger (PDF)
