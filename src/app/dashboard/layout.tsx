@@ -32,7 +32,7 @@ import {
 const navItems = [
   { href: "/dashboard", icon: LayoutGrid, label: "Tableau de bord", roles: ["admin", "depot", "delivery", "pos"] },
   { href: "/dashboard/stock", icon: Package, label: "Stock", roles: ["admin", "depot"] },
-  { href: "/dashboard/pos", icon: ShoppingCart, label: "Espace de vente", roles: ["admin", "pos"] },
+  { href: "/dashboard/pos", icon: ShoppingCart, label: "Point de Vente", roles: ["admin", "pos"] },
   { href: "/dashboard/delivery", icon: Truck, label: "Livraison", roles: ["admin", "delivery"] },
   { href: "/dashboard/facturation", icon: FileText, label: "Facturation & Documents", roles: ["admin"] },
   { href: "/dashboard/caisse", icon: Banknote, label: "Caisse", roles: ["admin", "pos"] },

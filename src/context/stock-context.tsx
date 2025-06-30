@@ -317,7 +317,7 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     const batch = writeBatch(db);
     const productRef = doc(db, "products", product.id);
 
-    if (transfer.destinationType === 'Société de Livraison') {
+    if (transfer.destinationType === 'Vente en ligne') {
         batch.update(productRef, {
             stock: product.stock - quantity,
             deliveryStock: product.deliveryStock - quantity

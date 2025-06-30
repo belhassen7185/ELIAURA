@@ -20,7 +20,7 @@ L'application s'adresse principalement aux administrateurs et aux gestionnaires 
     - Stock total
     - Revenu total
     - Nombre total d'articles vendus
-- **Statistiques par produit :** Un sélecteur permet de choisir un produit pour afficher ses stocks détaillés (dépôt, espace de vente, en livraison, défectueux).
+- **Statistiques par produit :** Un sélecteur permet de choisir un produit pour afficher ses stocks détaillés (dépôt, point de vente, en livraison, défectueux).
 - **Graphique des niveaux de stock :** Un graphique à barres visualise la quantité en stock pour chaque produit.
 - **Ventes récentes :** Une liste des 5 dernières transactions de vente est affichée.
 
@@ -38,13 +38,13 @@ L'application s'adresse principalement aux administrateurs et aux gestionnaires 
 - **Dispatch de stock (`/dashboard/pos`) :**
     - Permet de transférer une quantité de produits depuis le stock du dépôt vers :
         - Un **Point de Vente** (transfert interne).
-        - Une **Société de Livraison** (vente externe).
+        - Une **Vente en ligne** (vente externe).
     - Un formulaire de transfert s'ouvre pour chaque produit.
 - **Manifeste de livraison (`/dashboard/delivery`) :**
     - Affiche tous les transferts en statut "En attente".
     - **Actions différenciées :**
-        - Pour un Point de Vente : Bouton **"Envoyer"**. Le stock passe de "en livraison" à "en espace de vente".
-        - Pour une Société de Livraison : Bouton **"Livrer"**. Le stock est déduit et une vente est enregistrée, impactant la caisse.
+        - Pour un Point de Vente : Bouton **"Envoyer"**. Le stock passe de "en livraison" à "en point de vente".
+        - Pour une Vente en ligne : Bouton **"Livrer"**. Le stock est déduit et une vente est enregistrée, impactant la caisse.
     - **Gestion des retours :** Un article en transit peut être marqué comme "Retourné" (réintégré au stock dépôt) ou "Endommagé" (déduit du stock total).
     - **Historique :** Affiche des listes séparées pour les articles retournés/endommagés et les transferts effectués.
 
