@@ -9,6 +9,10 @@ export default {
   ],
   theme: {
     extend: {
+      backgroundImage: {
+        'sidebar-gradient': 'linear-gradient(to bottom, #10B981, #047857)',
+        'sidebar-gradient-dark': 'linear-gradient(to bottom, #065f46, #022c22)',
+      },
       fontFamily: {
         body: ['Poppins', 'sans-serif'],
         headline: ['Poppins', 'sans-serif'],
