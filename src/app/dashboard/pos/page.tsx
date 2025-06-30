@@ -54,7 +54,7 @@ export default function PosPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-3xl font-bold tracking-tight">Dispatch de Stock</h2>
+        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Dispatch de Stock</h2>
         <p className="text-muted-foreground">
           Sélectionnez des produits à transférer depuis le dépôt.
         </p>
@@ -64,7 +64,7 @@ export default function PosPage() {
           placeholder="Rechercher des produits..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="max-w-sm"
+          className="w-full max-w-sm"
         />
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">

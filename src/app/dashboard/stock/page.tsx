@@ -66,7 +66,7 @@ export default function StockPage() {
     <div className="h-full flex-1 flex-col space-y-8 md:flex">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Gestion des stocks</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Gestion des stocks</h2>
           <p className="text-muted-foreground">
             Consultez, modifiez et ajoutez des produits à votre inventaire.
           </p>

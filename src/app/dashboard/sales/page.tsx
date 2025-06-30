@@ -38,7 +38,7 @@ export default function SalesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">Analyse des ventes</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Analyse des ventes</h2>
           <p className="text-muted-foreground">Visualisez la performance de vos ventes.</p>
         </div>
         <Button onClick={handleExport}>

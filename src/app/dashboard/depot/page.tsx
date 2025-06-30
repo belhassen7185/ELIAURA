@@ -24,7 +24,7 @@ export default function DepotPage() {
   return (
     <div className="space-y-6">
        <div>
-        <h2 className="text-3xl font-bold tracking-tight">Opérations du dépôt</h2>
+        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Opérations du dépôt</h2>
         <p className="text-muted-foreground">Gérer les stocks entrants et sortants.</p>
       </div>
       <Card>

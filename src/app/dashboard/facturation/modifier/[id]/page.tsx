@@ -190,7 +190,7 @@ export default function ModifierFacturePage() {
             </Button>
         </Link>
         <div>
-            <h2 className="text-3xl font-bold tracking-tight">Modifier {getPageTitle()}</h2>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Modifier {getPageTitle()}</h2>
             <p className="text-muted-foreground">Mettez à jour les détails ci-dessous.</p>
         </div>
       </div>
@@ -267,62 +267,64 @@ export default function ModifierFacturePage() {
                     <CardTitle>Articles du {getDocName()}</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead className="w-[30%]">Produit</TableHead>
-                                <TableHead>Quantité</TableHead>
-                                <TableHead>Gratuit</TableHead>
-                                <TableHead>Prix Unitaire</TableHead>
-                                <TableHead>Remise (%)</TableHead>
-                                <TableHead className="text-right">Total</TableHead>
-                                <TableHead></TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {items.map((item) => (
-                                <TableRow key={item.id}>
-                                    <TableCell>
-                                        <Select value={item.productId} onValueChange={(value) => handleItemChange(item.id, 'productId', value)}>
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Sélectionner un produit" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {products.map((p: Product) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
-                                            </SelectContent>
-                                        </Select>
-                                    </TableCell>
-                                    <TableCell>
-                                        <Input type="number" min="0" value={item.quantity} onChange={(e) => handleItemChange(item.id, 'quantity', parseInt(e.target.value) || 0)} className="w-20" />
-                                    </TableCell>
-                                    <TableCell>
-                                        <Input type="number" min="0" value={item.freeQuantity} onChange={(e) => handleItemChange(item.id, 'freeQuantity', parseInt(e.target.value) || 0)} className="w-20" />
-                                    </TableCell>
-                                    <TableCell>
-                                      <Input 
-                                          type="number" 
-                                          step="0.001"
-                                          value={item.unitPrice} 
-                                          onChange={(e) => handleItemChange(item.id, 'unitPrice', parseFloat(e.target.value) || 0)} 
-                                          className="w-28 text-right"
-                                          placeholder="Prix"
-                                      />
-                                    </TableCell>
-                                    <TableCell>
-                                        <Input type="number" min="0" max="100" value={item.discount} onChange={(e) => handleItemChange(item.id, 'discount', parseInt(e.target.value) || 0)} className="w-20" />
-                                    </TableCell>
-                                    <TableCell className="text-right">
-                                        {item.total.toFixed(3)} DT
-                                    </TableCell>
-                                    <TableCell>
-                                        <Button variant="ghost" size="icon" onClick={() => handleRemoveItem(item.id)}>
-                                            <Trash2 className="h-4 w-4" />
-                                        </Button>
-                                    </TableCell>
+                    <div className="w-full overflow-x-auto">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead className="w-[30%]">Produit</TableHead>
+                                    <TableHead>Quantité</TableHead>
+                                    <TableHead>Gratuit</TableHead>
+                                    <TableHead>Prix Unitaire</TableHead>
+                                    <TableHead>Remise (%)</TableHead>
+                                    <TableHead className="text-right">Total</TableHead>
+                                    <TableHead></TableHead>
                                 </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
+                            </TableHeader>
+                            <TableBody>
+                                {items.map((item) => (
+                                    <TableRow key={item.id}>
+                                        <TableCell>
+                                            <Select value={item.productId} onValueChange={(value) => handleItemChange(item.id, 'productId', value)}>
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="Sélectionner un produit" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {products.map((p: Product) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                                                </SelectContent>
+                                            </Select>
+                                        </TableCell>
+                                        <TableCell>
+                                            <Input type="number" min="0" value={item.quantity} onChange={(e) => handleItemChange(item.id, 'quantity', parseInt(e.target.value) || 0)} className="w-20" />
+                                        </TableCell>
+                                        <TableCell>
+                                            <Input type="number" min="0" value={item.freeQuantity} onChange={(e) => handleItemChange(item.id, 'freeQuantity', parseInt(e.target.value) || 0)} className="w-20" />
+                                        </TableCell>
+                                        <TableCell>
+                                          <Input 
+                                              type="number" 
+                                              step="0.001"
+                                              value={item.unitPrice} 
+                                              onChange={(e) => handleItemChange(item.id, 'unitPrice', parseFloat(e.target.value) || 0)} 
+                                              className="w-28 text-right"
+                                              placeholder="Prix"
+                                          />
+                                        </TableCell>
+                                        <TableCell>
+                                            <Input type="number" min="0" max="100" value={item.discount} onChange={(e) => handleItemChange(item.id, 'discount', parseInt(e.target.value) || 0)} className="w-20" />
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                            {item.total.toFixed(3)} DT
+                                        </TableCell>
+                                        <TableCell>
+                                            <Button variant="ghost" size="icon" onClick={() => handleRemoveItem(item.id)}>
+                                                <Trash2 className="h-4 w-4" />
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </div>
                     <Button variant="outline" className="mt-4" onClick={handleAddItem}>
                         <PlusCircle className="mr-2 h-4 w-4" />
                         Ajouter un article

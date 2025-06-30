@@ -58,7 +58,7 @@ export default function InventairesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-3xl font-bold tracking-tight">Inventaire</h2>
+        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Inventaire</h2>
         <p className="text-muted-foreground">
           Corrigez les niveaux de stock du dépôt en cas d'erreur.
         </p>

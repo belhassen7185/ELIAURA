@@ -25,7 +25,7 @@ export default function PointsDeVentePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-3xl font-bold tracking-tight">Points de Vente</h2>
+        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Points de Vente</h2>
         <p className="text-muted-foreground">Suivez les activités de transfert pour chaque point de vente.</p>
       </div>
 

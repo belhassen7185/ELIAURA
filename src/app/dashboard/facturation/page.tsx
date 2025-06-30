@@ -95,7 +95,7 @@ export default function FacturationPage() {
     <div className="space-y-6">
        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">Facturation & Documents</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Facturation & Documents</h2>
           <p className="text-muted-foreground">
             Gérez et suivez toutes vos factures, devis et bons de livraison.
           </p>
