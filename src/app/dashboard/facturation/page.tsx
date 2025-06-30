@@ -93,16 +93,16 @@ export default function FacturationPage() {
 
   return (
     <div className="space-y-6">
-       <div className="flex items-center justify-between">
+       <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-3xl font-bold tracking-tight">Facturation & Documents</h2>
           <p className="text-muted-foreground">
             Gérez et suivez toutes vos factures, devis et bons de livraison.
           </p>
         </div>
-        <div className="flex items-center space-x-2">
-            <Link href="/dashboard/facturation/creer">
-                <Button>
+        <div className="flex w-full sm:w-auto">
+            <Link href="/dashboard/facturation/creer" className="w-full sm:w-auto">
+                <Button className="w-full">
                     <PlusCircle className="mr-2 h-4 w-4"/>
                     Créer un document
                 </Button>

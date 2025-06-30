@@ -138,17 +138,17 @@ export default function CaissePage() {
       </div>
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
+        <CardHeader className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex-1">
             <CardTitle>Journal des transactions</CardTitle>
             <p className="text-sm text-muted-foreground mt-1">
                 Suivez toutes les entrées et sorties de caisse.
             </p>
           </div>
-          <div className="flex space-x-2">
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
             <AlertDialog open={isDepositDialogOpen} onOpenChange={handleOpenChange(setIsDepositDialogOpen)}>
               <AlertDialogTrigger asChild>
-                <Button variant="outline">
+                <Button variant="outline" className="w-full sm:w-auto">
                   <PlusCircle className="mr-2 h-4 w-4" />
                   Ajouter des fonds
                 </Button>
@@ -190,7 +190,7 @@ export default function CaissePage() {
             </AlertDialog>
             <AlertDialog open={isExpenseDialogOpen} onOpenChange={handleOpenChange(setIsExpenseDialogOpen)}>
               <AlertDialogTrigger asChild>
-                <Button>
+                <Button className="w-full sm:w-auto">
                   <PlusCircle className="mr-2 h-4 w-4" />
                   Ajouter une dépense
                 </Button>
