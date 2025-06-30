@@ -12,6 +12,7 @@ export default {
       backgroundImage: {
         'sidebar-gradient': 'linear-gradient(to bottom, #10B981, #047857)',
         'sidebar-gradient-dark': 'linear-gradient(to bottom, #065f46, #022c22)',
+        'login-gradient': 'linear-gradient(to right, #84fab0, #8fd3f4)',
       },
       fontFamily: {
         body: ['Poppins', 'sans-serif'],

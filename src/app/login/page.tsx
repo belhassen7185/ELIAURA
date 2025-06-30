@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -40,15 +39,15 @@ export default function LoginPage() {
 
   return (
     <div className="w-full lg:grid lg:min-h-screen lg:grid-cols-2">
-      <div className="hidden bg-sidebar lg:flex lg:flex-col lg:items-center lg:justify-center p-8">
+      <div className="hidden bg-login-gradient lg:flex lg:flex-col lg:items-center lg:justify-center p-8">
         <div className="w-full max-w-sm mx-auto text-center">
           <div className="mx-auto mb-8">
             <Logo />
           </div>
-          <h1 className="text-3xl font-bold text-sidebar-foreground">
+          <h1 className="text-3xl font-bold text-foreground">
             Bienvenue sur Eliaura
           </h1>
-          <p className="text-sidebar-foreground/80 mt-2">
+          <p className="text-foreground/80 mt-2">
             Votre solution centralisée pour la gestion des stocks, des ventes et de la facturation.
           </p>
         </div>
