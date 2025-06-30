@@ -26,6 +26,8 @@ export default function CreerFacturePage() {
   const { toast } = useToast();
   
   const [clientName, setClientName] = useState('');
+  const [clientAddress, setClientAddress] = useState('');
+  const [clientTVA, setClientTVA] = useState('');
   const [invoiceDate, setInvoiceDate] = useState<Date | undefined>();
   const [items, setItems] = useState<InvoiceItem[]>([]);
   const [docType, setDocType] = useState<DocType>('Facture');
@@ -126,6 +128,8 @@ export default function CreerFacturePage() {
     const invoicePayload: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'> = {
       docType,
       clientName,
+      clientAddress,
+      clientTVA,
       invoiceDate: invoiceDate.toISOString(),
       items,
       subtotal,
@@ -198,6 +202,16 @@ export default function CreerFacturePage() {
                          <div className="space-y-2">
                             <Label htmlFor="invoice-number">Numéro du {getDocName()}</Label>
                             <Input id="invoice-number" value={documentNumber} readOnly />
+                        </div>
+                    </div>
+                    <div className="grid sm:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="client-address">Adresse client</Label>
+                            <Input id="client-address" value={clientAddress} onChange={(e) => setClientAddress(e.target.value)} placeholder="Adresse complète" />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="client-tva">Numéro TVA</Label>
+                            <Input id="client-tva" value={clientTVA} onChange={(e) => setClientTVA(e.target.value)} placeholder="Matricule fiscal" />
                         </div>
                     </div>
                     <div className="grid sm:grid-cols-2 gap-4">

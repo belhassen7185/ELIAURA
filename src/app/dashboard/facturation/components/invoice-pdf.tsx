@@ -27,6 +27,8 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
         <div>
           <p className="font-semibold text-gray-700">FACTURÉ À</p>
           <p className="font-bold">{invoice.clientName}</p>
+          {invoice.clientAddress && <p className="text-gray-600">{invoice.clientAddress}</p>}
+          {invoice.clientTVA && <p className="text-gray-600">N° TVA: {invoice.clientTVA}</p>}
         </div>
         <div className="text-right">
           <p>
