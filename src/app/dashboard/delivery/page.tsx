@@ -130,14 +130,16 @@ export default function DeliveryPage() {
                     <TableCell>{item.quantity}</TableCell>
                     <TableCell>{item.destinationType}</TableCell>
                     <TableCell>{item.destinationName}</TableCell>
-                    <TableCell className="text-right space-x-2">
-                        <Button variant="outline" size="sm" onClick={() => handleOpenReturnDialog(item)}>
+                    <TableCell>
+                      <div className="flex flex-col sm:flex-row justify-end gap-2">
+                        <Button variant="outline" size="sm" onClick={() => handleOpenReturnDialog(item)} className="w-full sm:w-auto">
                             Retour
                         </Button>
-                        <Button size="sm" onClick={() => handleOpenDeliverDialog(item)}>
+                        <Button size="sm" onClick={() => handleOpenDeliverDialog(item)} className="w-full sm:w-auto">
                             {item.destinationType === 'Point de Vente' ? <Send className="mr-2 h-4 w-4" /> : <Truck className="mr-2 h-4 w-4" />}
                             {item.destinationType === 'Point de Vente' ? 'Envoyer' : 'Livrer'}
                         </Button>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))

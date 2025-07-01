@@ -16,14 +16,14 @@ function ProductStats({ product }: { product: Product }) {
   const details = getProductStockDetails(product.id);
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
         <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Quantité en dépôt</CardTitle>
                 <Warehouse className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">{details.depotStock}</div>
+                <div className="text-xl sm:text-2xl font-bold">{details.depotStock}</div>
             </CardContent>
         </Card>
         <Card>
@@ -32,7 +32,7 @@ function ProductStats({ product }: { product: Product }) {
                 <ShoppingCart className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">{details.posStock}</div>
+                <div className="text-xl sm:text-2xl font-bold">{details.posStock}</div>
             </CardContent>
         </Card>
         <Card>
@@ -41,7 +41,7 @@ function ProductStats({ product }: { product: Product }) {
                 <Truck className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">{details.deliveryStock}</div>
+                <div className="text-xl sm:text-2xl font-bold">{details.deliveryStock}</div>
             </CardContent>
         </Card>
          <Card>
@@ -50,7 +50,7 @@ function ProductStats({ product }: { product: Product }) {
                 <PackageX className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">{details.defectiveStock}</div>
+                <div className="text-xl sm:text-2xl font-bold">{details.defectiveStock}</div>
             </CardContent>
         </Card>
          <Card>
@@ -59,7 +59,7 @@ function ProductStats({ product }: { product: Product }) {
                 <Gift className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">0</div>
+                <div className="text-xl sm:text-2xl font-bold">0</div>
             </CardContent>
         </Card>
          <Card>
@@ -68,7 +68,7 @@ function ProductStats({ product }: { product: Product }) {
                 <Info className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">0</div>
+                <div className="text-xl sm:text-2xl font-bold">0</div>
             </CardContent>
         </Card>
     </div>
@@ -107,14 +107,14 @@ function PointOfSaleStats({ pdvName }: { pdvName: string }) {
 
   return (
     <>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Articles en stock</CardTitle>
                   <ShoppingCart className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                  <div className="text-2xl font-bold">{totalItems}</div>
+                  <div className="text-xl sm:text-2xl font-bold">{totalItems}</div>
                   <p className="text-xs text-muted-foreground">Total des articles reçus</p>
               </CardContent>
           </Card>
@@ -124,7 +124,7 @@ function PointOfSaleStats({ pdvName }: { pdvName: string }) {
                   <DollarSign className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                  <div className="text-2xl font-bold">{totalValue.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT</div>
+                  <div className="text-xl sm:text-2xl font-bold">{totalValue.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT</div>
                   <p className="text-xs text-muted-foreground">Valeur totale des articles reçus</p>
               </CardContent>
           </Card>
@@ -134,7 +134,7 @@ function PointOfSaleStats({ pdvName }: { pdvName: string }) {
                   <Package className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                  <div className="text-2xl font-bold">{distinctProducts}</div>
+                  <div className="text-xl sm:text-2xl font-bold">{distinctProducts}</div>
                    <p className="text-xs text-muted-foreground">Nombre de types de produits</p>
               </CardContent>
           </Card>
@@ -193,14 +193,14 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Stock total</CardTitle>
             <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalStock.toLocaleString()}</div>
+            <div className="text-xl sm:text-2xl font-bold">{totalStock.toLocaleString()}</div>
             <p className="text-xs text-muted-foreground">
               Unités totales pour tous les produits
             </p>
@@ -212,7 +212,7 @@ export default function DashboardPage() {
             <DollarSign className="h-4 w-4 text-primary-foreground/70" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+            <div className="text-xl sm:text-2xl font-bold">
               {totalRevenue.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT
             </div>
             <p className="text-xs text-primary-foreground/80">
@@ -226,7 +226,7 @@ export default function DashboardPage() {
             <ShoppingCart className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+{totalSales.toLocaleString()}</div>
+            <div className="text-xl sm:text-2xl font-bold">+{totalSales.toLocaleString()}</div>
             <p className="text-xs text-muted-foreground">
               Unités totales vendues
             </p>
@@ -234,7 +234,7 @@ export default function DashboardPage() {
         </Card>
       </div>
       
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 grid-cols-1 md:grid-cols-2">
         <Card>
           <CardHeader>
               <CardTitle>Statistiques par produit</CardTitle>
@@ -273,8 +273,8 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="col-span-4">
+      <div className="grid grid-cols-1 lg:grid-cols-7 gap-4">
+        <Card className="col-span-1 lg:col-span-4">
           <CardHeader>
             <CardTitle>Niveaux de stock</CardTitle>
           </CardHeader>
@@ -282,7 +282,7 @@ export default function DashboardPage() {
             <Overview />
           </CardContent>
         </Card>
-        <Card className="col-span-4 lg:col-span-3">
+        <Card className="col-span-1 lg:col-span-3">
           <CardHeader>
             <CardTitle>Ventes récentes</CardTitle>
           </CardHeader>
