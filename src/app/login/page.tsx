@@ -3,13 +3,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
-import { Logo } from "@/components/logo";
 import { useToast } from "@/hooks/use-toast";
 
 export default function LoginPage() {
@@ -43,9 +41,6 @@ export default function LoginPage() {
     <div className="w-full min-h-screen bg-login-gradient flex items-center justify-center py-12 px-4">
       <div className="mx-auto w-full max-w-sm">
           <div className="text-center mb-6">
-              <div className="inline-block">
-                  <Logo />
-              </div>
               <h1 className="text-3xl font-bold text-foreground mt-4">
                   Bienvenue sur Eliaura
               </h1>
