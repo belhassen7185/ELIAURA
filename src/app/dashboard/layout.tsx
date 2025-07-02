@@ -79,12 +79,12 @@ export default function DashboardLayout({
         <SidebarContent>
           <div className="p-2 flex justify-center group-data-[collapsible=icon]:hidden">
                 <Image
-                    src="https://placehold.co/240x120.png"
-                    alt="Image de présentation"
-                    width={240}
-                    height={120}
-                    className="rounded-md object-cover"
-                    data-ai-hint="office team"
+                    src="/logo.png"
+                    alt="Logo Eliaura"
+                    width={150}
+                    height={89}
+                    className="rounded-md"
+                    data-ai-hint="company logo"
                     priority
                 />
           </div>
