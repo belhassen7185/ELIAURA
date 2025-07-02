@@ -271,7 +271,7 @@ export default function ModifierFacturePage() {
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead className="w-[30%]">Produit</TableHead>
+                                    <TableHead>Produit</TableHead>
                                     <TableHead>Quantité</TableHead>
                                     <TableHead>Gratuit</TableHead>
                                     <TableHead>Prix Unitaire</TableHead>

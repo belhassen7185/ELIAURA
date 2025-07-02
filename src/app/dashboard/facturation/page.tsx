@@ -24,12 +24,14 @@ import { useToast } from '@/hooks/use-toast';
 import { exportToCsv } from '@/lib/utils';
 import type { Invoice, InvoiceStatus } from '@/types';
 import { InvoicePDF } from './components/invoice-pdf';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 export default function FacturationPage() {
   const { invoices, updateInvoiceStatus } = useStock();
   const { toast } = useToast();
   const [invoiceToPrint, setInvoiceToPrint] = useState<Invoice | null>(null);
   const pdfRef = useRef<HTMLDivElement>(null);
+  const isMobile = useIsMobile();
 
   const handleStatusChange = (invoiceId: string, status: InvoiceStatus) => {
     updateInvoiceStatus(invoiceId, status);
@@ -125,7 +127,7 @@ export default function FacturationPage() {
                 <TableHead>Type</TableHead>
                 <TableHead>Client</TableHead>
                 <TableHead>Montant</TableHead>
-                <TableHead>Date</TableHead>
+                {!isMobile && <TableHead>Date</TableHead>}
                 <TableHead>Statut</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -146,7 +148,7 @@ export default function FacturationPage() {
                     <TableCell>
                       {`${invoice.total.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT`}
                     </TableCell>
-                    <TableCell>{format(new Date(invoice.invoiceDate), "d MMM yy", { locale: fr })}</TableCell>
+                    {!isMobile && <TableCell>{format(new Date(invoice.invoiceDate), "d MMM yy", { locale: fr })}</TableCell>}
                     <TableCell>
                        <Badge variant={
                           invoice.status === 'Payée' || invoice.status === 'Accepté' || invoice.status === 'Livré' ? 'default' : 
@@ -229,7 +231,7 @@ export default function FacturationPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center h-24">
+                  <TableCell colSpan={isMobile ? 6 : 7} className="text-center h-24">
                     Aucun document à afficher.
                   </TableCell>
                 </TableRow>
