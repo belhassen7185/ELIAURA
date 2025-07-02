@@ -15,8 +15,8 @@ export default {
         'login-gradient': 'linear-gradient(to right, #84fab0, #8fd3f4)',
       },
       fontFamily: {
-        body: ['Poppins', 'sans-serif'],
-        headline: ['Poppins', 'sans-serif'],
+        body: ['Inter', 'sans-serif'],
+        headline: ['Inter', 'sans-serif'],
         code: ['monospace'],
       },
       colors: {
