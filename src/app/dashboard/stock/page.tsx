@@ -89,7 +89,7 @@ export default function StockPage() {
                 <Package className="h-6 w-6" />
               </div>
               <div className="flex-1">
-                <p className="text-2xl font-bold">{totalStockQuantity}</p>
+                <p className="text-xl font-bold">{totalStockQuantity}</p>
                 <p className="text-sm text-muted-foreground">Stock total</p>
               </div>
             </div>
@@ -111,7 +111,7 @@ export default function StockPage() {
                 <PackageX className="h-6 w-6" />
               </div>
               <div className="flex-1">
-                <p className="text-2xl font-bold">{damagedStockQuantity}</p>
+                <p className="text-xl font-bold">{damagedStockQuantity}</p>
                 <p className="text-sm text-muted-foreground">Stock endommagé</p>
               </div>
             </div>
@@ -129,7 +129,7 @@ export default function StockPage() {
         <Card className="bg-sidebar-gradient text-primary-foreground">
             <CardContent className="p-6 flex flex-col justify-center items-center h-full text-center">
                 <p className="text-sm text-primary-foreground/80">Revenu estimé</p>
-                <p className="text-2xl font-bold mt-1">
+                <p className="text-xl font-bold mt-1">
                     {estimatedRevenue.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT
                 </p>
             </CardContent>

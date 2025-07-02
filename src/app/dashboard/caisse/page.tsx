@@ -93,7 +93,7 @@ export default function CaissePage() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+            <div className="text-xl font-bold">
               {totalRevenue.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT
             </div>
             <p className="text-xs text-muted-foreground">Total des revenus des ventes</p>
@@ -105,7 +105,7 @@ export default function CaissePage() {
             <Download className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+            <div className="text-xl font-bold">
               {totalDeposits.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT
             </div>
             <p className="text-xs text-muted-foreground">Ex: fonds de caisse, factures</p>
@@ -117,7 +117,7 @@ export default function CaissePage() {
             <Receipt className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+            <div className="text-xl font-bold">
               {totalExpenses.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT
             </div>
              <p className="text-xs text-muted-foreground">Total des dépenses enregistrées</p>
@@ -129,7 +129,7 @@ export default function CaissePage() {
             <Wallet className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className={`text-2xl font-bold ${balance >= 0 ? '' : 'text-destructive'}`}>
+            <div className={`text-xl font-bold ${balance >= 0 ? '' : 'text-destructive'}`}>
               {balance.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT
             </div>
              <p className="text-xs text-muted-foreground">Solde actuel de la caisse</p>
