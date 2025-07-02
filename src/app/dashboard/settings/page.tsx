@@ -1,6 +1,7 @@
 
 'use client';
 
+import { useEffect, useState } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,12 +21,19 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import { useTheme } from "next-themes";
 
 
 export default function SettingsPage() {
   const { user } = useAuth();
   const { resetAllData } = useStock();
   const { toast } = useToast();
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleReset = async () => {
     const success = await resetAllData();
@@ -77,7 +85,7 @@ export default function SettingsPage() {
           <CardHeader>
             <CardTitle>Apparence</CardTitle>
             <CardDescription>
-              Personnalisez l'apparence de l'application. Le changement de thème sera bientôt disponible.
+              Personnalisez l'apparence de l'application.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -90,7 +98,13 @@ export default function SettingsPage() {
                   Activez le thème sombre pour une expérience visuelle différente.
                 </p>
               </div>
-              <Switch id="dark-mode" disabled />
+              {mounted && (
+                <Switch 
+                  id="dark-mode" 
+                  checked={theme === 'dark'}
+                  onCheckedChange={(checked) => setTheme(checked ? 'dark' : 'light')}
+                />
+              )}
             </div>
           </CardContent>
         </Card>
