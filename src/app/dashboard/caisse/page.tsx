@@ -233,6 +233,7 @@ export default function CaissePage() {
           </div>
         </CardHeader>
         <CardContent>
+          <div className="w-full overflow-x-auto">
            <Table>
             <TableHeader>
               <TableRow>
@@ -262,6 +263,7 @@ export default function CaissePage() {
               )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
     </div>

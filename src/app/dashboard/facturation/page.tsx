@@ -118,6 +118,7 @@ export default function FacturationPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          <div className="w-full overflow-x-auto">
            <Table>
             <TableHeader>
               <TableRow>
@@ -236,6 +237,7 @@ export default function FacturationPage() {
               )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
       

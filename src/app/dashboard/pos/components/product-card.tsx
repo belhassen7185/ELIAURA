@@ -98,11 +98,9 @@ export function ProductCard({ product, onTransfer }: ProductCardProps) {
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="quantity" className="text-right">
-                  Quantité
-                </Label>
-                <div className="col-span-3 flex items-center space-x-2">
+              <div className="space-y-2">
+                <Label htmlFor="quantity">Quantité</Label>
+                <div className="flex items-center space-x-2">
                    <Button variant="outline" size="icon" className="h-8 w-8" onClick={decrement}>
                       <Minus className="h-4 w-4" />
                     </Button>
@@ -123,14 +121,12 @@ export function ProductCard({ product, onTransfer }: ProductCardProps) {
                     </Button>
                 </div>
               </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label className="text-right">
-                  Vers
-                </Label>
+              <div className="space-y-2">
+                <Label>Vers</Label>
                 <RadioGroup 
                   value={destinationType} 
                   onValueChange={(value: DestinationType) => setDestinationType(value)} 
-                  className="col-span-3"
+                  className="flex items-center space-x-4"
                 >
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="Point de Vente" id="dest-pos" />
@@ -143,30 +139,24 @@ export function ProductCard({ product, onTransfer }: ProductCardProps) {
                 </RadioGroup>
               </div>
               {destinationType === 'Point de Vente' && (
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="unit-price" className="text-right">
-                    Prix Unitaire
-                  </Label>
+                <div className="space-y-2">
+                  <Label htmlFor="unit-price">Prix Unitaire</Label>
                   <Input
                     id="unit-price"
                     type="number"
                     step="0.001"
                     value={unitPrice}
                     onChange={(e) => setUnitPrice(parseFloat(e.target.value) || 0)}
-                    className="col-span-3"
                   />
                 </div>
               )}
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="dest-name" className="text-right">
-                  Nom
-                </Label>
+              <div className="space-y-2">
+                <Label htmlFor="dest-name">Nom</Label>
                 <Input
                   id="dest-name"
                   value={destinationName}
                   onChange={(e) => setDestinationName(e.target.value)}
                   placeholder={destinationType === 'Point de Vente' ? "Nom du point de vente" : 'Nom du client/plateforme'}
-                  className="col-span-3"
                 />
               </div>
             </div>

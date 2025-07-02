@@ -112,6 +112,7 @@ export default function DeliveryPage() {
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
+          <div className="w-full overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -152,6 +153,7 @@ export default function DeliveryPage() {
               )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
       
@@ -163,6 +165,7 @@ export default function DeliveryPage() {
           </CardTitle>
         </CardHeader>
         <CardContent>
+          <div className="w-full overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -196,6 +199,7 @@ export default function DeliveryPage() {
               )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
       
@@ -207,6 +211,7 @@ export default function DeliveryPage() {
           </CardTitle>
         </CardHeader>
         <CardContent>
+          <div className="w-full overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -233,6 +238,7 @@ export default function DeliveryPage() {
               )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
 

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useStock } from '@/hooks/use-stock';
@@ -43,6 +44,7 @@ export default function PointsDeVentePage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
+                <div className="w-full overflow-x-auto">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -63,6 +65,7 @@ export default function PointsDeVentePage() {
                     ))}
                   </TableBody>
                 </Table>
+                </div>
               </CardContent>
             </Card>
           )
