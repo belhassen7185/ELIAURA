@@ -128,6 +128,9 @@ export const columns: ColumnDef<Product>[] = [
    {
     accessorKey: 'type',
     header: 'Type',
+    meta: {
+        hideOnMobile: true,
+    },
   },
   {
     accessorKey: 'stock',
@@ -173,7 +176,10 @@ export const columns: ColumnDef<Product>[] = [
         const date = new Date(row.getValue('dateAdded'))
         const formatted = new Intl.DateTimeFormat('fr-FR').format(date)
         return <div className="font-medium">{formatted}</div>
-    }
+    },
+    meta: {
+        hideOnMobile: true,
+    },
   },
   {
     id: 'actions',

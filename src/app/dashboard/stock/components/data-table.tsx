@@ -11,6 +11,7 @@ import {
   getSortedRowModel,
   ColumnFiltersState,
   getFilteredRowModel,
+  RowData,
 } from '@tanstack/react-table';
 
 import {
@@ -22,6 +23,13 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
+import { useIsMobile } from '@/hooks/use-mobile';
+
+declare module '@tanstack/react-table' {
+  interface ColumnMeta<TData extends RowData, TValue> {
+    hideOnMobile?: boolean
+  }
+}
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -29,12 +37,23 @@ interface DataTableProps<TData, TValue> {
 }
 
 export function DataTable<TData, TValue>({
-  columns,
+  columns: originalColumns,
   data,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
     []
+  );
+  
+  const isMobile = useIsMobile();
+
+  const columns = React.useMemo(
+    () => isMobile
+      ? originalColumns.filter(
+          (col) => !col.meta?.hideOnMobile
+        )
+      : originalColumns,
+    [isMobile, originalColumns]
   );
 
   const table = useReactTable({
