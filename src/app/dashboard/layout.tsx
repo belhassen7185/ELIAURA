@@ -4,6 +4,7 @@
 import React, { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { useAuth } from "@/hooks/use-auth";
 import {
   SidebarProvider,
@@ -76,6 +77,18 @@ export default function DashboardLayout({
           <Logo />
         </SidebarHeader>
         <SidebarContent>
+          <div className="p-2">
+            <div className="relative aspect-[2/1] w-full overflow-hidden rounded-md group-data-[collapsible=icon]:hidden">
+                <Image
+                    src="https://placehold.co/250x125.png"
+                    alt="Image de présentation"
+                    fill
+                    className="object-cover"
+                    data-ai-hint="office team"
+                    priority
+                />
+            </div>
+          </div>
           <SidebarMenu>
             {availableNavItems.map((item) => (
               <SidebarMenuItem key={item.href}>
