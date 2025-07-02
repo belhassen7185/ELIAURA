@@ -1,23 +1,19 @@
-
 "use client";
 
 import React, { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import { useAuth } from "@/hooks/use-auth";
 import {
   SidebarProvider,
   Sidebar,
-  SidebarHeader,
   SidebarContent,
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarInset,
-  SidebarTrigger
+  SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { Logo } from "@/components/logo";
 import { UserNav } from "@/components/user-nav";
 import {
   LayoutGrid,
@@ -73,21 +69,7 @@ export default function DashboardLayout({
   return (
     <SidebarProvider>
       <Sidebar>
-        <SidebarHeader>
-          <Logo />
-        </SidebarHeader>
-        <SidebarContent>
-          <div className="p-2 flex justify-center group-data-[collapsible=icon]:hidden">
-                <Image
-                    src="/logo.png"
-                    alt="Logo Eliaura"
-                    width={150}
-                    height={89}
-                    className="rounded-md"
-                    data-ai-hint="company logo"
-                    priority
-                />
-          </div>
+        <SidebarContent className="pt-8">
           <SidebarMenu>
             {availableNavItems.map((item) => (
               <SidebarMenuItem key={item.href}>
