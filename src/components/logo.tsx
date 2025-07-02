@@ -6,8 +6,8 @@ export function Logo() {
        <Image 
         src="/logo.png" 
         alt="Eliaura Logo"
-        width={140}
-        height={40}
+        width={180}
+        height={50}
         data-ai-hint="logo wordmark"
         priority
       />

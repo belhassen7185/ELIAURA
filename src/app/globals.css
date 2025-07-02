@@ -4,38 +4,38 @@
 
 @layer base {
   :root {
-    --background: 210 20% 95%;
+    --background: 210 20% 98%;
     --foreground: 222.2 47.4% 11.2%;
     --card: 0 0% 100%;
     --card-foreground: 222.2 47.4% 11.2%;
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 47.4% 11.2%;
-    --primary: 210 65% 50%;
+    --primary: 175 70% 40%;
     --primary-foreground: 210 40% 98%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
     --muted: 210 40% 96.1%;
     --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 180 55% 40%;
+    --accent: 175 60% 30%;
     --accent-foreground: 210 40% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 210 65% 50%;
+    --ring: 175 70% 40%;
     --radius: 0.5rem;
-    --chart-1: 210 65% 50%;
-    --chart-2: 180 55% 40%;
-    --chart-3: 25 80% 45%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    --chart-1: 175 70% 40%;
+    --chart-2: 175 60% 50%;
+    --chart-3: 175 50% 60%;
+    --chart-4: 175 40% 70%;
+    --chart-5: 175 30% 80%;
     --sidebar-foreground: 0 0% 100%;
     --sidebar-primary: 355.7 100% 97.3%;
     --sidebar-primary-foreground: 20 14.3% 4.1%;
-    --sidebar-accent: 158 92% 30%;
+    --sidebar-accent: 175 60% 30%;
     --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 158 92% 25%;
-    --sidebar-ring: 152 63% 52%;
+    --sidebar-border: 175 92% 25%;
+    --sidebar-ring: 175 70% 40%;
   }
 
   .dark {
@@ -45,7 +45,7 @@
     --card-foreground: 210 40% 98%;
     --popover: 222.2 84% 4.9%;
     --popover-foreground: 210 40% 98%;
-    --primary: 210 40% 98%;
+    --primary: 175 70% 50%;
     --primary-foreground: 222.2 47.4% 11.2%;
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
@@ -57,20 +57,20 @@
     --destructive-foreground: 210 40% 98%;
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
-    --ring: 210 40% 98%;
+    --ring: 175 70% 50%;
     --radius: 0.5rem;
-    --chart-1: 142 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    --chart-1: 175 70% 50%;
+    --chart-2: 175 60% 60%;
+    --chart-3: 175 50% 70%;
+    --chart-4: 175 40% 80%;
+    --chart-5: 175 30% 90%;
     --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 210 40% 98%;
     --sidebar-primary-foreground: 222.2 47.4% 11.2%;
-    --sidebar-accent: 158 89% 20%;
+    --sidebar-accent: 175 60% 30%;
     --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 158 95% 15%;
-    --sidebar-ring: 152 63% 52%;
+    --sidebar-border: 175 95% 15%;
+    --sidebar-ring: 175 70% 50%;
   }
 
   * {
