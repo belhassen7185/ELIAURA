@@ -7,7 +7,7 @@ import { useStock } from '@/hooks/use-stock';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { FileDown, PlusCircle, MoreHorizontal, FileText, Pencil } from "lucide-react";
+import { PlusCircle, MoreHorizontal, FileText, Pencil } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { format } from 'date-fns';
@@ -21,7 +21,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
-import { exportToCsv } from '@/lib/utils';
 import type { Invoice, InvoiceStatus } from '@/types';
 import { InvoicePDF } from './components/invoice-pdf';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -40,15 +39,6 @@ export default function FacturationPage() {
       description: `Le document a été marqué comme "${status}".`,
     });
   };
-
-  const handleExportSingle = (invoice: Invoice) => {
-    const filename = `${invoice.docType.toLowerCase().replace(' ', '_')}_${invoice.invoiceNumber}.csv`;
-    exportToCsv([invoice], filename);
-    toast({
-      title: "Exportation réussie",
-      description: `Le document ${invoice.invoiceNumber} a été exporté.`,
-    });
-  }
 
   const handleDownloadPdf = (invoice: Invoice) => {
     setInvoiceToPrint(invoice);
@@ -177,10 +167,6 @@ export default function FacturationPage() {
                           <DropdownMenuItem onClick={() => handleDownloadPdf(invoice)}>
                             <FileText className="mr-2 h-4 w-4" />
                             Télécharger (PDF)
-                          </DropdownMenuItem>
-                           <DropdownMenuItem onClick={() => handleExportSingle(invoice)}>
-                            <FileDown className="mr-2 h-4 w-4" />
-                            Télécharger (CSV)
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => navigator.clipboard.writeText(invoice.id)}>
                             Copier l'ID
