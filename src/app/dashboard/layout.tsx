@@ -77,17 +77,16 @@ export default function DashboardLayout({
           <Logo />
         </SidebarHeader>
         <SidebarContent>
-          <div className="p-2">
-            <div className="relative aspect-[2/1] w-full overflow-hidden rounded-md group-data-[collapsible=icon]:hidden">
+          <div className="p-2 flex justify-center group-data-[collapsible=icon]:hidden">
                 <Image
-                    src="https://placehold.co/250x125.png"
+                    src="https://placehold.co/240x120.png"
                     alt="Image de présentation"
-                    fill
-                    className="object-cover"
+                    width={240}
+                    height={120}
+                    className="rounded-md object-cover"
                     data-ai-hint="office team"
                     priority
                 />
-            </div>
           </div>
           <SidebarMenu>
             {availableNavItems.map((item) => (
