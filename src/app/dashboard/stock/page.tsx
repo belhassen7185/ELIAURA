@@ -39,7 +39,7 @@ export default function StockPage() {
 
   if (loading) {
     return (
-        <div className="h-full flex-1 flex-col space-y-8 p-8 md:flex">
+        <div className="h-full flex-1 flex-col space-y-8 p-4 md:p-8 md:flex">
              <div className="flex items-center justify-between space-y-2">
                 <div>
                     <Skeleton className="h-8 w-64" />
@@ -64,7 +64,7 @@ export default function StockPage() {
   }
 
   return (
-    <div className="h-full flex-1 flex-col space-y-8 md:flex">
+    <div className="h-full flex-1 flex-col space-y-8 p-4 md:p-8 md:flex">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Gestion des stocks</h2>
