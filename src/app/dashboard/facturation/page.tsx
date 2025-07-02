@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -147,7 +146,7 @@ export default function FacturationPage() {
                     <TableCell>
                       {`${invoice.total.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT`}
                     </TableCell>
-                    <TableCell>{format(new Date(invoice.invoiceDate), "d MMMM yyyy", { locale: fr })}</TableCell>
+                    <TableCell>{format(new Date(invoice.invoiceDate), "d MMM yy", { locale: fr })}</TableCell>
                     <TableCell>
                        <Badge variant={
                           invoice.status === 'Payée' || invoice.status === 'Accepté' || invoice.status === 'Livré' ? 'default' : 

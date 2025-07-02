@@ -294,10 +294,10 @@ export default function ModifierFacturePage() {
                                             </Select>
                                         </TableCell>
                                         <TableCell>
-                                            <Input type="number" min="0" value={item.quantity} onChange={(e) => handleItemChange(item.id, 'quantity', parseInt(e.target.value) || 0)} className="w-20" />
+                                            <Input type="number" min="0" value={item.quantity} onChange={(e) => handleItemChange(item.id, 'quantity', parseInt(e.target.value) || 0)} />
                                         </TableCell>
                                         <TableCell>
-                                            <Input type="number" min="0" value={item.freeQuantity} onChange={(e) => handleItemChange(item.id, 'freeQuantity', parseInt(e.target.value) || 0)} className="w-20" />
+                                            <Input type="number" min="0" value={item.freeQuantity} onChange={(e) => handleItemChange(item.id, 'freeQuantity', parseInt(e.target.value) || 0)} />
                                         </TableCell>
                                         <TableCell>
                                           <Input 
@@ -305,12 +305,12 @@ export default function ModifierFacturePage() {
                                               step="0.001"
                                               value={item.unitPrice} 
                                               onChange={(e) => handleItemChange(item.id, 'unitPrice', parseFloat(e.target.value) || 0)} 
-                                              className="w-28 text-right"
+                                              className="text-right"
                                               placeholder="Prix"
                                           />
                                         </TableCell>
                                         <TableCell>
-                                            <Input type="number" min="0" max="100" value={item.discount} onChange={(e) => handleItemChange(item.id, 'discount', parseInt(e.target.value) || 0)} className="w-20" />
+                                            <Input type="number" min="0" max="100" value={item.discount} onChange={(e) => handleItemChange(item.id, 'discount', parseInt(e.target.value) || 0)} />
                                         </TableCell>
                                         <TableCell className="text-right">
                                             {item.total.toFixed(3)} DT
