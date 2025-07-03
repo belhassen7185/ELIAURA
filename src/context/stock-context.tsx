@@ -63,9 +63,9 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       
       if (productsSnapshot.empty || force) {
         if (force) {
-          console.log("Forcing database seed...");
+          // console.log("Forcing database seed...");
         } else {
-          console.log("Database is empty. Seeding with initial data...");
+          // console.log("Database is empty. Seeding with initial data...");
         }
         const batch = writeBatch(db);
 
@@ -90,7 +90,7 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
         });
 
         await batch.commit();
-        console.log("Database seeded successfully.");
+        // console.log("Database seeded successfully.");
       }
     } catch (error) {
       console.error("Error seeding database:", error);
@@ -406,7 +406,6 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const resetAllData = async (): Promise<boolean> => {
-    console.log("Resetting all database data...");
     setLoading(true);
     try {
         const collectionsToDelete = ['products', 'sales', 'transfers', 'invoices', 'transactions'];
@@ -420,7 +419,6 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
                     batch.delete(doc.ref);
                 });
                 await batch.commit();
-                console.log(`Collection "${collectionName}" cleared.`);
             }
         }
         await seedDatabase(true);
