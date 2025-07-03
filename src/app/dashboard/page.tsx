@@ -10,6 +10,7 @@ import { Package, DollarSign, ShoppingCart, Warehouse, Truck, PackageX, Gift, In
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Product } from "@/types";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function ProductStats({ product }: { product: Product }) {
   const { getProductStockDetails } = useStock();
@@ -172,9 +173,29 @@ function PointOfSaleStats({ pdvName }: { pdvName: string }) {
 
 
 export default function DashboardPage() {
-  const { products, sales, transfers } = useStock();
+  const { products, sales, transfers, loading } = useStock();
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const [selectedPdv, setSelectedPdv] = useState<string | null>(null);
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+          <Skeleton className="h-[108px] w-full" />
+          <Skeleton className="h-[108px] w-full" />
+          <Skeleton className="h-[108px] w-full" />
+        </div>
+        <div className="grid gap-6 grid-cols-1 md:grid-cols-2">
+          <Skeleton className="h-[240px] w-full" />
+          <Skeleton className="h-[240px] w-full" />
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-7 gap-4">
+          <Skeleton className="col-span-1 lg:col-span-4 h-[426px]" />
+          <Skeleton className="col-span-1 lg:col-span-3 h-[426px]" />
+        </div>
+      </div>
+    );
+  }
 
   const totalStock = products.reduce((sum, product) => sum + product.stock, 0);
   const totalRevenue = sales.reduce(
