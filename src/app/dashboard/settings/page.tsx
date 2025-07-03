@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState } from "react";
@@ -60,27 +59,6 @@ export default function SettingsPage() {
         </p>
       </div>
       <div className="space-y-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Profil</CardTitle>
-            <CardDescription>
-              Mettez à jour les informations de votre profil.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Nom</Label>
-                <Input id="name" defaultValue={user?.name || 'Administrateur'} />
-              </div>
-               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" value={user?.email || ''} readOnly />
-              </div>
-            </div>
-            <Button>Enregistrer les modifications</Button>
-          </CardContent>
-        </Card>
         <Card>
           <CardHeader>
             <CardTitle>Apparence</CardTitle>
