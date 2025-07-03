@@ -26,6 +26,7 @@ import {
   FileText,
   ClipboardList,
 } from "lucide-react";
+import Image from 'next/image';
 
 const navItems = [
   { href: "/dashboard", icon: LayoutGrid, label: "Tableau de bord", roles: ["admin", "depot", "delivery", "pos"] },
@@ -71,6 +72,16 @@ export default function DashboardLayout({
     <SidebarProvider>
       <Sidebar>
         <SidebarContent className="pt-8">
+          <div className="px-4 pb-4 flex justify-center">
+            <Image
+              src="https://placehold.co/150x150.png"
+              alt="Eliaura"
+              width={150}
+              height={150}
+              className="rounded-full"
+              data-ai-hint="eliaura brand image"
+            />
+          </div>
           <SidebarMenu>
             {availableNavItems.map((item) => (
               <SidebarMenuItem key={item.href}>
