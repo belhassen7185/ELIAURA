@@ -73,7 +73,7 @@ export default function DashboardLayout({
         <SidebarContent className="pt-8">
           <div className="px-4 pb-4 flex justify-center">
             <Image
-              src="https://placehold.co/150x150.png"
+              src="https://i.imgur.com/8QZJ1yB.png"
               alt="Image de présentation"
               width={150}
               height={150}
