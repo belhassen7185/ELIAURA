@@ -74,12 +74,11 @@ export default function DashboardLayout({
         <SidebarContent className="pt-8">
           <div className="px-4 pb-4 flex justify-center">
             <Image
-              src="https://placehold.co/150x150.png"
-              alt="Eliaura"
+              src="/logo.png"
+              alt="Image de présentation"
               width={150}
-              height={150}
-              className="rounded-full"
-              data-ai-hint="eliaura brand image"
+              height={89}
+              data-ai-hint="presentation image"
             />
           </div>
           <SidebarMenu>
