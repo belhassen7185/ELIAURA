@@ -1,9 +1,9 @@
+
 "use client";
 
 import React, { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import { useAuth } from "@/hooks/use-auth";
 import {
   SidebarProvider,
@@ -71,17 +71,6 @@ export default function DashboardLayout({
     <SidebarProvider>
       <Sidebar>
         <SidebarContent className="pt-8">
-           <div className="mb-4 px-2">
-            <Image
-              src="/logo.png"
-              alt="Eliaura"
-              width={150}
-              height={89}
-              className="mx-auto"
-              data-ai-hint="company logo"
-              priority
-            />
-          </div>
           <SidebarMenu>
             {availableNavItems.map((item) => (
               <SidebarMenuItem key={item.href}>
