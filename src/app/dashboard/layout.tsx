@@ -74,12 +74,12 @@ export default function DashboardLayout({
         <SidebarContent className="pt-8">
           <div className="px-4 pb-4 flex justify-center">
             <Image
-              src="https://i.imgur.com/pY1XfM5.png"
-              alt="Image de présentation"
+              src="https://i.imgur.com/CzXTtJV.jpg"
+              alt="Image de test"
               width={150}
               height={150}
               className="rounded-full"
-              data-ai-hint="presentation image"
+              data-ai-hint="test image"
             />
           </div>
           <SidebarMenu>
