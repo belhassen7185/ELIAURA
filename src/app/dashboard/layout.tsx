@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
+import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/hooks/use-auth";
@@ -71,9 +72,8 @@ export default function DashboardLayout({
       <Sidebar>
         <SidebarContent className="pt-8">
           <div className="px-4 pb-4 flex justify-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="https://placehold.co/150x150.png"
+            <Image
+              src="https://i.imgur.com/i40y8v2.png"
               alt="Logo Eliaura"
               width={150}
               height={150}
