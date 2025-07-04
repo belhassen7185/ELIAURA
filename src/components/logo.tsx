@@ -1,29 +1,16 @@
 import React from 'react';
+import Image from 'next/image';
 
 export function Logo() {
   return (
     <div className="flex items-center justify-center" data-ai-id="logo-container">
-      <svg 
-        width="140" 
-        height="40" 
-        viewBox="0 0 140 40" 
-        xmlns="http://www.w3.org/2000/svg" 
-        className="fill-current text-sidebar-foreground"
-      >
-        <title>Eliaura</title>
-        <text 
-          x="50%" 
-          y="50%" 
-          dominantBaseline="middle" 
-          textAnchor="middle" 
-          fontFamily="Inter, sans-serif" 
-          fontSize="26" 
-          fontWeight="bold"
-          letterSpacing="1"
-        >
-          ELIAURA
-        </text>
-      </svg>
+      <Image
+        src="https://placehold.co/140x40.png"
+        alt="Eliaura Logo"
+        width={140}
+        height={40}
+        data-ai-hint="company logo"
+      />
     </div>
   );
 }
