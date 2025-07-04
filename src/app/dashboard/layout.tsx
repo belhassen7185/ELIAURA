@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useEffect } from "react";
@@ -74,7 +73,7 @@ export default function DashboardLayout({
           <div className="px-4 pb-4 flex justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="https://i.imgur.com/CzXTtJV.jpg"
+              src="https://placehold.co/150x150.png"
               alt="Logo Eliaura"
               width={150}
               height={150}
