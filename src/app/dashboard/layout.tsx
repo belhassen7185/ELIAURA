@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect } from "react";
-import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/hooks/use-auth";
@@ -26,6 +25,7 @@ import {
   FileText,
   ClipboardList,
 } from "lucide-react";
+import { Logo } from "@/components/logo";
 
 const navItems = [
   { href: "/dashboard", icon: LayoutGrid, label: "Tableau de bord", roles: ["admin", "depot", "delivery", "pos"] },
@@ -71,14 +71,8 @@ export default function DashboardLayout({
     <SidebarProvider>
       <Sidebar>
         <SidebarContent className="pt-8">
-          <div className="px-4 pb-4 flex justify-center">
-            <Image
-              src="https://i.imgur.com/i40y8v2.png"
-              alt="Logo Eliaura"
-              width={150}
-              height={150}
-              className="rounded-full"
-            />
+          <div className="px-4 pb-4">
+            <Logo />
           </div>
           <SidebarMenu>
             {availableNavItems.map((item) => (
