@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from "react";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -21,6 +21,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { useTheme } from "next-themes";
+import { KeyRound } from "lucide-react";
 
 
 export default function SettingsPage() {
@@ -29,9 +30,14 @@ export default function SettingsPage() {
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const [deliveryApiKey, setDeliveryApiKey] = useState('');
 
   useEffect(() => {
     setMounted(true);
+    const savedKey = localStorage.getItem('deliveryApiKey');
+    if (savedKey) {
+        setDeliveryApiKey(savedKey);
+    }
   }, []);
 
   const handleReset = async () => {
@@ -48,6 +54,14 @@ export default function SettingsPage() {
             description: "Une erreur s'est produite. Consultez la console pour plus de détails.",
         });
     }
+  };
+  
+  const handleSaveApiKey = () => {
+    localStorage.setItem('deliveryApiKey', deliveryApiKey);
+    toast({
+        title: "Clé API sauvegardée",
+        description: "L'intégration avec la société de livraison est configurée.",
+    });
   };
 
   return (
@@ -86,6 +100,34 @@ export default function SettingsPage() {
             </div>
           </CardContent>
         </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle>Intégrations</CardTitle>
+                <CardDescription>
+                    Connectez des services externes comme votre société de livraison.
+                </CardDescription>
+            </Header>
+            <CardContent>
+                <div className="space-y-2">
+                    <Label htmlFor="delivery-api-key">Clé API de la société de livraison</Label>
+                    <div className="flex items-center gap-2">
+                        <KeyRound className="h-5 w-5 text-muted-foreground" />
+                        <Input 
+                            id="delivery-api-key" 
+                            type="password"
+                            placeholder="Collez votre clé API ici" 
+                            value={deliveryApiKey}
+                            onChange={(e) => setDeliveryApiKey(e.target.value)}
+                        />
+                    </div>
+                </div>
+            </CardContent>
+            <CardFooter>
+                <Button onClick={handleSaveApiKey}>Sauvegarder la clé</Button>
+            </CardFooter>
+        </Card>
+
         <Card>
             <CardHeader>
                 <CardTitle>Réinitialisation des données</CardTitle>
