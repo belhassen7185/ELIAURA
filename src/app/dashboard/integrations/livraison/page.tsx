@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Check, KeyRound, ArrowLeft } from "lucide-react";
+import { KeyRound, ArrowLeft } from "lucide-react";
 
 export default function LivraisonIntegrationPage() {
   const { toast } = useToast();
@@ -53,20 +53,6 @@ export default function LivraisonIntegrationPage() {
                         alt="First Delivery Logo"
                         className="object-contain w-full h-auto"
                     />
-                </div>
-                <div className="flex flex-wrap items-center justify-center gap-3">
-                     <Button variant="outline" className="border-primary text-primary hover:bg-primary/10">
-                        <Check className="mr-2 h-4 w-4" />
-                        Ajouter
-                    </Button>
-                     <Button variant="outline" className="border-primary text-primary hover:bg-primary/10">
-                        <Check className="mr-2 h-4 w-4" />
-                        Suivie
-                    </Button>
-                     <Button variant="outline" className="border-primary text-primary hover:bg-primary/10">
-                        <Check className="mr-2 h-4 w-4" />
-                        Bordereaux
-                    </Button>
                 </div>
             </div>
             <div className="mt-6 border-t pt-6">
