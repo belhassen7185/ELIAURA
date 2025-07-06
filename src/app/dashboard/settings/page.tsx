@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { useAuth } from "@/hooks/use-auth";
 import { useStock } from "@/hooks/use-stock";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -25,7 +24,6 @@ import { KeyRound } from "lucide-react";
 
 
 export default function SettingsPage() {
-  const { user } = useAuth();
   const { resetAllData } = useStock();
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
@@ -107,7 +105,7 @@ export default function SettingsPage() {
                 <CardDescription>
                     Connectez des services externes comme votre société de livraison.
                 </CardDescription>
-            </Header>
+            </CardHeader>
             <CardContent>
                 <div className="space-y-2">
                     <Label htmlFor="delivery-api-key">Clé API de la société de livraison</Label>
