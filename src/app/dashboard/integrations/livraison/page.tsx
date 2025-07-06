@@ -50,7 +50,7 @@ export default function LivraisonIntegrationPage() {
             <div className="flex flex-col md:flex-row items-center gap-6 md:gap-10">
                 <div className="w-48 flex-shrink-0">
                      <img 
-                        src="https://i.imgur.com/k9Q2aLg.png" 
+                        src="/first-delivery-logo.png" 
                         alt="First Delivery Logo"
                         className="object-contain w-full h-auto"
                     />
