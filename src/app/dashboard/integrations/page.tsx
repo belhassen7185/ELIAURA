@@ -26,7 +26,7 @@ export default function IntegrationsPage() {
             </CardContent>
             <div className="max-h-0 overflow-hidden opacity-0 transition-all duration-300 ease-in-out group-hover:max-h-40 group-hover:opacity-100">
                 <div className="border-t p-4">
-                  <div className="inline-flex items-center justify-between gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 w-full">
+                  <div className="inline-flex items-center justify-between gap-2 whitespace-nowrap rounded-md text-sm font-medium bg-primary text-primary-foreground h-10 px-4 py-2 w-full">
                     <div className="flex items-center gap-2">
                         <Link2 className="h-4 w-4" />
                         <span>Intégrer</span>
