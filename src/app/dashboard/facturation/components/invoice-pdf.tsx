@@ -17,7 +17,7 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
     <div ref={ref} className="p-10 bg-white text-black font-sans text-sm w-[210mm] min-h-[297mm] flex flex-col">
       <div className="pb-8 border-b">
         <div className="text-center">
-          <h1 className="text-3xl font-bold text-gray-800">ELIAURA</h1>
+          <h1 className="text-3xl font-bold text-gray-800">ALCHIMIE PHARMA</h1>
           <p className="text-xl text-gray-600 mt-1 uppercase">{invoice.docType}</p>
           <p className="text-gray-500">N° {invoice.invoiceNumber}</p>
         </div>
@@ -102,9 +102,10 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
 
       <div className="mt-auto pt-16 text-xs">
         <div className="border-t border-gray-300 pt-4 text-gray-600">
-            <p className="font-bold text-gray-700">ELIAURA</p>
-            <p>123 Rue de l'Inventaire, Tunis, Tunisie</p>
-            <p>contact@eliaura.com</p>
+            <p className="font-bold text-gray-700">ALCHIMIE PHARMA</p>
+            <p>9 rue hassan hosni abdel waheb , Mornag , Ben Arous , 2090</p>
+            <p>Matricule fiscal: 1900119 G/A/M 000</p>
+            <p>eliaura.tn@gmail.com</p>
         </div>
         <div className="mt-8 text-center text-gray-500">
             <p>Merci pour votre confiance.</p>

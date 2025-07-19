@@ -50,7 +50,7 @@ export default function StockPage() {
           heightLeft -= (pdfHeight - 20);
         }
         
-        const filename = `rapport_stock_eliaura.pdf`;
+        const filename = `rapport_stock_alchimie_pharma.pdf`;
         pdf.save(filename);
         toast({
           title: "Téléchargement PDF",
@@ -179,7 +179,7 @@ export default function StockPage() {
 
       {productsToPrint && (
         <div style={{ position: 'absolute', left: '-9999px', top: 'auto' }}>
-            <StockPDF ref={pdfRef} products={productsToPrint} companyName="ELIAURA" />
+            <StockPDF ref={pdfRef} products={productsToPrint} companyName="ALCHIMIE PHARMA" />
         </div>
       )}
     </div>

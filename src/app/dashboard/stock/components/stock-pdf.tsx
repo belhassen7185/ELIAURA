@@ -49,8 +49,9 @@ export const StockPDF = forwardRef<HTMLDivElement, StockPDFProps>(({ products, c
       <div className="mt-auto pt-16 text-xs">
         <div className="border-t border-gray-300 pt-4 text-gray-600">
             <p className="font-bold text-gray-700">{companyName}</p>
-            <p>123 Rue de l'Inventaire, Tunis, Tunisie</p>
-            <p>contact@eliaura.com</p>
+            <p>9 rue hassan hosni abdel waheb , Mornag , Ben Arous , 2090</p>
+            <p>Matricule fiscal: 1900119 G/A/M 000</p>
+            <p>eliaura.tn@gmail.com</p>
         </div>
       </div>
     </div>
