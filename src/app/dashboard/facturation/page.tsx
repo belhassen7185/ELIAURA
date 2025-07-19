@@ -35,17 +35,14 @@ import { useAuth } from '@/hooks/use-auth';
 import type { Invoice, InvoiceStatus } from '@/types';
 import { InvoicePDF } from './components/invoice-pdf';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 
 export default function FacturationPage() {
   const { invoices, updateInvoiceStatus, deleteInvoice } = useStock();
-  const { reauthenticate } = useAuth();
+  const { user } = useAuth();
   const { toast } = useToast();
   const [invoiceToPrint, setInvoiceToPrint] = useState<Invoice | null>(null);
   const [invoiceToDelete, setInvoiceToDelete] = useState<Invoice | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [password, setPassword] = useState('');
   const pdfRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
 
@@ -101,28 +98,10 @@ export default function FacturationPage() {
   const openDeleteDialog = (invoice: Invoice) => {
     setInvoiceToDelete(invoice);
     setIsDeleteDialogOpen(true);
-    setPassword('');
   };
 
   const handleConfirmDelete = async () => {
-    if (!invoiceToDelete || !password) {
-      toast({
-        variant: 'destructive',
-        title: 'Erreur',
-        description: 'Mot de passe requis.',
-      });
-      return;
-    }
-
-    const isAuthenticated = await reauthenticate(password);
-    if (!isAuthenticated) {
-      toast({
-        variant: 'destructive',
-        title: 'Échec de la suppression',
-        description: 'Le mot de passe est incorrect.',
-      });
-      return;
-    }
+    if (!invoiceToDelete) return;
 
     await deleteInvoice(invoiceToDelete.id);
     toast({
@@ -171,7 +150,7 @@ export default function FacturationPage() {
                 <TableHead>Montant</TableHead>
                 {!isMobile && <TableHead>Date</TableHead>}
                 <TableHead>Statut</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                {user?.role === 'admin' && <TableHead className="text-right">Actions</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -200,77 +179,79 @@ export default function FacturationPage() {
                           {invoice.status}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" className="h-8 w-8 p-0">
-                            <span className="sr-only">Ouvrir le menu</span>
-                            <MoreHorizontal className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                           <Link href={`/dashboard/facturation/modifier/${invoice.id}`} passHref>
-                            <DropdownMenuItem>
-                              <Pencil className="mr-2 h-4 w-4" />
-                              Modifier
+                    {user?.role === 'admin' && (
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" className="h-8 w-8 p-0">
+                              <span className="sr-only">Ouvrir le menu</span>
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                            <Link href={`/dashboard/facturation/modifier/${invoice.id}`} passHref>
+                              <DropdownMenuItem>
+                                <Pencil className="mr-2 h-4 w-4" />
+                                Modifier
+                              </DropdownMenuItem>
+                            </Link>
+                            <DropdownMenuItem onClick={() => handleDownloadPdf(invoice)}>
+                              <FileText className="mr-2 h-4 w-4" />
+                              Télécharger (PDF)
                             </DropdownMenuItem>
-                          </Link>
-                          <DropdownMenuItem onClick={() => handleDownloadPdf(invoice)}>
-                            <FileText className="mr-2 h-4 w-4" />
-                            Télécharger (PDF)
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => openDeleteDialog(invoice)} className="text-destructive focus:text-destructive focus:bg-destructive/10">
-                              <Trash2 className="mr-2 h-4 w-4" />
-                              Supprimer
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuLabel>Changer le statut</DropdownMenuLabel>
-                          {invoice.docType === 'Facture' ? (
-                            <>
-                              <DropdownMenuItem disabled={invoice.status === 'Payée'} onClick={() => handleStatusChange(invoice.id, 'Payée')}>
-                                Marquer comme Payée
-                              </DropdownMenuItem>
-                              <DropdownMenuItem disabled={invoice.status === 'En attente'} onClick={() => handleStatusChange(invoice.id, 'En attente')}>
-                                Marquer comme En attente
-                              </DropdownMenuItem>
-                              <DropdownMenuItem disabled={invoice.status === 'En retard'} onClick={() => handleStatusChange(invoice.id, 'En retard')}>
-                                Marquer comme En retard
-                              </DropdownMenuItem>
-                            </>
-                          ) : invoice.docType === 'Devis' ? (
-                            <>
-                              <DropdownMenuItem disabled={invoice.status === 'Accepté'} onClick={() => handleStatusChange(invoice.id, 'Accepté')}>
-                                Marquer comme Accepté
-                              </DropdownMenuItem>
-                              <DropdownMenuItem disabled={invoice.status === 'Refusé'} onClick={() => handleStatusChange(invoice.id, 'Refusé')}>
-                                Marquer comme Refusé
-                              </DropdownMenuItem>
-                               <DropdownMenuItem disabled={invoice.status === 'Annulé'} onClick={() => handleStatusChange(invoice.id, 'Annulé')}>
-                                Marquer comme Annulé
-                              </DropdownMenuItem>
-                            </>
-                          ) : (
-                             <>
-                              <DropdownMenuItem disabled={invoice.status === 'Livré'} onClick={() => handleStatusChange(invoice.id, 'Livré')}>
-                                Marquer comme Livré
-                              </DropdownMenuItem>
-                              <DropdownMenuItem disabled={invoice.status === 'En attente'} onClick={() => handleStatusChange(invoice.id, 'En attente')}>
-                                Marquer comme En attente
-                              </DropdownMenuItem>
-                               <DropdownMenuItem disabled={invoice.status === 'Annulé'} onClick={() => handleStatusChange(invoice.id, 'Annulé')}>
-                                Marquer comme Annulé
-                              </DropdownMenuItem>
-                            </>
-                          )}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
+                            <DropdownMenuItem onClick={() => openDeleteDialog(invoice)} className="text-destructive focus:text-destructive focus:bg-destructive/10">
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Supprimer
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuLabel>Changer le statut</DropdownMenuLabel>
+                            {invoice.docType === 'Facture' ? (
+                              <>
+                                <DropdownMenuItem disabled={invoice.status === 'Payée'} onClick={() => handleStatusChange(invoice.id, 'Payée')}>
+                                  Marquer comme Payée
+                                </DropdownMenuItem>
+                                <DropdownMenuItem disabled={invoice.status === 'En attente'} onClick={() => handleStatusChange(invoice.id, 'En attente')}>
+                                  Marquer comme En attente
+                                </DropdownMenuItem>
+                                <DropdownMenuItem disabled={invoice.status === 'En retard'} onClick={() => handleStatusChange(invoice.id, 'En retard')}>
+                                  Marquer comme En retard
+                                </DropdownMenuItem>
+                              </>
+                            ) : invoice.docType === 'Devis' ? (
+                              <>
+                                <DropdownMenuItem disabled={invoice.status === 'Accepté'} onClick={() => handleStatusChange(invoice.id, 'Accepté')}>
+                                  Marquer comme Accepté
+                                </DropdownMenuItem>
+                                <DropdownMenuItem disabled={invoice.status === 'Refusé'} onClick={() => handleStatusChange(invoice.id, 'Refusé')}>
+                                  Marquer comme Refusé
+                                </DropdownMenuItem>
+                                <DropdownMenuItem disabled={invoice.status === 'Annulé'} onClick={() => handleStatusChange(invoice.id, 'Annulé')}>
+                                  Marquer comme Annulé
+                                </DropdownMenuItem>
+                              </>
+                            ) : (
+                              <>
+                                <DropdownMenuItem disabled={invoice.status === 'Livré'} onClick={() => handleStatusChange(invoice.id, 'Livré')}>
+                                  Marquer comme Livré
+                                </DropdownMenuItem>
+                                <DropdownMenuItem disabled={invoice.status === 'En attente'} onClick={() => handleStatusChange(invoice.id, 'En attente')}>
+                                  Marquer comme En attente
+                                </DropdownMenuItem>
+                                <DropdownMenuItem disabled={invoice.status === 'Annulé'} onClick={() => handleStatusChange(invoice.id, 'Annulé')}>
+                                  Marquer comme Annulé
+                                </DropdownMenuItem>
+                              </>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    )}
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={isMobile ? 6 : 7} className="text-center h-24">
+                  <TableCell colSpan={isMobile ? 6 : (user?.role === 'admin' ? 7 : 6)} className="text-center h-24">
                     Aucun document à afficher.
                   </TableCell>
                 </TableRow>
@@ -292,25 +273,13 @@ export default function FacturationPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Confirmer la suppression</AlertDialogTitle>
             <AlertDialogDescription>
-              Cette action est irréversible. Pour supprimer le document <strong>{invoiceToDelete?.invoiceNumber}</strong>, veuillez entrer votre mot de passe.
+              Cette action est irréversible. Voulez-vous vraiment supprimer le document <strong>{invoiceToDelete?.invoiceNumber}</strong> ?
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <div className="py-4 space-y-2">
-            <Label htmlFor="password">Mot de passe</Label>
-            <Input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Entrez votre mot de passe"
-              autoFocus
-            />
-          </div>
           <AlertDialogFooter>
             <AlertDialogCancel>Annuler</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirmDelete}
-              disabled={!password}
               className={buttonVariants({ variant: "destructive" })}
             >
               Supprimer le document
