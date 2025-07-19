@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useEffect } from "react";
+import React, from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/hooks/use-auth";
@@ -27,6 +28,7 @@ import {
   Puzzle,
 } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const navItems = [
   { href: "/dashboard", icon: LayoutGrid, label: "Tableau de bord", roles: ["admin", "depot", "delivery", "pos"] },
@@ -49,25 +51,13 @@ export default function DashboardLayout({
   const router = useRouter();
   const pathname = usePathname();
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!loading && !user) {
       router.push("/login");
     }
   }, [user, loading, router]);
 
-  if (loading) {
-    return (
-      <div className="flex h-screen w-full items-center justify-center">
-        Vérification de la session...
-      </div>
-    );
-  }
-
-  if (!user) {
-    return null;
-  }
-
-  const availableNavItems = navItems.filter(item => item.roles.includes(user.role));
+  const availableNavItems = navItems.filter(item => user && item.roles.includes(user.role));
 
   return (
     <SidebarProvider>
@@ -77,19 +67,29 @@ export default function DashboardLayout({
             <Logo />
           </div>
           <SidebarMenu>
-            {availableNavItems.map((item) => (
-              <SidebarMenuItem key={item.href}>
-                <Link href={item.href} passHref>
-                  <SidebarMenuButton
-                    isActive={pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard')}
-                    tooltip={{ children: item.label }}
-                  >
-                    <item.icon />
-                    <span>{item.label}</span>
-                  </SidebarMenuButton>
-                </Link>
-              </SidebarMenuItem>
-            ))}
+            {loading ? (
+                <>
+                    {Array.from({ length: 5 }).map((_, i) => (
+                         <SidebarMenuItem key={i}>
+                            <Skeleton className="h-8 w-full" />
+                         </SidebarMenuItem>
+                    ))}
+                </>
+            ) : (
+                availableNavItems.map((item) => (
+                <SidebarMenuItem key={item.href}>
+                    <Link href={item.href} passHref>
+                    <SidebarMenuButton
+                        isActive={pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard')}
+                        tooltip={{ children: item.label }}
+                    >
+                        <item.icon />
+                        <span>{item.label}</span>
+                    </SidebarMenuButton>
+                    </Link>
+                </SidebarMenuItem>
+                ))
+            )}
           </SidebarMenu>
         </SidebarContent>
       </Sidebar>
