@@ -29,6 +29,7 @@ interface StockContextType {
   addInvoice: (invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => Promise<void>;
   updateInvoice: (invoiceId: string, invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => Promise<void>;
   updateInvoiceStatus: (invoiceId: string, status: InvoiceStatus) => Promise<void>;
+  deleteInvoice: (invoiceId: string) => Promise<void>;
   addTransaction: (description: string, amount: number, type: 'deposit' | 'expense') => Promise<void>;
   updateStock: (productId: string, newStock: number) => Promise<void>;
   recordSale: (productId: string, quantity: number, soldBy: string) => Promise<boolean>;
@@ -195,6 +196,10 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       invoiceDate: Timestamp.fromDate(new Date(invoiceData.invoiceDate)),
     });
   };
+
+  const deleteInvoice = async (invoiceId: string) => {
+    await deleteDoc(doc(db, 'invoices', invoiceId));
+  }
 
   const updateStock = async (productId: string, newStock: number) => {
     const productRef = doc(db, "products", productId);
@@ -442,6 +447,7 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       addInvoice,
       updateInvoice,
       updateInvoiceStatus,
+      deleteInvoice,
       addTransaction,
       updateStock, 
       recordSale,

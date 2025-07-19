@@ -6,8 +6,8 @@ import html2canvas from 'html2canvas';
 import { useStock } from '@/hooks/use-stock';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
-import { PlusCircle, MoreHorizontal, FileText, Pencil } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { PlusCircle, MoreHorizontal, FileText, Pencil, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { format } from 'date-fns';
@@ -20,15 +20,32 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/use-auth';
 import type { Invoice, InvoiceStatus } from '@/types';
 import { InvoicePDF } from './components/invoice-pdf';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 export default function FacturationPage() {
-  const { invoices, updateInvoiceStatus } = useStock();
+  const { invoices, updateInvoiceStatus, deleteInvoice } = useStock();
+  const { reauthenticate } = useAuth();
   const { toast } = useToast();
   const [invoiceToPrint, setInvoiceToPrint] = useState<Invoice | null>(null);
+  const [invoiceToDelete, setInvoiceToDelete] = useState<Invoice | null>(null);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [password, setPassword] = useState('');
   const pdfRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
 
@@ -80,6 +97,41 @@ export default function FacturationPage() {
       });
     }
   }, [invoiceToPrint, toast]);
+
+  const openDeleteDialog = (invoice: Invoice) => {
+    setInvoiceToDelete(invoice);
+    setIsDeleteDialogOpen(true);
+    setPassword('');
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!invoiceToDelete || !password) {
+      toast({
+        variant: 'destructive',
+        title: 'Erreur',
+        description: 'Mot de passe requis.',
+      });
+      return;
+    }
+
+    const isAuthenticated = await reauthenticate(password);
+    if (!isAuthenticated) {
+      toast({
+        variant: 'destructive',
+        title: 'Échec de la suppression',
+        description: 'Le mot de passe est incorrect.',
+      });
+      return;
+    }
+
+    await deleteInvoice(invoiceToDelete.id);
+    toast({
+      title: 'Document supprimé',
+      description: `Le document #${invoiceToDelete.invoiceNumber} a été supprimé.`,
+    });
+    setIsDeleteDialogOpen(false);
+    setInvoiceToDelete(null);
+  };
 
 
   return (
@@ -168,8 +220,9 @@ export default function FacturationPage() {
                             <FileText className="mr-2 h-4 w-4" />
                             Télécharger (PDF)
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => navigator.clipboard.writeText(invoice.id)}>
-                            Copier l'ID
+                          <DropdownMenuItem onClick={() => openDeleteDialog(invoice)} className="text-destructive focus:text-destructive focus:bg-destructive/10">
+                              <Trash2 className="mr-2 h-4 w-4" />
+                              Supprimer
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
                           <DropdownMenuLabel>Changer le statut</DropdownMenuLabel>
@@ -233,6 +286,38 @@ export default function FacturationPage() {
             <InvoicePDF ref={pdfRef} invoice={invoiceToPrint} />
         </div>
       )}
+
+      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmer la suppression</AlertDialogTitle>
+            <AlertDialogDescription>
+              Cette action est irréversible. Pour supprimer le document <strong>{invoiceToDelete?.invoiceNumber}</strong>, veuillez entrer votre mot de passe.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="py-4 space-y-2">
+            <Label htmlFor="password">Mot de passe</Label>
+            <Input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Entrez votre mot de passe"
+              autoFocus
+            />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleConfirmDelete}
+              disabled={!password}
+              className={buttonVariants({ variant: "destructive" })}
+            >
+              Supprimer le document
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
