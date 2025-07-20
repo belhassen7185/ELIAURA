@@ -15,8 +15,12 @@ import {
   limit,
   getDocs,
   Timestamp,
+  getDoc,
+  collectionGroup,
+  where,
+  orderBy,
 } from "firebase/firestore";
-import { Product, Sale, ProductStockDetails, Transfer, DestinationType, Invoice, Transaction, InvoiceStatus } from "@/types";
+import { Product, Sale, ProductStockDetails, Transfer, DestinationType, Invoice, Transaction, InvoiceStatus, DocType, User } from "@/types";
 import { initialProducts, initialSales, initialTransfers, initialInvoices } from "@/lib/data";
 
 interface StockContextType {
@@ -177,14 +181,24 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const addInvoice = async (invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => {
-    let prefix = 'FVE';
-    if (invoiceData.docType === 'Devis') prefix = 'DEV';
-    else if (invoiceData.docType === 'Bon de livraison') prefix = 'BL';
+    const { docType } = invoiceData;
+
+    const invoicesCollection = collection(db, 'invoices');
+    const q = query(invoicesCollection, where('docType', '==', docType), orderBy('invoiceDate', 'desc'));
+    const querySnapshot = await getDocs(q);
     
-    await addDoc(collection(db, 'invoices'), {
+    const nextNumber = querySnapshot.size + 1;
+
+    let prefix = 'FVE';
+    if (docType === 'Devis') prefix = 'DEV';
+    else if (docType === 'Bon de livraison') prefix = 'BL';
+    
+    const invoiceNumber = `${prefix}-${String(nextNumber).padStart(3, '0')}`;
+
+    await addDoc(invoicesCollection, {
       ...invoiceData,
       invoiceDate: Timestamp.fromDate(new Date(invoiceData.invoiceDate)),
-      invoiceNumber: `${prefix}-${String(Date.now()).slice(-6)}`,
+      invoiceNumber: invoiceNumber,
       status: 'En attente',
     });
   };

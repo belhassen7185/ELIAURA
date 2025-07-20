@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useStock } from '@/hooks/use-stock';
@@ -21,7 +22,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import type { Product, InvoiceItem, DocType, Invoice } from '@/types';
 
 export default function CreerFacturePage() {
-  const { products, addInvoice } = useStock();
+  const { products, addInvoice, invoices } = useStock();
   const router = useRouter();
   const { toast } = useToast();
   
@@ -31,18 +32,22 @@ export default function CreerFacturePage() {
   const [invoiceDate, setInvoiceDate] = useState<Date | undefined>();
   const [items, setItems] = useState<InvoiceItem[]>([]);
   const [docType, setDocType] = useState<DocType>('Facture');
-  const [documentNumber, setDocumentNumber] = useState('');
+
+  const documentNumber = useMemo(() => {
+    const relevantInvoices = invoices.filter(inv => inv.docType === docType);
+    const nextNumber = relevantInvoices.length + 1;
+
+    let prefix = 'FVE';
+    if (docType === 'Devis') prefix = 'DEV';
+    if (docType === 'Bon de livraison') prefix = 'BL';
+    
+    return `${prefix}-${String(nextNumber).padStart(3, '0')}`;
+  }, [docType, invoices]);
 
   useEffect(() => {
     setInvoiceDate(new Date());
   }, []);
 
-  useEffect(() => {
-    let prefix = 'FVE';
-    if (docType === 'Devis') prefix = 'DEV';
-    if (docType === 'Bon de livraison') prefix = 'BL';
-    setDocumentNumber(`${prefix}-${String(Date.now()).slice(-6)}`);
-  }, [docType]);
 
   const handleAddItem = () => {
     const newItem: InvoiceItem = {
