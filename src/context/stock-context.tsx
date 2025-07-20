@@ -186,17 +186,17 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     const { docType } = invoiceData;
 
     const invoicesCollection = collection(db, 'invoices');
-    const q = query(invoicesCollection, where('docType', '==', docType));
+    const q = query(invoicesCollection, where('docType', '==', docType), orderBy('invoiceNumber', 'desc'), limit(1));
     const querySnapshot = await getDocs(q);
     
     let maxNum = 0;
-    querySnapshot.forEach(doc => {
-      const numStr = doc.data().invoiceNumber.split('-')[1];
-      const num = parseInt(numStr, 10);
-      if (num > maxNum) {
-        maxNum = num;
-      }
-    });
+    if (!querySnapshot.empty) {
+        const lastInvoice = querySnapshot.docs[0].data();
+        const numStr = lastInvoice.invoiceNumber.split('-').pop();
+        if (numStr) {
+            maxNum = parseInt(numStr, 10);
+        }
+    }
     
     const nextNumber = maxNum + 1;
 

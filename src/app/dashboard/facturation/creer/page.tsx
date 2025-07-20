@@ -37,10 +37,13 @@ export default function CreerFacturePage() {
     const relevantInvoices = invoices.filter(inv => inv.docType === docType);
     let maxNum = 0;
     relevantInvoices.forEach(inv => {
-      const numStr = inv.invoiceNumber.split('-')[1];
-      const num = parseInt(numStr, 10);
-      if (num > maxNum) {
-        maxNum = num;
+      // Extract number from FVE-001, DEV-002 etc.
+      const numStr = inv.invoiceNumber.split('-').pop();
+      if (numStr) {
+        const num = parseInt(numStr, 10);
+        if (!isNaN(num) && num > maxNum) {
+          maxNum = num;
+        }
       }
     });
 
@@ -214,7 +217,7 @@ export default function CreerFacturePage() {
                             <Input id="client-name" value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Nom de l'entreprise ou du particulier" />
                         </div>
                          <div className="space-y-2">
-                            <Label htmlFor="invoice-number">Numéro du {getDocName()}</Label>
+                            <Label htmlFor="invoice-number">Numéro du {getDocName()} (provisoire)</Label>
                             <Input id="invoice-number" value={documentNumber} readOnly />
                         </div>
                     </div>
