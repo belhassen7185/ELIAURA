@@ -35,7 +35,16 @@ export default function CreerFacturePage() {
 
   const documentNumber = useMemo(() => {
     const relevantInvoices = invoices.filter(inv => inv.docType === docType);
-    const nextNumber = relevantInvoices.length + 1;
+    let maxNum = 0;
+    relevantInvoices.forEach(inv => {
+      const numStr = inv.invoiceNumber.split('-')[1];
+      const num = parseInt(numStr, 10);
+      if (num > maxNum) {
+        maxNum = num;
+      }
+    });
+
+    const nextNumber = maxNum + 1;
 
     let prefix = 'FVE';
     if (docType === 'Devis') prefix = 'DEV';

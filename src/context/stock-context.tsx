@@ -22,6 +22,8 @@ import {
 } from "firebase/firestore";
 import { Product, Sale, ProductStockDetails, Transfer, DestinationType, Invoice, Transaction, InvoiceStatus, DocType, User } from "@/types";
 import { initialProducts, initialSales, initialTransfers, initialInvoices } from "@/lib/data";
+import { EmailAuthProvider, reauthenticateWithCredential } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 
 interface StockContextType {
   products: Product[];
@@ -184,10 +186,19 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     const { docType } = invoiceData;
 
     const invoicesCollection = collection(db, 'invoices');
-    const q = query(invoicesCollection, where('docType', '==', docType), orderBy('invoiceDate', 'desc'));
+    const q = query(invoicesCollection, where('docType', '==', docType));
     const querySnapshot = await getDocs(q);
     
-    const nextNumber = querySnapshot.size + 1;
+    let maxNum = 0;
+    querySnapshot.forEach(doc => {
+      const numStr = doc.data().invoiceNumber.split('-')[1];
+      const num = parseInt(numStr, 10);
+      if (num > maxNum) {
+        maxNum = num;
+      }
+    });
+    
+    const nextNumber = maxNum + 1;
 
     let prefix = 'FVE';
     if (docType === 'Devis') prefix = 'DEV';
