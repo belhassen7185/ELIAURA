@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -35,14 +36,16 @@ import { useAuth } from '@/hooks/use-auth';
 import type { Invoice, InvoiceStatus } from '@/types';
 import { InvoicePDF } from './components/invoice-pdf';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { Input } from '@/components/ui/input';
 
 export default function FacturationPage() {
   const { invoices, updateInvoiceStatus, deleteInvoice } = useStock();
-  const { user } = useAuth();
+  const { user, reauthenticate } = useAuth();
   const { toast } = useToast();
   const [invoiceToPrint, setInvoiceToPrint] = useState<Invoice | null>(null);
   const [invoiceToDelete, setInvoiceToDelete] = useState<Invoice | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [password, setPassword] = useState('');
   const pdfRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
 
@@ -61,31 +64,34 @@ export default function FacturationPage() {
   useEffect(() => {
     if (invoiceToPrint && pdfRef.current) {
       const input = pdfRef.current;
-      html2canvas(input, { scale: 2 }).then((canvas) => {
+      html2canvas(input, { scale: 3, useCORS: true }).then((canvas) => {
         const imgData = canvas.toDataURL('image/png');
         const pdf = new jsPDF('p', 'mm', 'a4');
         const pdfWidth = pdf.internal.pageSize.getWidth();
         const pdfHeight = pdf.internal.pageSize.getHeight();
+        
         const canvasWidth = canvas.width;
         const canvasHeight = canvas.height;
         const ratio = canvasWidth / canvasHeight;
-        const imgWidth = pdfWidth - 20; // with margin
-        const imgHeight = imgWidth / ratio;
-        let heightLeft = imgHeight;
-        let position = 10;
 
-        pdf.addImage(imgData, 'PNG', 10, position, imgWidth, imgHeight);
-        heightLeft -= (pdfHeight - 20);
-
-        while (heightLeft > 0) {
-          position = -pdfHeight + 20;
-          pdf.addPage();
-          pdf.addImage(imgData, 'PNG', 10, position, imgWidth, imgHeight);
-          heightLeft -= (pdfHeight- 20);
-        }
+        let imgWidth = pdfWidth - 20; // margin 10mm on each side
+        let imgHeight = imgWidth / ratio;
         
-        const filename = `${invoiceToPrint.docType.toLowerCase().replace(' ', '_')}_${invoiceToPrint.invoiceNumber}.pdf`;
+        // If the calculated height is greater than the page height,
+        // scale based on height instead to fit on one page.
+        if (imgHeight > pdfHeight - 20) {
+            imgHeight = pdfHeight - 20; // margin 10mm top and bottom
+            imgWidth = imgHeight * ratio;
+        }
+
+        const x = (pdfWidth - imgWidth) / 2;
+        const y = 10; // 10mm margin top
+
+        pdf.addImage(imgData, 'PNG', x, y, imgWidth, imgHeight);
+        
+        const filename = `${invoiceToPrint.docType.toLowerCase().replace(/ /g, '_')}_${invoiceToPrint.invoiceNumber}.pdf`;
         pdf.save(filename);
+
         toast({
           title: "Téléchargement PDF",
           description: `Le document ${filename} a été généré.`,
@@ -97,19 +103,30 @@ export default function FacturationPage() {
 
   const openDeleteDialog = (invoice: Invoice) => {
     setInvoiceToDelete(invoice);
+    setPassword('');
     setIsDeleteDialogOpen(true);
   };
 
   const handleConfirmDelete = async () => {
-    if (!invoiceToDelete) return;
+    if (!invoiceToDelete || !user) return;
 
-    await deleteInvoice(invoiceToDelete.id);
-    toast({
-      title: 'Document supprimé',
-      description: `Le document #${invoiceToDelete.invoiceNumber} a été supprimé.`,
-    });
-    setIsDeleteDialogOpen(false);
-    setInvoiceToDelete(null);
+    const isAuthenticated = await reauthenticate(password);
+
+    if (isAuthenticated) {
+        await deleteInvoice(invoiceToDelete.id);
+        toast({
+            title: 'Document supprimé',
+            description: `Le document #${invoiceToDelete.invoiceNumber} a été supprimé.`,
+        });
+        setIsDeleteDialogOpen(false);
+        setInvoiceToDelete(null);
+    } else {
+        toast({
+            variant: "destructive",
+            title: 'Échec de la suppression',
+            description: 'Le mot de passe est incorrect.',
+        });
+    }
   };
 
 
@@ -136,7 +153,7 @@ export default function FacturationPage() {
         <CardHeader>
           <CardTitle>Liste des documents</CardTitle>
           <CardDescription>
-            Voici la liste des documents récents.
+            Voici la liste de tous les documents générés.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -273,13 +290,23 @@ export default function FacturationPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Confirmer la suppression</AlertDialogTitle>
             <AlertDialogDescription>
-              Cette action est irréversible. Voulez-vous vraiment supprimer le document <strong>{invoiceToDelete?.invoiceNumber}</strong> ?
+              Cette action est irréversible. Pour supprimer le document <strong>{invoiceToDelete?.invoiceNumber}</strong>, veuillez saisir votre mot de passe.
             </AlertDialogDescription>
           </AlertDialogHeader>
+          <div className="py-2">
+            <Input 
+                id="password"
+                type="password"
+                placeholder="Votre mot de passe"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
           <AlertDialogFooter>
             <AlertDialogCancel>Annuler</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirmDelete}
+              disabled={!password}
               className={buttonVariants({ variant: "destructive" })}
             >
               Supprimer le document
