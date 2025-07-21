@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { forwardRef } from 'react';
@@ -12,6 +13,9 @@ interface InvoicePDFProps {
 
 export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice }, ref) => {
   if (!invoice) return null;
+
+  const showFreeQuantityColumn = invoice.items.some(item => item.freeQuantity && item.freeQuantity > 0);
+  const showDiscountColumn = invoice.items.some(item => item.discount && item.discount > 0);
 
   return (
     <div ref={ref} className="p-10 bg-white text-black font-sans text-sm w-[210mm] min-h-[297mm] flex flex-col">
@@ -43,9 +47,9 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
           <tr className="bg-gray-100 text-left text-gray-600 uppercase text-xs">
             <th className="p-3 font-semibold">Description</th>
             <th className="p-3 text-center font-semibold">Qté</th>
-            <th className="p-3 text-center font-semibold">Gratuit</th>
+            {showFreeQuantityColumn && <th className="p-3 text-center font-semibold">Gratuit</th>}
             <th className="p-3 text-right font-semibold">Prix Unitaire</th>
-            <th className="p-3 text-center font-semibold">Remise (%)</th>
+            {showDiscountColumn && <th className="p-3 text-center font-semibold">Remise (%)</th>}
             <th className="p-3 text-right font-semibold">Total</th>
           </tr>
         </thead>
@@ -54,9 +58,9 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
             <tr key={item.id} className="border-b border-gray-100">
               <td className="p-3">{item.productName}</td>
               <td className="p-3 text-center">{item.quantity}</td>
-              <td className="p-3 text-center">{item.freeQuantity || 0}</td>
+              {showFreeQuantityColumn && <td className="p-3 text-center">{item.freeQuantity || 0}</td>}
               <td className="p-3 text-right">{item.unitPrice.toFixed(3)} DT</td>
-              <td className="p-3 text-center">{item.discount || 0}%</td>
+              {showDiscountColumn && <td className="p-3 text-center">{item.discount || 0}%</td>}
               <td className="p-3 text-right">{item.total.toFixed(3)} DT</td>
             </tr>
           ))}
