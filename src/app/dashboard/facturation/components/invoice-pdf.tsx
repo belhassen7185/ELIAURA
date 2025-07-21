@@ -45,8 +45,8 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
       <table className="w-full mt-10">
         <thead>
           <tr className="bg-gray-100 text-left text-gray-600 uppercase text-xs">
-            <th className="p-3 font-semibold">Description</th>
             <th className="p-3 text-center font-semibold">Qté</th>
+            <th className="p-3 font-semibold">Description</th>
             {showFreeQuantityColumn && <th className="p-3 text-center font-semibold">Gratuit</th>}
             <th className="p-3 text-right font-semibold">Prix Unitaire</th>
             {showDiscountColumn && <th className="p-3 text-center font-semibold">Remise (%)</th>}
@@ -56,8 +56,8 @@ export const InvoicePDF = forwardRef<HTMLDivElement, InvoicePDFProps>(({ invoice
         <tbody>
           {invoice.items.map((item: InvoiceItem) => (
             <tr key={item.id} className="border-b border-gray-100">
-              <td className="p-3">{item.productName}</td>
               <td className="p-3 text-center">{item.quantity}</td>
+              <td className="p-3">{item.productName}</td>
               {showFreeQuantityColumn && <td className="p-3 text-center">{item.freeQuantity || 0}</td>}
               <td className="p-3 text-right">{item.unitPrice.toFixed(3)} DT</td>
               {showDiscountColumn && <td className="p-3 text-center">{item.discount || 0}%</td>}
