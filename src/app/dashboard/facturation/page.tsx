@@ -77,8 +77,6 @@ export default function FacturationPage() {
         let imgWidth = pdfWidth - 20; // margin 10mm on each side
         let imgHeight = imgWidth / ratio;
         
-        // If the calculated height is greater than the page height,
-        // scale based on height instead to fit on one page.
         if (imgHeight > pdfHeight - 20) {
             imgHeight = pdfHeight - 20; // margin 10mm top and bottom
             imgWidth = imgHeight * ratio;

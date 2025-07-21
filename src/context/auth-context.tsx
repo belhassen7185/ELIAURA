@@ -2,7 +2,7 @@
 "use client";
 
 import { createContext, useState, ReactNode, useEffect } from "react";
-import { User as FirebaseUser, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { User as FirebaseUser, onAuthStateChanged, signInWithEmailAndPassword, signOut, EmailAuthProvider, reauthenticateWithCredential } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { User } from "@/types";
 
@@ -11,6 +11,7 @@ interface AuthContextType {
   loading: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
+  reauthenticate: (password: string) => Promise<boolean>;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -79,9 +80,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await signOut(auth);
     setUser(null);
   };
+  
+  const reauthenticate = async (password: string): Promise<boolean> => {
+    const currentUser = auth.currentUser;
+    if (!currentUser || !currentUser.email) return false;
+    
+    const credential = EmailAuthProvider.credential(currentUser.email, password);
+    try {
+      await reauthenticateWithCredential(currentUser, credential);
+      return true;
+    } catch (error) {
+      console.error("Re-authentication failed:", error);
+      return false;
+    }
+  }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, reauthenticate }}>
       {children}
     </AuthContext.Provider>
   );
