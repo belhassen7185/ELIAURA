@@ -17,11 +17,27 @@ interface AuthContextType {
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const mapFirebaseUserToAppUser = (firebaseUser: FirebaseUser): User => {
+    // A simple logic to map Firebase user to your app's user structure
+    // In a real app, you might fetch user roles from Firestore here.
+    const email = firebaseUser.email || "no-email@example.com";
+    let role: User['role'] = "pos"; // default role
+    let name = "Point de Vente";
+    if (email.startsWith('admin')) {
+        role = "admin";
+        name = "Administrateur";
+    } else if (email.startsWith('depot')) {
+        role = "depot";
+        name = "Personnel Dépôt";
+    } else if (email.startsWith('livreur')) {
+        role = "delivery";
+        name = "Livreur";
+    }
+
     return {
-        name: "Administrateur",
-        email: firebaseUser.email || "no-email@example.com",
-        role: "admin",
-        avatar: firebaseUser.photoURL || `https://placehold.co/100x100.png?text=${(firebaseUser.email || 'A').charAt(0).toUpperCase()}`
+        name,
+        email,
+        role,
+        avatar: firebaseUser.photoURL || `https://placehold.co/100x100.png?text=${name.charAt(0).toUpperCase()}`
     };
 };
 
