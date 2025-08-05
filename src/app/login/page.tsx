@@ -14,7 +14,7 @@ export default function LoginPage() {
   const { login } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
-  const [username, setUsername] = useState("admin");
+  const [username, setUsername] = useState("belhassenbouhajja@gmail.com");
   const [password, setPassword] = useState("admin123");
   const [isLoading, setIsLoading] = useState(false);
 
@@ -22,7 +22,7 @@ export default function LoginPage() {
     e.preventDefault();
     setIsLoading(true);
 
-    const email = username === 'admin' ? 'admin@eliaura.com' : username;
+    const email = username;
     const result = await login(email, password);
 
     if (result.success) {
