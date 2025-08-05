@@ -4,6 +4,8 @@ import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
 // Your web app's Firebase configuration
+// IMPORTANT: Replace the values below with your own Firebase project's configuration
+// You can find this in your project's settings on the Firebase Console
 const firebaseConfig = {
   apiKey: "AIzaSyBp2tDMXgD2kLeh39sV8SgMvY8fZZGfUv8",
   authDomain: "app-pro-373a2.firebaseapp.com",
