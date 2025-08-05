@@ -7,12 +7,13 @@ import { getFirestore } from "firebase/firestore";
 // IMPORTANT: Replace the values below with your own Firebase project's configuration
 // You can find this in your project's settings on the Firebase Console
 const firebaseConfig = {
-  apiKey: "AIzaSyBp2tDMXgD2kLeh39sV8SgMvY8fZZGfUv8",
-  authDomain: "app-pro-373a2.firebaseapp.com",
-  projectId: "app-pro-373a2",
-  storageBucket: "app-pro-373a2.appspot.com",
-  messagingSenderId: "598463548982",
-  appId: "1:598463548982:web:736171f13b6245084931a3"
+  "projectId": "eliaura",
+  "appId": "1:234403797984:web:7786ee1ab383bd19cf6985",
+  "storageBucket": "eliaura.firebasestorage.app",
+  "apiKey": "AIzaSyCJwgNMqhkcZAaTlUNAoawhClnA1uSZV0E",
+  "authDomain": "eliaura.firebaseapp.com",
+  "measurementId": "",
+  "messagingSenderId": "234403797984"
 };
 
 // Initialize Firebase
