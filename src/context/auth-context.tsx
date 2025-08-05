@@ -17,8 +17,6 @@ interface AuthContextType {
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const mapFirebaseUserToAppUser = (firebaseUser: FirebaseUser): User => {
-    // A simple logic to map Firebase user to your app's user structure
-    // In a real app, you might fetch user roles from Firestore here.
     const email = firebaseUser.email || "no-email@example.com";
     let role: User['role'] = "pos"; // default role
     let name = "Point de Vente";
@@ -70,6 +68,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
        setLoading(false);
        let errorMessage = "Une erreur inconnue est survenue.";
        switch (error.code) {
+         case 'auth/invalid-email':
          case 'auth/invalid-credential':
          case 'auth/user-not-found':
          case 'auth/wrong-password':

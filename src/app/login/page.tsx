@@ -61,8 +61,8 @@ export default function LoginPage() {
                   <Label htmlFor="username">Login</Label>
                   <Input
                   id="username"
-                  type="text"
-                  placeholder="admin"
+                  type="email"
+                  placeholder="admin@eliaura.com"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   required
