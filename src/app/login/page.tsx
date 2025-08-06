@@ -14,7 +14,7 @@ export default function LoginPage() {
   const { login } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
-  const [username, setUsername] = useState("admin@eliaura.com");
+  const [username, setUsername] = useState("admin@eliaura.pro");
   const [password, setPassword] = useState("admin123");
   const [isLoading, setIsLoading] = useState(false);
 

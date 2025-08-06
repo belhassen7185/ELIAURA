@@ -2,7 +2,7 @@
 "use client";
 
 import { createContext, useState, ReactNode, useEffect } from "react";
-import { User as FirebaseUser, onAuthStateChanged, signInWithEmailAndPassword, signOut, EmailAuthProvider, reauthenticateWithCredential } from "firebase/auth";
+import { User as FirebaseUser, onAuthStateChanged, signInWithEmailAndPassword, signOut, EmailAuthProvider, reauthenticateWithCredential, createUserWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { User } from "@/types";
 
@@ -65,12 +65,38 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       await signInWithEmailAndPassword(auth, email, password);
       return { success: true };
     } catch (error: any) {
+        if (error.code === 'auth/user-not-found') {
+            // If user does not exist, try to create a new one
+            try {
+                await createUserWithEmailAndPassword(auth, email, password);
+                return { success: true };
+            } catch (creationError: any) {
+                setLoading(false);
+                let errorMessage = "Erreur lors de la création du compte.";
+                 switch (creationError.code) {
+                    case 'auth/email-already-in-use':
+                        errorMessage = "Cette adresse e-mail est déjà utilisée.";
+                        break;
+                    case 'auth/invalid-email':
+                        errorMessage = "L'adresse e-mail n'est pas valide.";
+                        break;
+                    case 'auth/weak-password':
+                        errorMessage = "Le mot de passe est trop faible. Il doit contenir au moins 6 caractères.";
+                        break;
+                    default:
+                         console.error("Firebase Creation Error:", creationError);
+                         errorMessage = "Une erreur technique est survenue lors de la création du compte.";
+                         break;
+                 }
+                return { success: false, error: errorMessage };
+            }
+        }
+
        setLoading(false);
        let errorMessage = "Une erreur inconnue est survenue.";
        switch (error.code) {
          case 'auth/invalid-email':
          case 'auth/invalid-credential':
-         case 'auth/user-not-found':
          case 'auth/wrong-password':
            errorMessage = "L'email ou le mot de passe est incorrect.";
            break;
