@@ -229,12 +229,22 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
 
   const updateInvoice = async (invoiceId: string, invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => {
     const invoiceRef = doc(db, "invoices", invoiceId);
+    const originalInvoice = invoices.find(inv => inv.id === invoiceId);
+    if (!originalInvoice) return;
+
     const updatedData = {
-        ...invoiceData,
+        ...originalInvoice, // Keep existing fields like invoiceNumber and status
+        ...invoiceData,     // Overwrite with new data from form
         invoiceDate: new Date(invoiceData.invoiceDate),
     };
+    
     await updateDoc(invoiceRef, updatedData);
-    setInvoices(prev => prev.map(inv => inv.id === invoiceId ? { ...inv, ...invoiceData } : inv));
+    
+    setInvoices(prev => prev.map(inv => 
+      inv.id === invoiceId 
+        ? { ...updatedData, invoiceDate: updatedData.invoiceDate.toISOString() } 
+        : inv
+    ));
   };
 
   const deleteInvoice = async (invoiceId: string) => {
