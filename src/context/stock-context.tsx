@@ -147,19 +147,20 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
   }, [seedDatabase]);
 
   useEffect(() => {
-      if (!authLoading) {
-          if (user) {
-              fetchData();
-          } else {
-              // Clear data if user logs out
-              setProducts([]);
-              setSales([]);
-              setTransfers([]);
-              setInvoices([]);
-              setTransactions([]);
-              setLoading(false);
-          }
+    // This is a simplified auth check. In a real app, you'd have a proper auth flow.
+    if (!authLoading) {
+      if (user) {
+        fetchData();
+      } else {
+        // Clear data if user logs out
+        setProducts([]);
+        setSales([]);
+        setTransfers([]);
+        setInvoices([]);
+        setTransactions([]);
+        setLoading(false);
       }
+    }
   }, [user, authLoading, fetchData]);
 
   const addTransaction = async (description: string, amount: number, type: 'deposit' | 'expense') => {
@@ -212,9 +213,8 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     
     const invoiceNumber = `${prefix}-${String(nextNumber).padStart(3, '0')}`;
 
-    const newInvoice: Invoice = {
+    const newInvoice: Omit<Invoice, 'id'> = {
         ...invoiceData,
-        id: '', // Will be set by Firestore
         invoiceNumber,
         status: 'En attente',
     };
@@ -224,7 +224,12 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       invoiceDate: new Date(newInvoice.invoiceDate),
     });
 
-    setInvoices(prev => [{ ...newInvoice, id: docRef.id }, ...prev]);
+    const finalInvoice: Invoice = {
+      ...newInvoice,
+      id: docRef.id,
+    };
+
+    setInvoices(prev => [finalInvoice, ...prev]);
   };
 
   const updateInvoice = async (invoiceId: string, invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => {
