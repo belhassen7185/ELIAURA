@@ -31,7 +31,7 @@ interface StockContextType {
   transactions: Transaction[];
   loading: boolean;
   addInvoice: (invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => Promise<void>;
-  updateInvoice: (invoiceId: string, invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => Promise<void>;
+  updateInvoice: (invoiceId: string, invoiceData: Omit<Invoice, 'id'>) => Promise<void>;
   updateInvoiceStatus: (invoiceId: string, status: InvoiceStatus) => Promise<void>;
   deleteInvoice: (invoiceId: string) => Promise<void>;
   addTransaction: (description: string, amount: number, type: 'deposit' | 'expense') => Promise<void>;
@@ -174,7 +174,7 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
         ...newTransaction,
         date: new Date(newTransaction.date)
     });
-    setTransactions(prev => [{ ...newTransaction, id: docRef.id }, ...prev]);
+    setTransactions(prev => [{ ...newTransaction, id: docRef.id }, ...prev].sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
   };
   
   const updateInvoiceStatus = async (invoiceId: string, status: InvoiceStatus) => {
@@ -229,25 +229,22 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       id: docRef.id,
     };
 
-    setInvoices(prev => [finalInvoice, ...prev]);
+    setInvoices(prev => [finalInvoice, ...prev].sort((a, b) => new Date(b.invoiceDate).getTime() - new Date(a.invoiceDate).getTime()));
   };
 
-  const updateInvoice = async (invoiceId: string, invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => {
+  const updateInvoice = async (invoiceId: string, invoiceData: Omit<Invoice, 'id'>) => {
     const invoiceRef = doc(db, "invoices", invoiceId);
-    const originalInvoice = invoices.find(inv => inv.id === invoiceId);
-    if (!originalInvoice) return;
-
-    const updatedData = {
-        ...originalInvoice, // Keep existing fields like invoiceNumber and status
-        ...invoiceData,     // Overwrite with new data from form
+    
+    const updatedDataForDb = {
+        ...invoiceData,
         invoiceDate: new Date(invoiceData.invoiceDate),
     };
     
-    await updateDoc(invoiceRef, updatedData);
+    await updateDoc(invoiceRef, updatedDataForDb);
     
     setInvoices(prev => prev.map(inv => 
       inv.id === invoiceId 
-        ? { ...updatedData, invoiceDate: updatedData.invoiceDate.toISOString() } 
+        ? { ...invoiceData, id: invoiceId } 
         : inv
     ));
   };

@@ -205,7 +205,7 @@ export default function FacturationPage() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                            <Link href={`/dashboard/facturation/modifier/${invoice.id}`} passHref>
+                            <Link href={`/dashboard/modifier-facture/${invoice.id}`} passHref>
                               <DropdownMenuItem>
                                 <Pencil className="mr-2 h-4 w-4" />
                                 Modifier

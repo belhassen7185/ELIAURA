@@ -47,8 +47,15 @@ export default function ModifierFacturePage() {
       setDocType(invoiceToEdit.docType);
       setDocumentNumber(invoiceToEdit.invoiceNumber);
       setLoading(false);
+    } else if (invoices.length > 0) { // If invoices are loaded but this one isn't found
+        toast({
+            variant: "destructive",
+            title: "Facture non trouvée",
+            description: "Impossible de trouver la facture que vous souhaitez modifier.",
+        });
+        router.push('/dashboard/facturation');
     }
-  }, [id, invoices]);
+  }, [id, invoices, router, toast]);
 
   const handleAddItem = () => {
     const newItem: InvoiceItem = {
@@ -131,7 +138,9 @@ export default function ModifierFacturePage() {
       return;
     }
 
-    const invoicePayload: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'> = {
+    const invoicePayload: Omit<Invoice, 'id'> = {
+      invoiceNumber: documentNumber,
+      status: invoices.find(i => i.id === id)?.status || 'En attente',
       docType,
       clientName,
       clientAddress,
