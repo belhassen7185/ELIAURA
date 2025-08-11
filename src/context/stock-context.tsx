@@ -39,7 +39,7 @@ interface StockContextType {
   recordSale: (productId: string, quantity: number, soldBy: string) => Promise<boolean>;
   addProduct: (product: { name: string; type: string; stock: number; price: number; dateAdded: Date; image?: string; }) => Promise<void>;
   updateProduct: (productId: string, productData: { name: string; type: string; stock: number; price: number; dateAdded: Date; image?: string; }) => Promise<void>;
-  deleteInvoice: (invoiceId: string) => Promise<void>;
+  deleteInvoice: (invoiceId: string) => void;
   updateProductField: (productId: string, field: string, value: any) => Promise<void>;
   getProductStockDetails: (productId: string) => ProductStockDetails;
   createTransfer: (data: { productId: string, quantity: number, destinationType: DestinationType, destinationName: string, unitPrice: number }) => Promise<boolean>;
@@ -254,8 +254,8 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     ));
   };
 
-  const deleteInvoice = async (invoiceId: string) => {
-    await deleteDoc(doc(db, 'invoices', invoiceId));
+  const deleteInvoice = (invoiceId: string) => {
+    deleteDoc(doc(db, 'invoices', invoiceId));
     setInvoices(prev => prev.filter(inv => inv.id !== invoiceId));
   }
 

@@ -8,7 +8,7 @@ import { useStock } from '@/hooks/use-stock';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, MoreHorizontal, FileText } from "lucide-react";
+import { PlusCircle, MoreHorizontal, FileText, Pencil } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { format } from 'date-fns';
@@ -162,6 +162,12 @@ export default function FacturationPage() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                             <DropdownMenuItem asChild>
+                                <Link href={`/dashboard/facturation/modifier/${invoice.id}`}>
+                                  <Pencil className="mr-2 h-4 w-4" />
+                                  Modifier
+                                </Link>
+                              </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => handleDownloadPdf(invoice)}>
                               <FileText className="mr-2 h-4 w-4" />
                               Télécharger (PDF)
@@ -213,7 +219,7 @@ export default function FacturationPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={isMobile ? 6 : (user?.role === 'admin' ? 7 : 6)} className="text-center h-24">
+                  <TableCell colSpan={isMobile ? 5 : (user?.role === 'admin' ? 7 : 6)} className="text-center h-24">
                     Aucun document à afficher.
                   </TableCell>
                 </TableRow>
