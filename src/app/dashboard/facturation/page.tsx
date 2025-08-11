@@ -8,7 +8,7 @@ import { useStock } from '@/hooks/use-stock';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, MoreHorizontal, FileText, Trash2 } from "lucide-react";
+import { PlusCircle, MoreHorizontal, FileText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { format } from 'date-fns';
@@ -28,7 +28,7 @@ import { InvoicePDF } from './components/invoice-pdf';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 export default function FacturationPage() {
-  const { invoices, updateInvoiceStatus, deleteInvoice } = useStock();
+  const { invoices, updateInvoiceStatus } = useStock();
   const { user } = useAuth();
   const { toast } = useToast();
   const [invoiceToPrint, setInvoiceToPrint] = useState<Invoice | null>(null);
@@ -84,14 +84,6 @@ export default function FacturationPage() {
       });
     }
   }, [invoiceToPrint, toast]);
-
-  const handleDeleteInvoice = async (invoice: Invoice) => {
-    await deleteInvoice(invoice.id);
-    toast({
-      title: 'Document supprimé',
-      description: `Le document #${invoice.invoiceNumber} a été supprimé.`,
-    });
-  };
 
   return (
     <div className="space-y-6">
@@ -173,10 +165,6 @@ export default function FacturationPage() {
                             <DropdownMenuItem onClick={() => handleDownloadPdf(invoice)}>
                               <FileText className="mr-2 h-4 w-4" />
                               Télécharger (PDF)
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleDeleteInvoice(invoice)} className="text-destructive focus:text-destructive focus:bg-destructive/10">
-                                <Trash2 className="mr-2 h-4 w-4" />
-                                Supprimer
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuLabel>Changer le statut</DropdownMenuLabel>
