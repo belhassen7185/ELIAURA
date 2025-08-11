@@ -7,8 +7,8 @@ import html2canvas from 'html2canvas';
 import { useStock } from '@/hooks/use-stock';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { PlusCircle, MoreHorizontal, FileText, Pencil, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { PlusCircle, MoreHorizontal, FileText, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { format } from 'date-fns';
@@ -21,31 +21,17 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import type { Invoice, InvoiceStatus } from '@/types';
 import { InvoicePDF } from './components/invoice-pdf';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { Input } from '@/components/ui/input';
 
 export default function FacturationPage() {
   const { invoices, updateInvoiceStatus, deleteInvoice } = useStock();
   const { user } = useAuth();
   const { toast } = useToast();
   const [invoiceToPrint, setInvoiceToPrint] = useState<Invoice | null>(null);
-  const [invoiceToDelete, setInvoiceToDelete] = useState<Invoice | null>(null);
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [password, setPassword] = useState('');
   const pdfRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
 
@@ -99,32 +85,13 @@ export default function FacturationPage() {
     }
   }, [invoiceToPrint, toast]);
 
-  const openDeleteDialog = (invoice: Invoice) => {
-    setInvoiceToDelete(invoice);
-    setPassword('');
-    setIsDeleteDialogOpen(true);
+  const handleDeleteInvoice = async (invoice: Invoice) => {
+    await deleteInvoice(invoice.id);
+    toast({
+      title: 'Document supprimé',
+      description: `Le document #${invoice.invoiceNumber} a été supprimé.`,
+    });
   };
-
-  const handleConfirmDelete = async () => {
-    if (!invoiceToDelete) return;
-
-    if (password === 'wafa') {
-        await deleteInvoice(invoiceToDelete.id);
-        toast({
-            title: 'Document supprimé',
-            description: `Le document #${invoiceToDelete.invoiceNumber} a été supprimé.`,
-        });
-        setIsDeleteDialogOpen(false);
-        setInvoiceToDelete(null);
-    } else {
-        toast({
-            variant: "destructive",
-            title: 'Échec de la suppression',
-            description: 'Le code de sécurité est incorrect.',
-        });
-    }
-  };
-
 
   return (
     <div className="space-y-6">
@@ -207,7 +174,7 @@ export default function FacturationPage() {
                               <FileText className="mr-2 h-4 w-4" />
                               Télécharger (PDF)
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => openDeleteDialog(invoice)} className="text-destructive focus:text-destructive focus:bg-destructive/10">
+                            <DropdownMenuItem onClick={() => handleDeleteInvoice(invoice)} className="text-destructive focus:text-destructive focus:bg-destructive/10">
                                 <Trash2 className="mr-2 h-4 w-4" />
                                 Supprimer
                             </DropdownMenuItem>
@@ -275,35 +242,6 @@ export default function FacturationPage() {
         </div>
       )}
 
-      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Confirmer la suppression</AlertDialogTitle>
-            <AlertDialogDescription>
-              Cette action est irréversible. Pour supprimer le document <strong>{invoiceToDelete?.invoiceNumber}</strong>, veuillez saisir le code de sécurité.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <div className="py-2">
-            <Input 
-                id="password"
-                type="password"
-                placeholder="Votre code de sécurité"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Annuler</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleConfirmDelete}
-              disabled={!password}
-              className={buttonVariants({ variant: "destructive" })}
-            >
-              Supprimer le document
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }
