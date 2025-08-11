@@ -39,7 +39,7 @@ interface StockContextType {
   recordSale: (productId: string, quantity: number, soldBy: string) => Promise<boolean>;
   addProduct: (product: { name: string; type: string; stock: number; price: number; dateAdded: Date; image?: string; }) => Promise<void>;
   updateProduct: (productId: string, productData: { name: string; type: string; stock: number; price: number; dateAdded: Date; image?: string; }) => Promise<void>;
-  deleteProduct: (productId: string) => Promise<void>;
+  deleteInvoice: (invoiceId: string) => Promise<void>;
   updateProductField: (productId: string, field: string, value: any) => Promise<void>;
   getProductStockDetails: (productId: string) => ProductStockDetails;
   createTransfer: (data: { productId: string, quantity: number, destinationType: DestinationType, destinationName: string, unitPrice: number }) => Promise<boolean>;
@@ -192,18 +192,23 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
 
   const addInvoice = async (invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => {
     const { docType } = invoiceData;
-    const relevantInvoices = invoices.filter(inv => inv.docType === docType);
+    
+    // Use a temporary query to the collection to calculate the next invoice number
+    // to avoid race conditions with local state.
+    const q = query(collection(db, "invoices"), where("docType", "==", docType), orderBy("invoiceNumber", "desc"), limit(1));
+    const querySnapshot = await getDocs(q);
     
     let maxNum = 0;
-    relevantInvoices.forEach(inv => {
-      const numStr = inv.invoiceNumber.split('-').pop();
-      if (numStr) {
-        const num = parseInt(numStr, 10);
-        if (!isNaN(num) && num > maxNum) {
-          maxNum = num;
+    if (!querySnapshot.empty) {
+        const lastInvoice = querySnapshot.docs[0].data();
+        const numStr = lastInvoice.invoiceNumber.split('-').pop();
+        if (numStr) {
+            const num = parseInt(numStr, 10);
+            if (!isNaN(num)) {
+                maxNum = num;
+            }
         }
-      }
-    });
+    }
     
     const nextNumber = maxNum + 1;
 
@@ -579,7 +584,7 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       recordSale,
       addProduct, 
       updateProduct,
-      deleteProduct, 
+      deleteInvoice: deleteInvoice, 
       updateProductField,
       getProductStockDetails,
       createTransfer,
