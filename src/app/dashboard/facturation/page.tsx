@@ -40,7 +40,7 @@ import { Input } from '@/components/ui/input';
 
 export default function FacturationPage() {
   const { invoices, updateInvoiceStatus, deleteInvoice } = useStock();
-  const { user, reauthenticate } = useAuth();
+  const { user } = useAuth();
   const { toast } = useToast();
   const [invoiceToPrint, setInvoiceToPrint] = useState<Invoice | null>(null);
   const [invoiceToDelete, setInvoiceToDelete] = useState<Invoice | null>(null);
@@ -106,11 +106,9 @@ export default function FacturationPage() {
   };
 
   const handleConfirmDelete = async () => {
-    if (!invoiceToDelete || !user) return;
+    if (!invoiceToDelete) return;
 
-    const isAuthenticated = await reauthenticate(password);
-
-    if (isAuthenticated) {
+    if (password === 'wafa') {
         await deleteInvoice(invoiceToDelete.id);
         toast({
             title: 'Document supprimé',
@@ -122,7 +120,7 @@ export default function FacturationPage() {
         toast({
             variant: "destructive",
             title: 'Échec de la suppression',
-            description: 'Le mot de passe est incorrect.',
+            description: 'Le code de sécurité est incorrect.',
         });
     }
   };
@@ -282,14 +280,14 @@ export default function FacturationPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Confirmer la suppression</AlertDialogTitle>
             <AlertDialogDescription>
-              Cette action est irréversible. Pour supprimer le document <strong>{invoiceToDelete?.invoiceNumber}</strong>, veuillez saisir votre mot de passe.
+              Cette action est irréversible. Pour supprimer le document <strong>{invoiceToDelete?.invoiceNumber}</strong>, veuillez saisir le code de sécurité.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="py-2">
             <Input 
                 id="password"
                 type="password"
-                placeholder="Votre mot de passe"
+                placeholder="Votre code de sécurité"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
             />
