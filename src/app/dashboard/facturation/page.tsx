@@ -205,12 +205,6 @@ export default function FacturationPage() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                            <Link href={`/dashboard/modifier-facture/${invoice.id}`} passHref>
-                              <DropdownMenuItem>
-                                <Pencil className="mr-2 h-4 w-4" />
-                                Modifier
-                              </DropdownMenuItem>
-                            </Link>
                             <DropdownMenuItem onClick={() => handleDownloadPdf(invoice)}>
                               <FileText className="mr-2 h-4 w-4" />
                               Télécharger (PDF)
