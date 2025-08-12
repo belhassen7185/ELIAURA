@@ -148,7 +148,7 @@ export default function ModifierFacturePage() {
         description: `Le document pour ${clientName} a été mis à jour.`,
     });
 
-    router.push('/dashboard/facturation');
+    router.push('/dashboard/facturation/list');
   }
 
   if (loading) {
@@ -186,14 +186,14 @@ export default function ModifierFacturePage() {
   }
 
   if (!invoice) {
-     router.push('/dashboard/facturation');
+     router.push('/dashboard/facturation/list');
      return <p>Document non trouvé. Redirection...</p>;
   }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <Link href="/dashboard/facturation">
+        <Link href="/dashboard/facturation/list">
             <Button variant="outline" size="icon">
                 <ArrowLeft className="h-4 w-4" />
             </Button>
@@ -379,7 +379,7 @@ export default function ModifierFacturePage() {
                     <Button className="w-full" onClick={handleSaveInvoice} disabled={!clientName || items.length === 0 || !invoiceDate}>
                        Sauvegarder les modifications
                     </Button>
-                    <Link href="/dashboard/facturation" className="w-full">
+                    <Link href="/dashboard/facturation/list" className="w-full">
                         <Button variant="outline" className="w-full">Annuler</Button>
                     </Link>
                 </CardFooter>

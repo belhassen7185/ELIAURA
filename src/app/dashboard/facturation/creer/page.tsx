@@ -166,13 +166,13 @@ export default function CreerFacturePage() {
         description: `Le document pour ${clientName} a été créé.`,
     });
 
-    router.push('/dashboard/facturation');
+    router.push('/dashboard/facturation/list');
   }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <Link href="/dashboard/facturation">
+        <Link href="/dashboard/facturation/list">
             <Button variant="outline" size="icon">
                 <ArrowLeft className="h-4 w-4" />
             </Button>
@@ -358,7 +358,7 @@ export default function CreerFacturePage() {
                     <Button className="w-full" onClick={handleSaveInvoice} disabled={!clientName || items.length === 0 || !invoiceDate}>
                         Enregistrer l{docType === 'Bon de livraison' ? 'e bon de livraison' : docType === 'Facture' ? 'a facture' : 'e devis'}
                     </Button>
-                    <Link href="/dashboard/facturation" className="w-full">
+                    <Link href="/dashboard/facturation/list" className="w-full">
                         <Button variant="outline" className="w-full">Annuler</Button>
                     </Link>
                 </CardFooter>
