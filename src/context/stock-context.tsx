@@ -39,7 +39,7 @@ interface StockContextType {
   recordSale: (productId: string, quantity: number, soldBy: string) => Promise<boolean>;
   addProduct: (product: { name: string; type: string; stock: number; price: number; dateAdded: Date; image?: string; }) => Promise<void>;
   updateProduct: (productId: string, productData: { name: string; type: string; stock: number; price: number; dateAdded: Date; image?: string; }) => Promise<void>;
-  deleteInvoice: (invoiceId: string) => void;
+  deleteProduct: (productId: string) => Promise<void>;
   updateProductField: (productId: string, field: string, value: any) => Promise<void>;
   getProductStockDetails: (productId: string) => ProductStockDetails;
   createTransfer: (data: { productId: string, quantity: number, destinationType: DestinationType, destinationName: string, unitPrice: number }) => Promise<boolean>;
@@ -193,8 +193,6 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
   const addInvoice = async (invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => {
     const { docType } = invoiceData;
     
-    // Use a temporary query to the collection to calculate the next invoice number
-    // to avoid race conditions with local state.
     const q = query(collection(db, "invoices"), where("docType", "==", docType), orderBy("invoiceNumber", "desc"), limit(1));
     const querySnapshot = await getDocs(q);
     
@@ -230,8 +228,8 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     });
 
     const finalInvoice: Invoice = {
-      ...newInvoice,
       id: docRef.id,
+      ...newInvoice,
     };
 
     setInvoices(prev => [finalInvoice, ...prev].sort((a, b) => new Date(b.invoiceDate).getTime() - new Date(a.invoiceDate).getTime()));
@@ -254,10 +252,15 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     ));
   };
 
-  const deleteInvoice = (invoiceId: string) => {
-    deleteDoc(doc(db, 'invoices', invoiceId));
+  const deleteProduct = async (productId: string) => {
+    await deleteDoc(doc(db, "products", productId));
+    setProducts(prev => prev.filter(p => p.id !== productId));
+  };
+
+  const deleteInvoice = async (invoiceId: string) => {
+    await deleteDoc(doc(db, 'invoices', invoiceId));
     setInvoices(prev => prev.filter(inv => inv.id !== invoiceId));
-  }
+  };
 
   const updateStock = async (productId: string, newStock: number) => {
     const productRef = doc(db, "products", productId);
@@ -368,11 +371,6 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
         dateAdded: new Date(updatedData.dateAdded)
     });
     setProducts(prev => prev.map(p => p.id === productId ? { ...p, ...updatedData } : p));
-  };
-
-  const deleteProduct = async (productId: string) => {
-    await deleteDoc(doc(db, "products", productId));
-    setProducts(prev => prev.filter(p => p.id !== productId));
   };
 
   const updateProductField = async (productId: string, field: string, value: any) => {
@@ -584,7 +582,7 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       recordSale,
       addProduct, 
       updateProduct,
-      deleteInvoice: deleteInvoice, 
+      deleteProduct, 
       updateProductField,
       getProductStockDetails,
       createTransfer,
