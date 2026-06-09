@@ -67,6 +67,34 @@ export const initialProducts: Product[] = [
     posStock: 30,
     deliveryStock: 20,
     defectiveStock: 0
+  },
+  {
+    id: "prod_5",
+    name: "Lait Corporel Nourrissant",
+    type: "Cosmétique",
+    stock: 120,
+    price: 28.000,
+    image: "https://picsum.photos/seed/body1/200/200",
+    "data-ai-hint": "body milk",
+    dateAdded: "2024-01-25T10:00:00.000Z",
+    depotStock: 100,
+    posStock: 10,
+    deliveryStock: 10,
+    defectiveStock: 0
+  },
+  {
+    id: "prod_6",
+    name: "Huile de Massage Relaxante",
+    type: "Cosmétique",
+    stock: 60,
+    price: 35.500,
+    image: "https://picsum.photos/seed/oil1/200/200",
+    "data-ai-hint": "massage oil",
+    dateAdded: "2024-01-28T16:30:00.000Z",
+    depotStock: 50,
+    posStock: 5,
+    deliveryStock: 5,
+    defectiveStock: 0
   }
 ];
 
@@ -88,6 +116,15 @@ export const initialSales: Sale[] = [
     totalPrice: 32.000,
     date: "2024-02-02T15:20:00.000Z",
     soldBy: "Vente en ligne"
+  },
+  {
+    id: "sale_3",
+    productName: "Eau Micellaire Démaquillante",
+    quantity: 3,
+    unitPrice: 18.500,
+    totalPrice: 55.500,
+    date: "2024-02-05T09:15:00.000Z",
+    soldBy: "Point de Vente Tunis"
   }
 ];
 
@@ -113,6 +150,17 @@ export const initialTransfers: Transfer[] = [
     destinationName: "Client Mohamed",
     date: "2024-02-12T14:00:00.000Z",
     status: "En attente"
+  },
+  {
+    id: "trans_3",
+    productId: "prod_4",
+    productName: "Eau Micellaire Démaquillante",
+    quantity: 20,
+    unitPrice: 18.500,
+    destinationType: "Point de Vente",
+    destinationName: "Sousse Mall",
+    date: "2024-02-14T10:30:00.000Z",
+    status: "Livré"
   }
 ];
 
@@ -149,6 +197,7 @@ export const initialInvoices: Invoice[] = [
     invoiceNumber: "BL-001",
     docType: "Bon de livraison",
     clientName: "Parapharmacie Elite",
+    clientAddress: "Route de la Marsa, Tunis",
     invoiceDate: "2024-02-18T11:00:00.000Z",
     items: [
       {
@@ -167,5 +216,30 @@ export const initialInvoices: Invoice[] = [
     vat: 121.600,
     total: 761.600,
     status: "En attente"
+  },
+  {
+    id: "inv_3",
+    invoiceNumber: "DEV-001",
+    docType: "Devis",
+    clientName: "Clinique El Amen",
+    clientAddress: "Cité Ennasr, Tunis",
+    invoiceDate: "2024-02-20T14:00:00.000Z",
+    items: [
+      {
+        id: "item_3",
+        productId: "prod_3",
+        productName: "Sérum Vitamine C 30ml",
+        quantity: 50,
+        freeQuantity: 5,
+        unitPrice: 48.900,
+        discount: 10,
+        total: 2200.500
+      }
+    ],
+    subtotal: 2445.000,
+    totalDiscount: 244.500,
+    vat: 418.095,
+    total: 2618.595,
+    status: "Accepté"
   }
 ];
