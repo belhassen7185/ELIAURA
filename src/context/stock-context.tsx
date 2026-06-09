@@ -18,8 +18,9 @@ import {
   collectionGroup,
   where,
   orderBy,
+  setDoc,
 } from "firebase/firestore";
-import { Product, Sale, ProductStockDetails, Transfer, DestinationType, Invoice, Transaction, InvoiceStatus, DocType, User } from "@/types";
+import { Product, Sale, ProductStockDetails, Transfer, DestinationType, Invoice, Transaction, InvoiceStatus, DocType, User, TransferStatus } from "@/types";
 import { initialProducts, initialSales, initialTransfers, initialInvoices } from "@/lib/data";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -68,11 +69,6 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       const productsSnapshot = await getDocs(productsQuery);
       
       if (productsSnapshot.empty || force) {
-        if (force) {
-          // console.log("Forcing database seed...");
-        } else {
-          // console.log("Database is empty. Seeding with initial data...");
-        }
         const batch = writeBatch(db);
 
         initialProducts.forEach(product => {
@@ -96,7 +92,6 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
         });
 
         await batch.commit();
-        // console.log("Database seeded successfully.");
       }
     } catch (error) {
       console.error("Error seeding database:", error);
@@ -130,29 +125,24 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
                 return item;
             });
 
-            const dateKey = ['date', 'dateAdded', 'invoiceDate'].find(key => items[0]?.[key]);
+            const dateKey = ['date', 'dateAdded', 'invoiceDate'].find(key => items[0] && key in items[0]);
             if (dateKey) {
-                items.sort((a, b) => new Date(b[dateKey]).getTime() - new Date(a[dateKey]).getTime());
+                items.sort((a: any, b: any) => new Date(b[dateKey]).getTime() - new Date(a[dateKey]).getTime());
             }
             setter(items as any);
         }
     } catch (error) {
         console.error("Error fetching initial data:", error);
-         if ((error as any).code === 'permission-denied' || (error as any).code === 'unauthenticated') {
-            console.error("Firebase permission error. Ensure you are logged in and your Firestore security rules are correctly set up (e.g., allow read, write: if request.auth != null;).");
-         }
     } finally {
         setLoading(false);
     }
   }, [seedDatabase]);
 
   useEffect(() => {
-    // This is a simplified auth check. In a real app, you'd have a proper auth flow.
     if (!authLoading) {
       if (user) {
         fetchData();
       } else {
-        // Clear data if user logs out
         setProducts([]);
         setSales([]);
         setTransfers([]);
@@ -222,7 +212,8 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
         status: 'En attente',
     };
 
-    const docRef = await addDoc(collection(db, 'invoices'), {
+    const docRef = doc(collection(db, 'invoices'));
+    await setDoc(docRef, {
       ...newInvoice,
       invoiceDate: new Date(newInvoice.invoiceDate),
     });
