@@ -8,7 +8,7 @@ import { useStock } from '@/hooks/use-stock';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, MoreHorizontal, FileText, Pencil } from "lucide-react";
+import { PlusCircle, MoreHorizontal, FileText, Pencil, FilePlus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { format } from 'date-fns';
@@ -85,6 +85,9 @@ export default function FacturationListPage() {
     }
   }, [invoiceToPrint, toast]);
 
+  // Filtrer les factures avec des IDs valides pour éviter les erreurs de clés React
+  const validInvoices = invoices.filter(inv => inv.id && inv.id !== '');
+
   return (
     <div className="space-y-6">
        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -126,8 +129,8 @@ export default function FacturationListPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {invoices.length > 0 ? (
-                invoices.map((invoice) => (
+              {validInvoices.length > 0 ? (
+                validInvoices.map((invoice) => (
                   <TableRow key={invoice.id}>
                     <TableCell className="font-medium">{invoice.invoiceNumber}</TableCell>
                     <TableCell>
@@ -168,6 +171,16 @@ export default function FacturationListPage() {
                                   Modifier
                                 </Link>
                               </DropdownMenuItem>
+                            
+                            {invoice.docType === 'Bon de livraison' && (
+                                <DropdownMenuItem asChild>
+                                    <Link href={`/dashboard/facturation/creer?fromId=${invoice.id}`}>
+                                        <FilePlus className="mr-2 h-4 w-4" />
+                                        Transformer en Facture
+                                    </Link>
+                                </DropdownMenuItem>
+                            )}
+
                             <DropdownMenuItem onClick={() => handleDownloadPdf(invoice)}>
                               <FileText className="mr-2 h-4 w-4" />
                               Télécharger (PDF)

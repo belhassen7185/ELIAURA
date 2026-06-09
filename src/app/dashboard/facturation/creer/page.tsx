@@ -1,9 +1,9 @@
 
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, Suspense } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useStock } from '@/hooks/use-stock';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -21,9 +21,10 @@ import { cn } from '@/lib/utils';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import type { Product, InvoiceItem, DocType, Invoice } from '@/types';
 
-export default function CreerFacturePage() {
-  const { products, addInvoice, invoices } = useStock();
+function CreerFactureForm() {
+  const { products, addInvoice, invoices, loading: stockLoading } = useStock();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { toast } = useToast();
   
   const [clientName, setClientName] = useState('');
@@ -33,11 +34,40 @@ export default function CreerFacturePage() {
   const [items, setItems] = useState<InvoiceItem[]>([]);
   const [docType, setDocType] = useState<DocType>('Facture');
 
+  const fromId = searchParams.get('fromId');
+
+  useEffect(() => {
+    setInvoiceDate(new Date());
+  }, []);
+
+  // Gérer le pré-remplissage depuis un BL source
+  useEffect(() => {
+    if (fromId && !stockLoading && invoices.length > 0) {
+      const sourceDoc = invoices.find(inv => inv.id === fromId);
+      if (sourceDoc) {
+        setClientName(sourceDoc.clientName);
+        setClientAddress(sourceDoc.clientAddress || '');
+        setClientTVA(sourceDoc.clientTVA || '');
+        // On convertit les items pour qu'ils aient de nouveaux IDs uniques dans le nouveau formulaire
+        const newItems = sourceDoc.items.map(item => ({
+          ...item,
+          id: `item_copied_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+        }));
+        setItems(newItems);
+        setDocType('Facture'); // Par défaut quand on transforme un BL
+        
+        toast({
+          title: "Informations importées",
+          description: `Formulaire pré-rempli à partir du document ${sourceDoc.invoiceNumber}.`,
+        });
+      }
+    }
+  }, [fromId, stockLoading, invoices, toast]);
+
   const documentNumber = useMemo(() => {
     const relevantInvoices = invoices.filter(inv => inv.docType === docType);
     let maxNum = 0;
     relevantInvoices.forEach(inv => {
-      // Extract number from FVE-001, DEV-002 etc.
       const numStr = inv.invoiceNumber.split('-').pop();
       if (numStr) {
         const num = parseInt(numStr, 10);
@@ -55,10 +85,6 @@ export default function CreerFacturePage() {
     
     return `${prefix}-${String(nextNumber).padStart(3, '0')}`;
   }, [docType, invoices]);
-
-  useEffect(() => {
-    setInvoiceDate(new Date());
-  }, []);
 
 
   const handleAddItem = () => {
@@ -367,4 +393,12 @@ export default function CreerFacturePage() {
       </div>
     </div>
   );
+}
+
+export default function CreerFacturePage() {
+    return (
+        <Suspense fallback={<div>Chargement...</div>}>
+            <CreerFactureForm />
+        </Suspense>
+    );
 }
