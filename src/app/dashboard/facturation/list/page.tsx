@@ -8,7 +8,7 @@ import { useStock } from '@/hooks/use-stock';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, MoreHorizontal, FileText, Pencil, FilePlus, Receipt } from "lucide-react";
+import { PlusCircle, MoreHorizontal, FileText, Pencil, FilePlus, Receipt, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { format } from 'date-fns';
@@ -21,6 +21,18 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import type { Invoice, InvoiceStatus } from '@/types';
@@ -28,12 +40,17 @@ import { InvoicePDF } from '../components/invoice-pdf';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 export default function FacturationListPage() {
-  const { invoices, updateInvoiceStatus } = useStock();
+  const { invoices, updateInvoiceStatus, deleteInvoice } = useStock();
   const { user } = useAuth();
   const { toast } = useToast();
   const [invoiceToPrint, setInvoiceToPrint] = useState<Invoice | null>(null);
   const pdfRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
+
+  // State for deletion
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [invoiceToDelete, setInvoiceToDelete] = useState<string | null>(null);
+  const [deletePassword, setDeletePassword] = useState("");
 
   const handleStatusChange = (invoiceId: string, status: InvoiceStatus) => {
     updateInvoiceStatus(invoiceId, status);
@@ -45,6 +62,23 @@ export default function FacturationListPage() {
 
   const handleDownloadPdf = (invoice: Invoice) => {
     setInvoiceToPrint(invoice);
+  };
+
+  const openDeleteDialog = (id: string) => {
+    setInvoiceToDelete(id);
+    setDeletePassword("");
+    setIsDeleteDialogOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (deletePassword === "wafa" && invoiceToDelete) {
+      await deleteInvoice(invoiceToDelete);
+      toast({
+        title: "Document supprimé",
+        description: "Le document a été définitivement supprimé.",
+      });
+      setIsDeleteDialogOpen(false);
+    }
   };
 
   useEffect(() => {
@@ -85,7 +119,6 @@ export default function FacturationListPage() {
     }
   }, [invoiceToPrint, toast]);
 
-  // Filtrer les factures avec des IDs valides pour éviter les erreurs de clés React
   const validInvoices = invoices.filter(inv => inv.id && inv.id !== '');
 
   return (
@@ -195,6 +228,7 @@ export default function FacturationListPage() {
                               <FileText className="mr-2 h-4 w-4" />
                               Télécharger (PDF)
                             </DropdownMenuItem>
+                            
                             <DropdownMenuSeparator />
                             <DropdownMenuLabel>Changer le statut</DropdownMenuLabel>
                             {invoice.docType === 'Facture' || invoice.docType === 'Avoir' ? (
@@ -234,6 +268,15 @@ export default function FacturationListPage() {
                                 </DropdownMenuItem>
                               </>
                             )}
+
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem 
+                              className="text-destructive focus:text-destructive"
+                              onClick={() => openDeleteDialog(invoice.id)}
+                            >
+                              <Trash2 className="mr-2 h-4 w-4" />
+                              Supprimer
+                            </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
@@ -253,6 +296,38 @@ export default function FacturationListPage() {
         </CardContent>
       </Card>
       
+      {/* Deletion Confirmation Dialog */}
+      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmation de suppression</AlertDialogTitle>
+            <AlertDialogDescription>
+              Cette action est irréversible. Veuillez saisir le mot de passe administrateur pour confirmer.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="py-4 space-y-2">
+            <Label htmlFor="admin-password">Mot de passe administrateur</Label>
+            <Input 
+              id="admin-password" 
+              type="password" 
+              placeholder="Saisissez le mot de passe"
+              value={deletePassword}
+              onChange={(e) => setDeletePassword(e.target.value)}
+            />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <Button 
+              variant="destructive" 
+              onClick={confirmDelete}
+              disabled={deletePassword !== "wafa"}
+            >
+              Confirmer la suppression
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       {invoiceToPrint && (
         <div style={{ position: 'absolute', left: '-9999px', top: 'auto' }}>
             <InvoicePDF ref={pdfRef} invoice={invoiceToPrint} />
