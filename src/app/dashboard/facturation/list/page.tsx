@@ -8,7 +8,7 @@ import { useStock } from '@/hooks/use-stock';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, MoreHorizontal, FileText, Pencil, FilePlus } from "lucide-react";
+import { PlusCircle, MoreHorizontal, FileText, Pencil, FilePlus, Receipt } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { format } from 'date-fns';
@@ -137,6 +137,7 @@ export default function FacturationListPage() {
                       <Badge variant={
                           invoice.docType === 'Facture' ? 'secondary' :
                           invoice.docType === 'Bon de livraison' ? 'default' :
+                          invoice.docType === 'Avoir' ? 'destructive' :
                           'outline'
                         }>{invoice.docType}</Badge>
                     </TableCell>
@@ -174,9 +175,18 @@ export default function FacturationListPage() {
                             
                             {invoice.docType === 'Bon de livraison' && (
                                 <DropdownMenuItem asChild>
-                                    <Link href={`/dashboard/facturation/creer?fromId=${invoice.id}`}>
+                                    <Link href={`/dashboard/facturation/creer?fromId=${invoice.id}&targetType=Facture`}>
                                         <FilePlus className="mr-2 h-4 w-4" />
                                         Transformer en Facture
+                                    </Link>
+                                </DropdownMenuItem>
+                            )}
+
+                            {invoice.docType === 'Facture' && (
+                                <DropdownMenuItem asChild>
+                                    <Link href={`/dashboard/facturation/creer?fromId=${invoice.id}&targetType=Avoir`}>
+                                        <Receipt className="mr-2 h-4 w-4" />
+                                        Créer un Avoir
                                     </Link>
                                 </DropdownMenuItem>
                             )}
@@ -187,10 +197,10 @@ export default function FacturationListPage() {
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuLabel>Changer le statut</DropdownMenuLabel>
-                            {invoice.docType === 'Facture' ? (
+                            {invoice.docType === 'Facture' || invoice.docType === 'Avoir' ? (
                               <>
                                 <DropdownMenuItem disabled={invoice.status === 'Payée'} onClick={() => handleStatusChange(invoice.id, 'Payée')}>
-                                  Marquer comme Payée
+                                  Marquer comme {invoice.docType === 'Avoir' ? 'Remboursé' : 'Payée'}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem disabled={invoice.status === 'En attente'} onClick={() => handleStatusChange(invoice.id, 'En attente')}>
                                   Marquer comme En attente

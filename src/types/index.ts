@@ -51,7 +51,7 @@ export interface Transfer {
   status: TransferStatus;
 }
 
-export type DocType = 'Facture' | 'Devis' | 'Bon de livraison';
+export type DocType = 'Facture' | 'Devis' | 'Bon de livraison' | 'Avoir';
 export type InvoiceStatus = 'En attente' | 'Payée' | 'En retard' | 'Accepté' | 'Refusé' | 'Annulé' | 'Livré';
 
 export interface InvoiceItem {

@@ -202,6 +202,7 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     let prefix = 'FVE';
     if (docType === 'Devis') prefix = 'DEV';
     else if (docType === 'Bon de livraison') prefix = 'BL';
+    else if (docType === 'Avoir') prefix = 'AVO';
     
     const invoiceNumber = `${prefix}-${String(nextNumber).padStart(3, '0')}`;
 

@@ -35,12 +35,13 @@ function CreerFactureForm() {
   const [docType, setDocType] = useState<DocType>('Facture');
 
   const fromId = searchParams.get('fromId');
+  const targetType = searchParams.get('targetType') as DocType | null;
 
   useEffect(() => {
     setInvoiceDate(new Date());
   }, []);
 
-  // Gérer le pré-remplissage depuis un BL source
+  // Gérer le pré-remplissage depuis un document source (BL ou Facture)
   useEffect(() => {
     if (fromId && !stockLoading && invoices.length > 0) {
       const sourceDoc = invoices.find(inv => inv.id === fromId);
@@ -54,7 +55,12 @@ function CreerFactureForm() {
           id: `item_copied_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
         }));
         setItems(newItems);
-        setDocType('Facture'); // Par défaut quand on transforme un BL
+        
+        if (targetType) {
+            setDocType(targetType);
+        } else if (sourceDoc.docType === 'Bon de livraison') {
+            setDocType('Facture');
+        }
         
         toast({
           title: "Informations importées",
@@ -62,7 +68,7 @@ function CreerFactureForm() {
         });
       }
     }
-  }, [fromId, stockLoading, invoices, toast]);
+  }, [fromId, targetType, stockLoading, invoices, toast]);
 
   const documentNumber = useMemo(() => {
     const relevantInvoices = invoices.filter(inv => inv.docType === docType);
@@ -82,6 +88,7 @@ function CreerFactureForm() {
     let prefix = 'FVE';
     if (docType === 'Devis') prefix = 'DEV';
     if (docType === 'Bon de livraison') prefix = 'BL';
+    if (docType === 'Avoir') prefix = 'AVO';
     
     return `${prefix}-${String(nextNumber).padStart(3, '0')}`;
   }, [docType, invoices]);
@@ -139,7 +146,7 @@ function CreerFactureForm() {
 
   const subtotalAfterDiscount = subtotal - totalDiscount;
   const vat = subtotalAfterDiscount * 0.19;
-  const stampDuty = docType === 'Facture' ? 1.000 : 0;
+  const stampDuty = (docType === 'Facture' || docType === 'Avoir') ? 1.000 : 0;
   const total = subtotalAfterDiscount + vat + stampDuty;
 
   const getPageTitle = () => {
@@ -147,6 +154,7 @@ function CreerFactureForm() {
       case 'Facture': return 'une nouvelle facture';
       case 'Devis': return 'un nouveau devis';
       case 'Bon de livraison': return 'un nouveau bon de livraison';
+      case 'Avoir': return 'un nouvel avoir';
     }
   }
 
@@ -155,6 +163,7 @@ function CreerFactureForm() {
         case 'Facture': return 'facture';
         case 'Devis': return 'devis';
         case 'Bon de livraison': return 'bon de livraison';
+        case 'Avoir': return 'avoir';
     }
   }
 
@@ -181,7 +190,7 @@ function CreerFactureForm() {
       total,
     };
     
-    if (docType === 'Facture') {
+    if (docType === 'Facture' || docType === 'Avoir') {
       invoicePayload.stampDuty = stampDuty;
     }
 
@@ -221,7 +230,7 @@ function CreerFactureForm() {
                         <RadioGroup
                             value={docType}
                             onValueChange={(value: DocType) => setDocType(value)}
-                            className="flex items-center space-x-4 pt-1"
+                            className="flex flex-wrap items-center gap-4 pt-1"
                         >
                             <div className="flex items-center space-x-2">
                                 <RadioGroupItem value="Facture" id="r-facture" />
@@ -234,6 +243,10 @@ function CreerFactureForm() {
                             <div className="flex items-center space-x-2">
                                 <RadioGroupItem value="Bon de livraison" id="r-bl" />
                                 <Label htmlFor="r-bl">Bon de livraison</Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="Avoir" id="r-avoir" />
+                                <Label htmlFor="r-avoir">Avoir</Label>
                             </div>
                         </RadioGroup>
                     </div>
@@ -367,7 +380,7 @@ function CreerFactureForm() {
                             <span>TOTAL TVA (19%)</span>
                             <span>{vat.toFixed(3)} DT</span>
                         </div>
-                        {docType === 'Facture' && (
+                        {(docType === 'Facture' || docType === 'Avoir') && (
                             <div className="flex justify-between">
                                 <span>Droit de timbre</span>
                                 <span>{stampDuty.toFixed(3)} DT</span>
@@ -382,7 +395,7 @@ function CreerFactureForm() {
                 </CardContent>
                 <CardFooter className="flex-col gap-2">
                     <Button className="w-full" onClick={handleSaveInvoice} disabled={!clientName || items.length === 0 || !invoiceDate}>
-                        Enregistrer l{docType === 'Bon de livraison' ? 'e bon de livraison' : docType === 'Facture' ? 'a facture' : 'e devis'}
+                        Enregistrer l{docType === 'Bon de livraison' ? 'e bon de livraison' : docType === 'Facture' ? 'a facture' : docType === 'Devis' ? 'e devis' : '’avoir'}
                     </Button>
                     <Link href="/dashboard/facturation/list" className="w-full">
                         <Button variant="outline" className="w-full">Annuler</Button>
