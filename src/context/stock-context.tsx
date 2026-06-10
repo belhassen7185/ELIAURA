@@ -182,7 +182,6 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
   const addInvoice = async (invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>, sourceId?: string) => {
     const { docType } = invoiceData;
     
-    // Calcul du numéro localement pour éviter les index manquants
     const relevantInvoices = invoices.filter(inv => inv.docType === docType);
     let maxNum = 0;
     relevantInvoices.forEach(inv => {
@@ -218,7 +217,6 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
       invoiceDate: new Date(newInvoice.invoiceDate),
     });
 
-    // Si on a un document source, on met à jour son statut
     if (sourceId) {
       const sourceRef = doc(db, 'invoices', sourceId);
       const sourceDoc = invoices.find(inv => inv.id === sourceId);
@@ -228,13 +226,23 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
           batch.update(sourceRef, { status: 'Livré' });
         } else if (docType === 'Avoir' && sourceDoc.docType === 'Facture') {
           batch.update(sourceRef, { status: 'Annulé' });
+          
+          // Logic to return products to stock when an Avoir is created
+          for (const item of invoiceData.items) {
+            const product = products.find(p => p.id === item.productId);
+            if (product) {
+              const productRef = doc(db, "products", product.id);
+              batch.update(productRef, {
+                stock: product.stock + item.quantity,
+                depotStock: product.depotStock + item.quantity
+              });
+            }
+          }
         }
       }
     }
 
     await batch.commit();
-
-    // Re-fetch invoices to ensure consistency or update manually
     await fetchData();
   };
 
