@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Calendar as CalendarIcon, PlusCircle, Trash2, ArrowLeft } from 'lucide-react';
+import { Calendar as CalendarIcon, PlusCircle, Trash2, ArrowLeft, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useToast } from '@/hooks/use-toast';
@@ -33,6 +33,7 @@ function CreerFactureForm() {
   const [invoiceDate, setInvoiceDate] = useState<Date | undefined>();
   const [items, setItems] = useState<InvoiceItem[]>([]);
   const [docType, setDocType] = useState<DocType>('Facture');
+  const [isSaving, setIsSaving] = useState(false);
 
   const fromId = searchParams.get('fromId');
   const targetType = searchParams.get('targetType') as DocType | null;
@@ -41,7 +42,6 @@ function CreerFactureForm() {
     setInvoiceDate(new Date());
   }, []);
 
-  // Gérer le pré-remplissage depuis un document source (BL ou Facture)
   useEffect(() => {
     if (fromId && !stockLoading && invoices.length > 0) {
       const sourceDoc = invoices.find(inv => inv.id === fromId);
@@ -49,7 +49,6 @@ function CreerFactureForm() {
         setClientName(sourceDoc.clientName);
         setClientAddress(sourceDoc.clientAddress || '');
         setClientTVA(sourceDoc.clientTVA || '');
-        // On convertit les items pour qu'ils aient de nouveaux IDs uniques dans le nouveau formulaire
         const newItems = sourceDoc.items.map(item => ({
           ...item,
           id: `item_copied_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
@@ -149,25 +148,7 @@ function CreerFactureForm() {
   const stampDuty = (docType === 'Facture' || docType === 'Avoir') ? 1.000 : 0;
   const total = subtotalAfterDiscount + vat + stampDuty;
 
-  const getPageTitle = () => {
-    switch(docType) {
-      case 'Facture': return 'une nouvelle facture';
-      case 'Devis': return 'un nouveau devis';
-      case 'Bon de livraison': return 'un nouveau bon de livraison';
-      case 'Avoir': return 'un nouvel avoir';
-    }
-  }
-
-  const getDocName = () => {
-    switch(docType) {
-        case 'Facture': return 'facture';
-        case 'Devis': return 'devis';
-        case 'Bon de livraison': return 'bon de livraison';
-        case 'Avoir': return 'avoir';
-    }
-  }
-
-  const handleSaveInvoice = () => {
+  const handleSaveInvoice = async () => {
      if (!clientName || items.length === 0 || !invoiceDate) {
       toast({
         variant: 'destructive',
@@ -177,32 +158,53 @@ function CreerFactureForm() {
       return;
     }
 
-    const invoicePayload: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'> = {
-      docType,
-      clientName,
-      clientAddress,
-      clientTVA,
-      invoiceDate: invoiceDate.toISOString(),
-      items,
-      subtotal,
-      totalDiscount,
-      vat,
-      total,
-    };
-    
-    if (docType === 'Facture' || docType === 'Avoir') {
-      invoicePayload.stampDuty = stampDuty;
+    setIsSaving(true);
+    try {
+      const invoicePayload: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'> = {
+        docType,
+        clientName,
+        clientAddress,
+        clientTVA,
+        invoiceDate: invoiceDate.toISOString(),
+        items,
+        subtotal,
+        totalDiscount,
+        vat,
+        total,
+      };
+      
+      if (docType === 'Facture' || docType === 'Avoir') {
+        invoicePayload.stampDuty = stampDuty;
+      }
+
+      await addInvoice(invoicePayload, fromId || undefined);
+      
+      toast({
+          title: `${docType} sauvegardé(e)`,
+          description: `Le document pour ${clientName} a été créé.`,
+      });
+
+      router.push('/dashboard/facturation/list');
+    } catch (error) {
+      console.error(error);
+      toast({
+        variant: 'destructive',
+        title: 'Erreur',
+        description: 'Une erreur est survenue lors de l\'enregistrement.',
+      });
+    } finally {
+      setIsSaving(false);
     }
+  };
 
-    addInvoice(invoicePayload);
-    
-    toast({
-        title: `${docType} sauvegardé(e)`,
-        description: `Le document pour ${clientName} a été créé.`,
-    });
-
-    router.push('/dashboard/facturation/list');
-  }
+  const getDocName = () => {
+    switch(docType) {
+        case 'Facture': return 'facture';
+        case 'Devis': return 'devis';
+        case 'Bon de livraison': return 'bon de livraison';
+        case 'Avoir': return 'avoir';
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -213,7 +215,7 @@ function CreerFactureForm() {
             </Button>
         </Link>
         <div>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Créer {getPageTitle()}</h2>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Créer un nouveau document</h2>
             <p className="text-muted-foreground">Remplissez les détails ci-dessous.</p>
         </div>
       </div>
@@ -256,7 +258,7 @@ function CreerFactureForm() {
                             <Input id="client-name" value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Nom de l'entreprise ou du particulier" />
                         </div>
                          <div className="space-y-2">
-                            <Label htmlFor="invoice-number">Numéro du {getDocName()} (provisoire)</Label>
+                            <Label htmlFor="invoice-number">Numéro (provisoire)</Label>
                             <Input id="invoice-number" value={documentNumber} readOnly />
                         </div>
                     </div>
@@ -266,13 +268,13 @@ function CreerFactureForm() {
                             <Input id="client-address" value={clientAddress} onChange={(e) => setClientAddress(e.target.value)} placeholder="Adresse complète" />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="client-tva">Numéro TVA</Label>
-                            <Input id="client-tva" value={clientTVA} onChange={(e) => setClientTVA(e.target.value)} placeholder="Matricule fiscal" />
+                            <Label htmlFor="client-tva">Numéro TVA / Matricule fiscal</Label>
+                            <Input id="client-tva" value={clientTVA} onChange={(e) => setClientTVA(e.target.value)} placeholder="Ex: 1234567/A/B/C/000" />
                         </div>
                     </div>
                     <div className="grid sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <Label>Date du {getDocName()}</Label>
+                            <Label>Date du document</Label>
                             <Popover>
                                 <PopoverTrigger asChild>
                                     <Button variant={"outline"} className={cn("w-full justify-start text-left font-normal", !invoiceDate && "text-muted-foreground")}>
@@ -291,7 +293,7 @@ function CreerFactureForm() {
             
             <Card>
                 <CardHeader>
-                    <CardTitle>Articles du {getDocName()}</CardTitle>
+                    <CardTitle>Articles du document</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div className="w-full overflow-x-auto">
@@ -312,7 +314,7 @@ function CreerFactureForm() {
                                     <TableRow key={item.id}>
                                         <TableCell>
                                             <Select value={item.productId} onValueChange={(value) => handleItemChange(item.id, 'productId', value)}>
-                                                <SelectTrigger>
+                                                <SelectTrigger className="w-[180px]">
                                                     <SelectValue placeholder="Sélectionner un produit" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -321,10 +323,10 @@ function CreerFactureForm() {
                                             </Select>
                                         </TableCell>
                                         <TableCell>
-                                            <Input type="number" min="0" value={item.quantity} onChange={(e) => handleItemChange(item.id, 'quantity', parseInt(e.target.value) || 0)} />
+                                            <Input type="number" min="0" value={item.quantity} onChange={(e) => handleItemChange(item.id, 'quantity', parseInt(e.target.value) || 0)} className="w-20" />
                                         </TableCell>
                                         <TableCell>
-                                            <Input type="number" min="0" value={item.freeQuantity} onChange={(e) => handleItemChange(item.id, 'freeQuantity', parseInt(e.target.value) || 0)} />
+                                            <Input type="number" min="0" value={item.freeQuantity} onChange={(e) => handleItemChange(item.id, 'freeQuantity', parseInt(e.target.value) || 0)} className="w-20" />
                                         </TableCell>
                                         <TableCell>
                                           <Input 
@@ -332,14 +334,14 @@ function CreerFactureForm() {
                                               step="0.001"
                                               value={item.unitPrice} 
                                               onChange={(e) => handleItemChange(item.id, 'unitPrice', parseFloat(e.target.value) || 0)} 
-                                              className="text-right"
+                                              className="text-right w-24"
                                               placeholder="Prix"
                                           />
                                         </TableCell>
                                         <TableCell>
-                                            <Input type="number" min="0" max="100" value={item.discount} onChange={(e) => handleItemChange(item.id, 'discount', parseInt(e.target.value) || 0)} />
+                                            <Input type="number" min="0" max="100" value={item.discount} onChange={(e) => handleItemChange(item.id, 'discount', parseInt(e.target.value) || 0)} className="w-16" />
                                         </TableCell>
-                                        <TableCell className="text-right">
+                                        <TableCell className="text-right font-medium">
                                             {item.total.toFixed(3)} DT
                                         </TableCell>
                                         <TableCell>
@@ -362,43 +364,51 @@ function CreerFactureForm() {
         <div className="lg:col-span-1">
              <Card className="sticky top-20">
                 <CardHeader>
-                    <CardTitle>Résumé</CardTitle>
+                    <CardTitle>Résumé financier</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    <>
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">Sous-total HT</span>
+                        <span>{subtotal.toFixed(3)} DT</span>
+                    </div>
+                    {totalDiscount > 0 && (
+                        <div className="flex justify-between text-destructive">
+                            <span className="text-muted-foreground">Remise</span>
+                            <span>-{totalDiscount.toFixed(3)} DT</span>
+                        </div>
+                    )}
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">TOTAL TVA (19%)</span>
+                        <span>{vat.toFixed(3)} DT</span>
+                    </div>
+                    {(docType === 'Facture' || docType === 'Avoir') && (
                         <div className="flex justify-between">
-                            <span>Sous-total HT</span>
-                            <span>{subtotal.toFixed(3)} DT</span>
+                            <span className="text-muted-foreground">Droit de timbre</span>
+                            <span>{stampDuty.toFixed(3)} DT</span>
                         </div>
-                         {totalDiscount > 0 && (
-                            <div className="flex justify-between text-destructive">
-                                <span>Remise</span>
-                                <span>-{totalDiscount.toFixed(3)} DT</span>
-                            </div>
-                        )}
-                        <div className="flex justify-between">
-                            <span>TOTAL TVA (19%)</span>
-                            <span>{vat.toFixed(3)} DT</span>
-                        </div>
-                        {(docType === 'Facture' || docType === 'Avoir') && (
-                            <div className="flex justify-between">
-                                <span>Droit de timbre</span>
-                                <span>{stampDuty.toFixed(3)} DT</span>
-                            </div>
-                        )}
-                        <div className="flex justify-between font-bold text-lg border-t pt-4">
-                            <span>Total TTC</span>
-                            <span>{total.toFixed(3)} DT</span>
-                        </div>
-                    </>
-                   
+                    )}
+                    <div className="flex justify-between font-bold text-lg border-t pt-4">
+                        <span>Total TTC</span>
+                        <span>{total.toFixed(3)} DT</span>
+                    </div>
                 </CardContent>
                 <CardFooter className="flex-col gap-2">
-                    <Button className="w-full" onClick={handleSaveInvoice} disabled={!clientName || items.length === 0 || !invoiceDate}>
-                        Enregistrer l{docType === 'Bon de livraison' ? 'e bon de livraison' : docType === 'Facture' ? 'a facture' : docType === 'Devis' ? 'e devis' : '’avoir'}
+                    <Button 
+                      className="w-full" 
+                      onClick={handleSaveInvoice} 
+                      disabled={isSaving || !clientName || items.length === 0 || !invoiceDate}
+                    >
+                      {isSaving ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Enregistrement...
+                        </>
+                      ) : (
+                        `Enregistrer ${getDocName()}`
+                      )}
                     </Button>
                     <Link href="/dashboard/facturation/list" className="w-full">
-                        <Button variant="outline" className="w-full">Annuler</Button>
+                        <Button variant="outline" className="w-full" disabled={isSaving}>Annuler</Button>
                     </Link>
                 </CardFooter>
             </Card>
@@ -410,7 +420,7 @@ function CreerFactureForm() {
 
 export default function CreerFacturePage() {
     return (
-        <Suspense fallback={<div>Chargement...</div>}>
+        <Suspense fallback={<div className="flex items-center justify-center h-full"><Loader2 className="h-8 w-8 animate-spin" /></div>}>
             <CreerFactureForm />
         </Suspense>
     );

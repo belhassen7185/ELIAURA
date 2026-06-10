@@ -30,7 +30,7 @@ interface StockContextType {
   invoices: Invoice[];
   transactions: Transaction[];
   loading: boolean;
-  addInvoice: (invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => Promise<void>;
+  addInvoice: (invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>, sourceId?: string) => Promise<void>;
   updateInvoice: (invoiceId: string, invoiceData: Omit<Invoice, 'id'>) => Promise<void>;
   updateInvoiceStatus: (invoiceId: string, status: InvoiceStatus) => Promise<void>;
   deleteInvoice: (invoiceId: string) => Promise<void>;
@@ -179,23 +179,21 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
     setInvoices(prev => prev.map(inv => inv.id === invoiceId ? { ...inv, status } : inv));
   };
 
-  const addInvoice = async (invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => {
+  const addInvoice = async (invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>, sourceId?: string) => {
     const { docType } = invoiceData;
     
-    const q = query(collection(db, "invoices"), where("docType", "==", docType), orderBy("invoiceNumber", "desc"), limit(1));
-    const querySnapshot = await getDocs(q);
-    
+    // Calcul du numéro localement pour éviter les index manquants
+    const relevantInvoices = invoices.filter(inv => inv.docType === docType);
     let maxNum = 0;
-    if (!querySnapshot.empty) {
-        const lastInvoice = querySnapshot.docs[0].data();
-        const numStr = lastInvoice.invoiceNumber.split('-').pop();
-        if (numStr) {
-            const num = parseInt(numStr, 10);
-            if (!isNaN(num)) {
-                maxNum = num;
-            }
+    relevantInvoices.forEach(inv => {
+      const numStr = inv.invoiceNumber.split('-').pop();
+      if (numStr) {
+        const num = parseInt(numStr, 10);
+        if (!isNaN(num) && num > maxNum) {
+          maxNum = num;
         }
-    }
+      }
+    });
     
     const nextNumber = maxNum + 1;
 
@@ -212,18 +210,32 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
         status: 'En attente',
     };
 
-    const docRef = doc(collection(db, 'invoices'));
-    await setDoc(docRef, {
+    const batch = writeBatch(db);
+    const invoiceDocRef = doc(collection(db, 'invoices'));
+    
+    batch.set(invoiceDocRef, {
       ...newInvoice,
       invoiceDate: new Date(newInvoice.invoiceDate),
     });
 
-    const finalInvoice: Invoice = {
-      id: docRef.id,
-      ...newInvoice,
-    };
+    // Si on a un document source, on met à jour son statut
+    if (sourceId) {
+      const sourceRef = doc(db, 'invoices', sourceId);
+      const sourceDoc = invoices.find(inv => inv.id === sourceId);
+      
+      if (sourceDoc) {
+        if (docType === 'Facture' && sourceDoc.docType === 'Bon de livraison') {
+          batch.update(sourceRef, { status: 'Livré' });
+        } else if (docType === 'Avoir' && sourceDoc.docType === 'Facture') {
+          batch.update(sourceRef, { status: 'Annulé' });
+        }
+      }
+    }
 
-    setInvoices(prev => [finalInvoice, ...prev].sort((a, b) => new Date(b.invoiceDate).getTime() - new Date(a.invoiceDate).getTime()));
+    await batch.commit();
+
+    // Re-fetch invoices to ensure consistency or update manually
+    await fetchData();
   };
 
   const updateInvoice = async (invoiceId: string, invoiceData: Omit<Invoice, 'id'>) => {
