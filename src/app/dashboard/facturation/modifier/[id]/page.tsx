@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useStock } from '@/hooks/use-stock';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -106,7 +106,7 @@ export default function ModifierFacturePage() {
 
   const subtotalAfterDiscount = subtotal - totalDiscount;
   const vat = subtotalAfterDiscount * 0.19;
-  const stampDuty = docType === 'Facture' ? 1.000 : 0;
+  const stampDuty = (docType === 'Facture' || docType === 'Avoir') ? 1.000 : 0;
   const total = subtotalAfterDiscount + vat + stampDuty;
 
   const getPageTitle = () => `le document #${invoice?.invoiceNumber}`;
@@ -137,14 +137,14 @@ export default function ModifierFacturePage() {
       status: invoice.status,
     };
     
-    if (docType === 'Facture') {
+    if (docType === 'Facture' || docType === 'Avoir') {
       invoicePayload.stampDuty = stampDuty;
     }
 
     updateInvoice(invoiceId, invoicePayload);
     
     toast({
-        title: `${docType} mis(e) à jour`,
+        title: `${docType} mis à jour`,
         description: `Le document pour ${clientName} a été mis à jour.`,
     });
 
@@ -216,7 +216,7 @@ export default function ModifierFacturePage() {
                         <RadioGroup
                             value={docType}
                             onValueChange={(value: DocType) => setDocType(value)}
-                            className="flex items-center space-x-4 pt-1"
+                            className="flex flex-wrap items-center gap-4 pt-1"
                         >
                             <div className="flex items-center space-x-2">
                                 <RadioGroupItem value="Facture" id="r-facture" />
@@ -229,6 +229,10 @@ export default function ModifierFacturePage() {
                             <div className="flex items-center space-x-2">
                                 <RadioGroupItem value="Bon de livraison" id="r-bl" />
                                 <Label htmlFor="r-bl">Bon de livraison</Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="Avoir" id="r-avoir" />
+                                <Label htmlFor="r-avoir">Avoir</Label>
                             </div>
                         </RadioGroup>
                     </div>
@@ -248,7 +252,7 @@ export default function ModifierFacturePage() {
                             <Input id="client-address" value={clientAddress} onChange={(e) => setClientAddress(e.target.value)} placeholder="Adresse complète" />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="client-tva">Numéro TVA</Label>
+                            <Label htmlFor="client-tva">Numéro TVA / Matricule fiscal</Label>
                             <Input id="client-tva" value={clientTVA} onChange={(e) => setClientTVA(e.target.value)} placeholder="Matricule fiscal" />
                         </div>
                     </div>
@@ -294,7 +298,7 @@ export default function ModifierFacturePage() {
                                     <TableRow key={item.id}>
                                         <TableCell>
                                             <Select value={item.productId} onValueChange={(value) => handleItemChange(item.id, 'productId', value)}>
-                                                <SelectTrigger>
+                                                <SelectTrigger className="w-[180px]">
                                                     <SelectValue placeholder="Sélectionner un produit" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -303,10 +307,10 @@ export default function ModifierFacturePage() {
                                             </Select>
                                         </TableCell>
                                         <TableCell>
-                                            <Input type="number" min="0" value={item.quantity} onChange={(e) => handleItemChange(item.id, 'quantity', parseInt(e.target.value) || 0)} />
+                                            <Input type="number" min="0" value={item.quantity} onChange={(e) => handleItemChange(item.id, 'quantity', parseInt(e.target.value) || 0)} className="w-20" />
                                         </TableCell>
                                         <TableCell>
-                                            <Input type="number" min="0" value={item.freeQuantity} onChange={(e) => handleItemChange(item.id, 'freeQuantity', parseInt(e.target.value) || 0)} />
+                                            <Input type="number" min="0" value={item.freeQuantity} onChange={(e) => handleItemChange(item.id, 'freeQuantity', parseInt(e.target.value) || 0)} className="w-20" />
                                         </TableCell>
                                         <TableCell>
                                           <Input 
@@ -314,14 +318,14 @@ export default function ModifierFacturePage() {
                                               step="0.001"
                                               value={item.unitPrice} 
                                               onChange={(e) => handleItemChange(item.id, 'unitPrice', parseFloat(e.target.value) || 0)} 
-                                              className="text-right"
+                                              className="text-right w-24"
                                               placeholder="Prix"
                                           />
                                         </TableCell>
                                         <TableCell>
-                                            <Input type="number" min="0" max="100" value={item.discount} onChange={(e) => handleItemChange(item.id, 'discount', parseInt(e.target.value) || 0)} />
+                                            <Input type="number" min="0" max="100" value={item.discount} onChange={(e) => handleItemChange(item.id, 'discount', parseInt(e.target.value) || 0)} className="w-16" />
                                         </TableCell>
-                                        <TableCell className="text-right">
+                                        <TableCell className="text-right font-medium">
                                             {item.total.toFixed(3)} DT
                                         </TableCell>
                                         <TableCell>
@@ -344,36 +348,33 @@ export default function ModifierFacturePage() {
         <div className="lg:col-span-1">
              <Card className="sticky top-20">
                 <CardHeader>
-                    <CardTitle>Résumé</CardTitle>
+                    <CardTitle>Résumé financier</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    <>
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">Sous-total HT</span>
+                        <span>{subtotal.toFixed(3)} DT</span>
+                    </div>
+                    {totalDiscount > 0 && (
+                        <div className="flex justify-between text-destructive">
+                            <span className="text-muted-foreground">Remise</span>
+                            <span>-{totalDiscount.toFixed(3)} DT</span>
+                        </div>
+                    )}
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">TOTAL TVA (19%)</span>
+                        <span>{vat.toFixed(3)} DT</span>
+                    </div>
+                    {(docType === 'Facture' || docType === 'Avoir') && (
                         <div className="flex justify-between">
-                            <span>Sous-total HT</span>
-                            <span>{subtotal.toFixed(3)} DT</span>
+                            <span className="text-muted-foreground">Droit de timbre</span>
+                            <span>{stampDuty.toFixed(3)} DT</span>
                         </div>
-                         {totalDiscount > 0 && (
-                            <div className="flex justify-between text-destructive">
-                                <span>Remise</span>
-                                <span>-{totalDiscount.toFixed(3)} DT</span>
-                            </div>
-                        )}
-                        <div className="flex justify-between">
-                            <span>TOTAL TVA (19%)</span>
-                            <span>{vat.toFixed(3)} DT</span>
-                        </div>
-                        {docType === 'Facture' && (
-                            <div className="flex justify-between">
-                                <span>Droit de timbre</span>
-                                <span>{stampDuty.toFixed(3)} DT</span>
-                            </div>
-                        )}
-                        <div className="flex justify-between font-bold text-lg border-t pt-4">
-                            <span>Total TTC</span>
-                            <span>{total.toFixed(3)} DT</span>
-                        </div>
-                    </>
-                   
+                    )}
+                    <div className="flex justify-between font-bold text-lg border-t pt-4">
+                        <span>Total TTC</span>
+                        <span>{total.toFixed(3)} DT</span>
+                    </div>
                 </CardContent>
                 <CardFooter className="flex-col gap-2">
                     <Button className="w-full" onClick={handleSaveInvoice} disabled={!clientName || items.length === 0 || !invoiceDate}>
