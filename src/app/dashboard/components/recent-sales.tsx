@@ -14,8 +14,8 @@ export function RecentSales() {
 
   return (
     <div className="space-y-8">
-      {recentSales.map(sale => (
-        <div className="flex items-center" key={sale.id}>
+      {recentSales.map((sale, index) => (
+        <div className="flex items-center" key={`${sale.id}-${index}`}>
           <Avatar className="h-9 w-9">
              <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="receipt icon" alt="Avatar" />
             <AvatarFallback>{sale.productName.charAt(0)}</AvatarFallback>

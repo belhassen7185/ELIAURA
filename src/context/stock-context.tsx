@@ -81,7 +81,8 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
         });
         
         initialSales.forEach(sale => {
-          const docRef = doc(collection(db, "sales"));
+          // Utilisation de l'ID fixe pour éviter les doublons lors du re-seed
+          const docRef = doc(db, "sales", sale.id);
           batch.set(docRef, { ...sale, date: new Date(sale.date) });
         });
 
@@ -115,7 +116,8 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
             const querySnapshot = await getDocs(q);
             const items = querySnapshot.docs.map((d) => {
                 const data = d.data();
-                const item = { id: d.id, ...data };
+                // On s'assure que l'ID du document Firestore est utilisé en priorité
+                const item = { ...data, id: d.id };
                 for (const key in item) {
                     if (item[key] instanceof Timestamp) {
                         item[key] = (item[key] as Timestamp).toDate().toISOString();
@@ -124,7 +126,7 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
                 return item;
             });
 
-            const dateKey = ['date', 'dateAdded', 'invoiceDate'].find(key => items[0] && key in items[0]);
+            const dateKey = ['date', 'dateAdded', 'invoiceDate'].find(key => items[0] && key in (items[0] as any));
             if (dateKey) {
                 items.sort((a: any, b: any) => new Date(b[dateKey]).getTime() - new Date(a[dateKey]).getTime());
             }
@@ -227,7 +229,6 @@ export const StockProvider = ({ children }: { children: ReactNode }) => {
         } else if (docType === 'Avoir' && sourceDoc.docType === 'Facture') {
           batch.update(sourceRef, { status: 'Annulé' });
           
-          // Logic to return products to stock when an Avoir is created
           for (const item of invoiceData.items) {
             const product = products.find(p => p.id === item.productId);
             if (product) {
